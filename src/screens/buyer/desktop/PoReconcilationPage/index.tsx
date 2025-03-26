@@ -23,16 +23,13 @@ export default function Home() {
             <section className="mb-8">
                 <StatusDashboard ImportPoButton />
             </section>
-            <section className="mb-8">
-                <PoBookingCard />
 
-            </section>
 
 
 
             {/* Task Card Section Placeholder */}
             <section className="mb-8" >
-                <div className="w-full max-w-7xl mx-auto p-4" style={{ background: theme.colors.secondary, borderRadius: '30px', paddingBottom: '2rem' }}>
+                <div className="w-full max-w-7xl mx-auto p-4" style={{ background: theme.colors.secondary, borderRadius: '30px', paddingBottom: '0rem' }}>
 
                     <DataTableForPo showTotal={false} showActions={false} />
                 </div>

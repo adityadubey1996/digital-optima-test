@@ -102,6 +102,7 @@ export default function PackingListHeader({
                 fontSize: `${fontSize}px`,
                 color: textColor,
                 fontWeight: "600",
+                textAlign: 'start'
             }}
         >
             {text}
@@ -173,32 +174,32 @@ export default function PackingListHeader({
 
                 {/* Right Column */}
                 <div className="space-y-4" style={{ width: '55%' }}>
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("Purchase Order")}
                         {renderValue(purchaseOrder)}
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("Ship-by-Date")}
                         {renderValue(shipByDate)}
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("Mode")}
                         {renderValue(mode)}
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("POL")}
                         {renderValue(pol)}
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("POD")}
                         {renderValue(pod)}
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center" style={{ justifyContent: 'flex-start' }}>
                         {renderLabel("Incoterms")}
                         {renderValue(incoterms)}
                     </div>

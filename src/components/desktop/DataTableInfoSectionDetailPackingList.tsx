@@ -136,7 +136,7 @@ export default function OrderHeader({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
     return (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", textAlign: 'start' }}>
             <span style={{ color: "#4B5563" }}>{label}:</span>
             <span style={{ fontWeight: "500" }}>{value}</span>
         </div>

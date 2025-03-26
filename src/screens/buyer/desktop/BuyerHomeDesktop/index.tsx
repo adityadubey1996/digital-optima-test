@@ -22,25 +22,25 @@ export default function Home() {
     return (
         <DashboardLayout headerName={'Vendors Ship-By-Date Overview'}>
             {/* Today's Status Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-0">
                 <StatusDashboard />
             </section>
 
             {/* Metrics Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-0" style={{ padding: '0px' }}>
                 <PoBookingCard />
 
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-0" style={{ padding: '0px' }}>
 
                 <StatusCardContainer />
             </section>
 
             {/* Task Card Section Placeholder */}
-            <section className="mb-8"  >
-                <div className="w-full max-w-7xl mx-auto p-4" style={{ background: theme.colors.thertiary, borderRadius: '15px', padding: '0rem 1rem 0rem 1rem' }}>
+            <section className="mb-8" style={{ padding: '0px' }}>
+                <div className="w-full max-w-7xl mx-auto p-2" style={{ background: theme.colors.thertiary, borderRadius: '15px', padding: '0rem 1rem 0rem 1rem' }}>
                     <DocumentHeader
                         Icon={<img src={UrgentTask} alt="Ship illustration" style={{ height: '6rem', width: '6rem' }} className="w-13 h-13 object-contain" />}
                         title="Urgent Tasks"

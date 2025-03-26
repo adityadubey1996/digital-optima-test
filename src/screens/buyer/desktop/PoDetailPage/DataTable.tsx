@@ -29,7 +29,7 @@ export const DataTableForPo = () => {
                 colors={["Navy", "Black", "White", "Red"]}
                 orderDetails={orderDetails}
                 onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Approve Ship-By-Date`}
+                ActionButtonText={`Action Required, Approve Quantity Variation`}
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
                     textColor: "#1E1E1E",

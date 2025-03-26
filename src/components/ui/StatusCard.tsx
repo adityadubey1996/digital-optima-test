@@ -66,7 +66,7 @@ const StatusCard = ({
   const circleNumberFontSize = useResponsiveSize(27, 54) // number inside circle: 27px to 54px
 
   // Responsive dimensions for the card and circle container.
-  const cardHeight = useResponsiveSize(100, 180)           // Card height from 100px to 220px
+  const cardHeight = useResponsiveSize(100, 150)           // Card height from 100px to 220px
   // If you wish the card width to be determined by props, leave those as-is.
   // For the circle container, we make it responsive:
   const circleContainerSize = useResponsiveSize(80, 100)     // Circle container from 80px to 100px
@@ -87,7 +87,8 @@ const StatusCard = ({
         padding: isMobile ? "10px" : "24px",
         width: status === "error" ? widthError : width,
         minWidth: isMobile ? "180px" : "220px",
-        minHeight: `${cardHeight}px`,
+        // minHeight: `${cardHeight}px`,
+        height: '150px',
         marginBottom: isMobile ? "0px" : "20px",
       }}
     >

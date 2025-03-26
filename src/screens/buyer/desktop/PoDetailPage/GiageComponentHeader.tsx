@@ -83,7 +83,7 @@ export default function GuageComponentHeader({
                 >
                     {/* Icon placeholder - replace with your SVG */}
                     <div style={{ width: `${useResponsiveSize(40, 70)}px`, height: `${useResponsiveSize(40, 70)}px`, position: "relative" }}><img src={inProgress} style={{ height: '100%', width: '100%' }} /></div>
-                    Action Required: Approve Quantity Variation
+                    Action Required: Approve Ship-by-Date
                 </Button>
 
 

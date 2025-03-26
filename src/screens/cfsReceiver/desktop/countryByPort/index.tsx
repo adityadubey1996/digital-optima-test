@@ -41,7 +41,7 @@ export default function Home() {
             <section className="mb-2">
                 <StatusDashboard showAddPoButton={false} showShipByDate={true} loggedInAstext={'CFS Receiver'} />
             </section>
-            <section className="mb-2 w-full max-w-7xl mx-auto">
+            <section className="mb-2 w-full max-w-7xl mx-auto" style={{ paddingBottom: '0px' }}>
                 <VendorHeader
                     vendor="Vendor Name"
                     brand="Rubi"
@@ -74,7 +74,7 @@ export default function Home() {
 
 
             </section>
-            <section className="mb-2 w-full max-w-7xl mx-auto p-4">
+            <section className="mb-2 w-full max-w-7xl mx-auto" style={{ paddingTop: '0px', paddingBottom: '0px' }}>
                 {/* <DocumentHeader
                     Icon={<img />}
                     title="CFS Overview"
@@ -101,8 +101,8 @@ export default function Home() {
                     },
                     {
                         value: 4,
-                        status: "warning" as const,
-                        title: "warning",
+                        status: "success" as const,
+                        title: "Total CBM",
                         subtitle: "",
                         width: "300px",
                     },

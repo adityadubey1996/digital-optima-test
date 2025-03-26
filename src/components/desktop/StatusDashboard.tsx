@@ -196,7 +196,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                 fontWeight: theme.fonts.web.secondaryHeading.weight,
                             }}
                         >
-                            {!ImportPoButton ? `Add PO` : `Import Po`}
+                            {!ImportPoButton ? `Add PO` : `Import PO`}
                         </span>
                     </Button>
                 </div>}
