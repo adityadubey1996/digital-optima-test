@@ -146,7 +146,7 @@ export default function Home() {
                         Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
                         title="Sea PO's Booked for Crago rady date:"
                         date="26 Feb 25"
-                        subtitle="SOverview of the POs"
+                        subtitle="Overview of the POs"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}
                     // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
@@ -171,7 +171,7 @@ export default function Home() {
                         Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
                         title="Delivery Carton Quantity Receipt for Cargo Ready Date"
                         date="26 Feb 25"
-                        subtitle="review and approve the cartons for cargo"
+                        subtitle="Review and approve the cartons for cargo"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}
                     // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
