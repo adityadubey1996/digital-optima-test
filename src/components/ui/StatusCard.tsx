@@ -80,17 +80,27 @@ const StatusCard = ({
   return (
     <Card
       className="relative overflow-hidden"
-      style={{
+      style={isMobile ? {
         backgroundColor: background,
         borderRadius: "16px",
         boxShadow: theme.shadows.cardWithSpread,
         padding: isMobile ? "10px" : "24px",
         width: status === "error" ? widthError : width,
-        minWidth: isMobile ? "180px" : "220px",
-        // minHeight: `${cardHeight}px`,
-        height: '150px',
+        // width: 'fit-content',
+        minWidth: isMobile ? "100px" : "220px",
         marginBottom: isMobile ? "0px" : "20px",
-      }}
+      }
+        : {
+          backgroundColor: background,
+          borderRadius: "16px",
+          boxShadow: theme.shadows.cardWithSpread,
+          padding: isMobile ? "10px" : "24px",
+          width: status === "error" ? widthError : width,
+          minWidth: isMobile ? "180px" : "220px",
+          // minHeight: `${cardHeight}px`,
+          height: isMobile ? '100px' : '150px',
+          marginBottom: isMobile ? "0px" : "20px",
+        }}
     >
       <div className={isMobile ? "flex" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
         <div className={isMobile ? "flex items-center gap-1" : "flex items-center gap-6"}>

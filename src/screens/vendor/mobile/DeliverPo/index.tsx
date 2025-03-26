@@ -29,7 +29,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="Bookings Good To-Go">
+        <DashboardLayout subtitle="Bookings Good To-Go" title="Vendor">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />

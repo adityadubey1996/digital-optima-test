@@ -80,7 +80,7 @@ export default function Home() {
 
 
             </section>
-            <section className="mb-2" style={{ fontSize: "1.7rem", fontWeight: '700' }}>Status by Ship-by-Date</section>
+            <section className="mb-2 p-4" style={{ fontSize: "1.7rem", fontWeight: '700', paddingBottom: '0px', paddingTop: '0px' }}>Status by Ship-by-Date</section>
             <section className="mb-2">
                 <div className="w-full max-w-7xl mx-auto p-4"  >
                     <DocumentHeader
@@ -93,7 +93,7 @@ export default function Home() {
                         colorTheme={theme.colors.redHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
+                        <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" />
 
                     </div>
 
@@ -115,7 +115,7 @@ export default function Home() {
                         colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
+                        <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" />
 
                     </div>
 
@@ -183,7 +183,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={false}
+                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={false} actionFlag="send_reminder_with_shipping_information"
 
                         />
 
@@ -209,7 +209,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
+                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true} actionFlag="send_reminder_with_shipping_information"
 
                         />
 
@@ -235,7 +235,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
+                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true} actionFlag="send_reminder_with_shipping_information"
 
                         />
 

@@ -39,7 +39,7 @@ export default function Home() {
 
 
     return (
-        <DashboardLayout headerName={'Bookings Good-To-Go'}>
+        <DashboardLayout headerName={'CFS Receiving Good-To-Go'}>
 
 
             {/* Today's Status Section Placeholder */}

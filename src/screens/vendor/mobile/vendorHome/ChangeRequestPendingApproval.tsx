@@ -8,7 +8,9 @@ import useResponsiveSize from "@/hooks/useResponsiveSize"
 /** Minimal “Change Request” cell: just text. */
 function ChangeRequestCell({ value }: { value: string }) {
     // No explicit font size/weight—allow the table's defaults to apply.
-    return <span>{value}</span>
+    return <span style={{
+        color: '#002B75', fontSize: '0.75rem', fontWeight: '750'
+    }}>{value}</span>
 }
 
 /** A pill for “Approved,” “Pending,” or “Rejected.” */
@@ -83,7 +85,7 @@ export default function PurchaseOrderTableExample() {
             shipByDate: "4 Mar 2025",
             changeRequest: "Quantity Pending Approval",
             status: "Approved",
-            action: "Reminder Sent",
+            action: "Send Reminder",
         },
         {
             id: 2,

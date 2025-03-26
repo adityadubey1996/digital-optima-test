@@ -36,7 +36,7 @@ export default function Home() {
     }
 
     return (
-        <DashboardLayout subtitle="CFS Receiving Status">
+        <DashboardLayout subtitle="CFS Receiving Status" title="CFS Receiver">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />

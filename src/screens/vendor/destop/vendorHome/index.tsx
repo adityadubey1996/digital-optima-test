@@ -66,7 +66,7 @@ export default function Home() {
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-0">
 
                 <StatusCardContainer cards={[
                     {

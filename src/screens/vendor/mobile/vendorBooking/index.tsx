@@ -29,7 +29,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="Cargo Ready Date Booking">
+        <DashboardLayout subtitle="Cargo Ready Date Booking" title="Vendor">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />
@@ -49,7 +49,30 @@ export default function Home() {
             {/* Tasks Section Placeholder */}
             <section className="mb-1 p-4">
 
-                <StatusCardContainer />
+                <StatusCardContainer cards={[
+                    {
+                        value: 80,
+                        status: "success",
+                        title: "Good To-go",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "warning",
+                        title: "Pending",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "error",
+                        title: "Urgent",
+                        subtitle: "",
+                        additionalInfo: "20 PO's at risk Need Action",
+                        widthError: "362px",
+                    },
+                ]} />
             </section>
 
 

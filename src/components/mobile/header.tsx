@@ -147,6 +147,14 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
         <header className="bg-white border-b">
             {/* Title Section */}
             <div style={{}}>
+                <div className="px-4" style={{
+                    paddingTop: '1rem',
+                    fontSize: '0.9rem',
+                    fontWeight: '300',
+                    color: theme.colors.textSecondary,
+                }}>
+                    You are signed in as <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1.15rem' }}>{title}</span>
+                </div>
                 <div className="flex items-center gap-3" style={{
                     justifyContent: 'space-between',
 

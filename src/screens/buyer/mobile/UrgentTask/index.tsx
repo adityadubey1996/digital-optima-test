@@ -20,7 +20,7 @@ export default function Home() {
 
 
     return (
-        <DashboardLayout title="All Urgent Tasks">
+        <DashboardLayout title="Buyer">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />

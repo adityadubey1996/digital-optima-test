@@ -25,7 +25,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="CFS Booking good to-go">
+        <DashboardLayout subtitle="CFS Booking good to-go" title="CFS Receiver">
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />
             </section>

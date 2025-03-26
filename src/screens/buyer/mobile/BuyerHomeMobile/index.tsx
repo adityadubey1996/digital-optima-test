@@ -1,7 +1,7 @@
 import DashboardLayout from "@/components/mobile/layout"
 import StatusDashboard from '@/components/mobile/statusDashboardMobile'
 import PoBookingCard from '@/components/mobile/PoBookingCardMobile'
-import StatusCardContainer from '@/components/mobile/statusContainerMobile'
+import StatusCardContainer from '@/components/desktop/statusCardContainer'
 import DocumentHeader from "@/components/mobile/sectionHeaderMobile"
 import UrgentTask from "@assets/urgentTask.svg";
 import Document from "@assets/document.svg";
@@ -35,9 +35,32 @@ export default function Home() {
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-1 p-4" style={{ paddingBottom: '0.5rem', paddingTop: "0.5rem" }}>
+            <section className="mb-1 p-4" style={{ paddingBottom: '0.5rem', paddingTop: "0.5rem", paddingLeft: '0px', paddingRight: '0px' }}>
 
-                <StatusCardContainer />
+                <StatusCardContainer cards={[
+                    {
+                        value: 80,
+                        status: "success",
+                        title: "Good To-go",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "warning",
+                        title: "Pending",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "error",
+                        title: "Urgent",
+                        subtitle: "",
+                        additionalInfo: "20 PO's at risk Need Action",
+                        widthError: "362px",
+                    },
+                ]} />
             </section>
 
             {/* Task Card Section Placeholder */}

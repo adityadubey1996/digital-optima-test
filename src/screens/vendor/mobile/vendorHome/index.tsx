@@ -35,7 +35,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="Active Purchase Orders">
+        <DashboardLayout subtitle="Active Purchase Orders" title="Vendor">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />
@@ -53,9 +53,32 @@ export default function Home() {
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-1 p-4">
+            <section className="mb-1 p-4" style={{ paddingBottom: '0.5rem', paddingTop: "0.5rem" }}>
 
-                <StatusCardContainer />
+                <StatusCardContainer cards={[
+                    {
+                        value: 80,
+                        status: "success",
+                        title: "Good To-go",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "warning",
+                        title: "Pending",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "error",
+                        title: "Urgent",
+                        subtitle: "",
+                        additionalInfo: "20 PO's at risk Need Action",
+                        widthError: "362px",
+                    },
+                ]} />
             </section>
 
 

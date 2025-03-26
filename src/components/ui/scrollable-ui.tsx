@@ -753,15 +753,16 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                             : theme.colors.thertiary,
                                     }}
                                     rowSpan={2}
+
                                 >
                                     {column.header}
                                 </th>
                             ))}
                         </tr>
                         <tr>
-                            <th>Comm. Invoice</th>
-                            <th>Marks &amp; Numbers</th>
-                            <th>Booking Confirm</th>
+                            <th style={{ padding: '0px 8px' }}>Comm. Invoice</th>
+                            <th style={{ padding: '0px 8px' }}>Marks &amp; Numbers</th>
+                            <th style={{ padding: '0px 8px' }}>Booking Confirm</th>
                         </tr>
                     </thead>
                 ) : (

@@ -31,7 +31,7 @@ export default function Home() {
     const { id } = useParams()
 
     return (
-        <DashboardLayout subtitle={`PO#${id} Overview`}>
+        <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />

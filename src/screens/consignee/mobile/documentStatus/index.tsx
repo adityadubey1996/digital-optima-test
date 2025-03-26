@@ -56,7 +56,7 @@ export default function Home() {
         },
     ]
     return (
-        <DashboardLayout subtitle="Document Status">
+        <DashboardLayout subtitle="Document Status" title="Consignee">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />
@@ -79,7 +79,7 @@ export default function Home() {
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-2 p-4">
 
                 <StatusCardContainer />
             </section>

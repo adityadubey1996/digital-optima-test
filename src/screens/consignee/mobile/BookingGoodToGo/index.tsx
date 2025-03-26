@@ -25,7 +25,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="Booking good to-go">
+        <DashboardLayout subtitle="Booking good to-go" title="Consignee">
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />
             </section>
@@ -48,7 +48,7 @@ export default function Home() {
             </section>
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-2">
+            <section className="mb-2 p-4">
 
                 <StatusCardContainer />
             </section>
