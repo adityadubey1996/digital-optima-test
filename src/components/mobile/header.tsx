@@ -125,7 +125,7 @@ export function useMenuLinks() {
 export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Date Overview" }: HeaderProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const [selectedImage, setSelectedImage] = useState<string>(CottonOn)
+    const [selectedImage, setSelectedImage] = useState<string>(Digital)
 
     // Define font and icon size variables (responsive)
     const titleFontSize = '1.25rem'     // Title font size for "COTTON:ON"
