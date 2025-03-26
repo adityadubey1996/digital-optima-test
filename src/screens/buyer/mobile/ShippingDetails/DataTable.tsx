@@ -69,7 +69,7 @@ export const DataTableForPo = () => {
                                     width: '100%'
                                 }}
                             >
-                                <span>{"Navy"}</span>
+                                <span>{"Navy"}</span> <span><ChevronDown /></span>
                             </Button>
                         </DropdownMenuTrigger>
 

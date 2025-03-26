@@ -124,7 +124,7 @@ export default function Home() {
                     >
                         {/* Icon placeholder - replace with your SVG */}
                         <div style={{ width: `2.5rem`, height: `2.5rem`, position: "relative" }}><img src={inProgress} style={{ height: '100%', width: '100%' }} /></div>
-                        {`Action Required: Approve Quantity Variation`}
+                        {`Action Required: Approve Ship-by-Date`}
                     </Button>
                 </div>
                 <DocumentHeader

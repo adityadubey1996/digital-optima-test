@@ -99,7 +99,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"ship_by_date_booking"}
+                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"send_reminder_with_shipping_information"}
 
                         />
 
@@ -125,7 +125,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"ship_by_date_booking"}
+                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"send_reminder_with_shipping_information"}
 
                         />
 

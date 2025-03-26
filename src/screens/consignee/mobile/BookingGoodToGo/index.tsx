@@ -50,7 +50,30 @@ export default function Home() {
             {/* Tasks Section Placeholder */}
             <section className="mb-2 p-4">
 
-                <StatusCardContainer />
+                <StatusCardContainer cards={[
+                    {
+                        value: 80,
+                        status: "success",
+                        title: "Good To-go",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "warning",
+                        title: "Pending",
+                        subtitle: "",
+                        width: "170px",
+                    },
+                    {
+                        value: 20,
+                        status: "error",
+                        title: "Urgent",
+                        subtitle: "",
+                        additionalInfo: "20 PO's at risk Need Action",
+                        widthError: "362px",
+                    },
+                ]} />
             </section>
 
             {/*Documetn overview section */}

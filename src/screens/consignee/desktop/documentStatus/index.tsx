@@ -90,7 +90,7 @@ export default function Home() {
                     // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={true} actionFlag={'send_reminder_only'}
+                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={true} actionFlag={'send_reminder_with_shipping_information'}
 
                         />
 
@@ -114,7 +114,7 @@ export default function Home() {
                     // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={true} actionFlag={'send_reminder_only'}
+                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={true} actionFlag={'send_reminder_with_shipping_information'}
 
                         />
 

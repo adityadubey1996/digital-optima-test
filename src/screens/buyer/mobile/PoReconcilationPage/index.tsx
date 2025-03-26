@@ -27,13 +27,13 @@ export default function Home() {
     return (
         <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
             {/* Today's Status Section Placeholder */}
-            <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
+            <section className="mb-4 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />
             </section>
-            <section className="mb-1 p-4">
+            {/* <section className="mb-1 p-4">
                 <PoBookingCard />
 
-            </section>
+            </section> */}
 
             <section className="mb-1">
                 <DataTableForPo />
