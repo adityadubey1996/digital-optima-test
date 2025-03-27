@@ -37,7 +37,7 @@ export default function Home() {
 
             {/* Metrics Section Placeholder */}
             <section className="mb-1 p-4">
-                <VendorOptions defaultSelectedIndex={1} />
+                <VendorOptions defaultSelectedIndex={2} />
 
             </section>
 

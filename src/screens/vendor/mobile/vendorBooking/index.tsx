@@ -41,13 +41,13 @@ export default function Home() {
             </section>
 
             {/* Metrics Section Placeholder */}
-            <section className="mb-1 p-4">
+            {/* <section className="mb-1 p-4">
                 <PoBookingCard />
 
-            </section>
+            </section> */}
 
             {/* Tasks Section Placeholder */}
-            <section className="mb-1 p-4">
+            {/* <section className="mb-1 p-4">
 
                 <StatusCardContainer cards={[
                     {
@@ -73,7 +73,7 @@ export default function Home() {
                         widthError: "362px",
                     },
                 ]} />
-            </section>
+            </section> */}
 
 
             <section className="mb-2">
@@ -81,7 +81,7 @@ export default function Home() {
                     <div className="p-4">
                         <DocumentHeader
                             Icon={<img src={UrgentTask} alt="Ship illustration" style={{ height: '6rem', width: '6rem' }} className="w-10 h-10 object-contain" />}
-                            title="Cargo ready Date Booking"
+                            title="Cargo Ready Date Booking"
                             subtitle="Book delivery to CFS site"
                             showSeeMore={false}
                             onSeeMoreClick={() => console.log('See More clicked')}

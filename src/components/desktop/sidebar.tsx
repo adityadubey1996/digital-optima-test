@@ -304,7 +304,6 @@ export default function Sidebar() {
                 <div className="w-10 h-10 rounded-full bg-gray-300"></div>
                 <div>
                     <p className="font-medium">John Doe</p>
-                    <p className="text-sm text-gray-500">Buyer</p>
                 </div>
             </div>
             <Button
@@ -379,7 +378,7 @@ export default function Sidebar() {
                                 <Menu className="w-6 h-6" />
                             </button>
                         </SheetTrigger>
-                        <SheetContent side="left" className="w-64" style={{ borderRadius: theme.borderRadius.borderRadius }}>
+                        <SheetContent side="left" className="w-64" style={{ borderRadius: theme.borderRadius.borderRadius, zIndex: 9999999999999 }}>
                             <SheetHeader>
                                 <SheetTitle>Menu</SheetTitle>
                                 <SheetClose />
@@ -411,7 +410,7 @@ export default function Sidebar() {
                                     )}
                                 </nav>
                             </div>
-                            <div className="absolute bottom-0 w-full p-4 border-t border-[#E5E1FF]" onClick={() => {
+                            <div className="absolute bottom-0 w-full p-4" onClick={() => {
                                 setOpenProfile(true)
                             }}>
                                 {/* <div className="flex items-center space-x-3">

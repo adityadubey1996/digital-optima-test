@@ -77,7 +77,7 @@ export default function Home() {
                 <div className="w-full max-w-7xl mx-auto p-4"  >
                     <DocumentHeader
                         Icon={<img src={UrgentTask} alt="Ship illustration" style={{ height: '6rem', width: '6rem' }} className="w-10 h-10 object-contain" />}
-                        title="Cargo ready Date Booking"
+                        title="Cargo Ready Date Booking"
                         subtitle="Book delivery to CFS site"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}

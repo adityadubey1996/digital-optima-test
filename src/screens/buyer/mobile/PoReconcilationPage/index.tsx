@@ -25,7 +25,7 @@ export default function Home() {
 
 
     return (
-        <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
+        <DashboardLayout subtitle={`PO Master List`} title="Buyer">
             {/* Today's Status Section Placeholder */}
             <section className="mb-4 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard />

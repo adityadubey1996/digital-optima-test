@@ -154,7 +154,7 @@ export default function Home() {
                     />
                     <div style={{ borderRadius: '25px' }}>
 
-                        <StatusDashboard showAddPoButton={false} />
+                        <StatusDashboard showAddPoButton={false} loggedInAstext="Control Tower" />
                         <StatusCardContainer />
                         <DataChartDesktop />
 
