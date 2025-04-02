@@ -45,21 +45,21 @@ export default function Home() {
                         status: "success" as const,
                         title: "Total vendors",
                         subtitle: "",
-                        width: "300px",
+                        width: "172px",
                     },
                     {
                         value: 12,
                         status: "success" as const,
                         title: "POs booked",
                         subtitle: "",
-                        width: "300px",
+                        width: "172px",
                     },
                     {
                         value: 4,
-                        status: "warning" as const,
-                        title: "warning",
+                        status: "success" as const,
+                        title: "Total CBM",
                         subtitle: "",
-                        width: "300px",
+                        width: "172px",
                     },
                     {
                         value: 12,
@@ -67,7 +67,7 @@ export default function Home() {
                         title: "Carton Quantity",
                         subtitle: "",
 
-                        width: "300px",
+                        width: "172px",
                     },
                 ]} />
             </section>
