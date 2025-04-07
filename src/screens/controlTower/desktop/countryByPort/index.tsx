@@ -179,7 +179,7 @@ export default function Home() {
                             showSeeMore={false}
                             onSeeMoreClick={() => console.log('See More clicked')}
                             headerTextStyle={{ color: theme.colors.redHeaderText }}
-                            colorTheme={theme.colors.yellowHeaderText}
+                            colorTheme={theme.colors.redHeaderText}
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
@@ -204,8 +204,8 @@ export default function Home() {
                             subtitle="Actions these POs to avoid delay to the shipment"
                             showSeeMore={false}
                             onSeeMoreClick={() => console.log('See More clicked')}
-                            headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                            colorTheme={theme.colors.yellowHeaderText}
+                            headerTextStyle={{ color: theme.colors.redHeaderText }}
+                            colorTheme={theme.colors.redHeaderText}
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
