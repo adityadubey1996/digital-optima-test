@@ -71,7 +71,7 @@ export default function Home() {
                         <DocumentHeader
                             Icon={<img src={Vector} alt="Ship illustration" className="w-10 h-10 object-contain" />}
                             title="Cargo Ready Date  URGENT Booking"
-                            subtitle="action these POs to avoid any delay to the shipment"
+                            subtitle="Action these POs to avoid any delay to the shipment"
                             showSeeMore={false}
                             onSeeMoreClick={() => console.log('See More clicked')}
                             headerTextStyle={{ color: theme.colors.redHeaderText }}

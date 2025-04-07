@@ -173,9 +173,9 @@ export default function Home() {
                 <div className="w-full max-w-7xl mx-auto"  >
                     <div className="p-4">
                         <DocumentHeader
-                            Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                            Icon={<img src={UrgentTask} alt="Ship illustration" style={{ height: '6rem', width: '6rem' }} className="w-13 h-13 object-contain" />}
                             title="Cargo Ready Date URGENT Booking"
-                            subtitle="PO that should be shipped urgently"
+                            subtitle="Actions these POs to avoid delay to the shipment"
                             showSeeMore={false}
                             onSeeMoreClick={() => console.log('See More clicked')}
                             headerTextStyle={{ color: theme.colors.redHeaderText }}
@@ -198,7 +198,7 @@ export default function Home() {
                 <div className="w-full max-w-7xl mx-auto"  >
                     <div className="p-4">
                         <DocumentHeader
-                            Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                            Icon={<img src={UrgentTask} alt="Ship illustration" style={{ height: '6rem', width: '6rem' }} className="w-13 h-13 object-contain" />}
                             title="Cargo Ready Date Pending Booking"
 
                             subtitle="Actions these POs to avoid delay to the shipment"
