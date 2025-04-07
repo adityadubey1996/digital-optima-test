@@ -144,7 +144,7 @@ export default function Home() {
                 <div className="w-full max-w-7xl mx-auto p-4"  >
                     <DocumentHeader
                         Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Sea PO's Booked for Cargo rady date:"
+                        title="Sea PO's Booked for Cargo ready date:"
                         date="26 Feb 25"
                         subtitle="Overview of the POs"
                         showSeeMore={false}
