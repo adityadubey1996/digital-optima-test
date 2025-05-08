@@ -6,6 +6,7 @@ import { ShipperRoutes } from './ShipperRoutes';
 import { ControlTowerRoutes } from './ControlTowerRoutes';
 import { ConsigneeRoutes } from './ConsigneeRoutes';
 import { CfsReceiverRoutes } from './CfsReceiverRoutes';
+import { UserRoutes } from './UserRoutes';
 
 
 
@@ -20,6 +21,7 @@ export default function AppRoutes() {
         <Route path="/control-tower/*" element={<ControlTowerRoutes />} />
         <Route path="/consignee/*" element={<ConsigneeRoutes />} />
         <Route path="/cfs-receiver/*" element={<CfsReceiverRoutes />} />
+        <Route path="/users/*" element={<UserRoutes />} />
         <Route path="*" element={<AuthRoutes />} />
       </Routes>
     </BrowserRouter>
