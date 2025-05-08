@@ -6,12 +6,14 @@ import Vector from "@/assets/Vector.svg"
 import UsersList from "./usersList"
 import { useEffect, useState } from "react"
 import { Select } from "@radix-ui/react-select"
-import { SelectContent, SelectItem } from "@/components/ui/select"
+import { SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getTenants, getUsers } from "@/services/userService"
+import { ROLES } from "@/constants/roles"
+
 
 interface UserListProps {
     tenantId?: string | number,
-    UserRole?: string
+    userRole?: string
 }
 
 interface TenantsData {
@@ -19,7 +21,7 @@ interface TenantsData {
     name: string
 }
 
-export default function Users() {
+export default function Users({ userRole = 'super_admin' }: UserListProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
     const [tenant, setTenant] = useState('1');
@@ -27,7 +29,9 @@ export default function Users() {
     const [tenants, SetTenants] = useState<TenantsData[]>([{id: '1', name: 'Nippon Express'}, {id: '2', name: 'Shiba'}]);
 
     useEffect(() => {
-        getTenants().then(SetTenants)
+        if(userRole === ROLES.SUPER_ADMIN) {
+            getTenants().then(SetTenants)
+        }
         getUsers(tenant).then(SetUsers)
     }, [tenant]);
 
@@ -40,7 +44,8 @@ export default function Users() {
         <DashboardLayout headerName={'User Management Overview'}>
 
             <section className="mb-2">
-                <div className="w-full max-w-7xl mx-auto p-4"  >
+            <div className="flex flex-col space-y-4">
+                <div className="flex justify-between items-center"  >
                     <DocumentHeader
                         Icon={<img src={Vector} alt="Users illustration" className="w-5 h-10 object-contain" />}
                         title="User Management"
@@ -51,11 +56,14 @@ export default function Users() {
                         colorTheme={theme.colors.redHeaderText}
                     />
                     {/* Tenant dropdown for Super-Admin */}
-                    <div className="space-y-2">
+                    {userRole === ROLES.SUPER_ADMIN && <div className="flex flex-col space-y-4">
                         <label className="text-sm font-medium" style={{ color: '#000' }}>
                             Select Your Tenant
                         </label>
                         <Select value={tenant} onValueChange={(value) => handleTenantChange(value)}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Select Tenant" />
+                        </SelectTrigger>
                             <SelectContent>
                                 {tenants.map((t) => (
                                     <SelectItem key={t.id} value={t.id}>
@@ -64,15 +72,18 @@ export default function Users() {
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                    </div>}
+                </div>
+            </div>
+
+
+            </section>
+
+            <section className="mb-2">
+                <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                         <UsersList height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton />
 
                     </div>
-
-                </div>
-
-
             </section>
 
         </DashboardLayout>
