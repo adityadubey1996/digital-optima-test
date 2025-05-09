@@ -1,8 +1,8 @@
 export const ROLES = {
-    SUPER_ADMIN: "super_admin",
-    TENANT: "tenant",
-    BUYER: "buyer",
-    VENDOR: "vendor",
-    CONSINEE: "consinee",
-    CFS: "cfs"
+    SUPER_ADMIN: "SUPER_ADMIN",
+    TENANT_ADMIN: "TENANT_ADMIN",
+    BUYER: "BUYER",
+    VENDOR: "VENDOR",
+    CONTROL_TOWER: "CONTROL_TOWER",
+    CONSIGNEE: "CONSIGNEE"
   };

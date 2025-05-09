@@ -1,0 +1,142 @@
+import React, { createContext, useContext, useState, useCallback } from 'react';
+import { authService } from '@/services/authService';
+import { useNavigate } from 'react-router-dom';
+import { ROLES } from '@/constants/roles';
+import { ROUTES } from '@/constants/routes';
+
+interface AuthState {
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+  tenantId: string | null;
+  userRole: string | null;
+}
+
+interface AuthContextType extends AuthState {
+  login: (email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
+  isAdmin: boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<AuthState>({
+    isAuthenticated: false,
+    isLoading: true,
+    error: null,
+    tenantId: null,
+    userRole: null
+  });
+  const navigate = useNavigate();
+
+  const isAdmin = state.userRole === ROLES.SUPER_ADMIN || state.userRole === ROLES.TENANT_ADMIN;
+
+  const checkAuth = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      const userData = await authService.getCurrentUser();
+      setState(prev => ({ 
+        ...prev, 
+        isAuthenticated: true, 
+        isLoading: false,
+        tenantId: userData.tenantId,
+        userRole: userData.role
+      }));
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: false,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Authentication failed',
+        tenantId: null,
+        userRole: null
+      }));
+    }
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      const userData = await authService.login(email, password);
+      
+      // Navigate based on user role
+      switch (userData.role) {
+        case ROLES.BUYER:
+          navigate(ROUTES.BUYER.HOME);
+          break;
+        case ROLES.VENDOR:
+          navigate(ROUTES.SHIPPER.HOME);
+          break;
+        case ROLES.CONTROL_TOWER:
+          navigate(ROUTES.CONTROL_TOWER.HOME);
+          break;
+        case ROLES.CONSIGNEE:
+          navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
+          break;
+        case ROLES.SUPER_ADMIN:
+        case ROLES.TENANT_ADMIN:
+          navigate(ROUTES.ADMIN.DASHBOARD);
+          break;
+        default:
+          navigate(ROUTES.LOGIN);
+      }
+
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: true,
+        isLoading: false,
+        tenantId: userData.tenantId,
+        userRole: userData.role
+      }));
+
+      return true;
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: false,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Login failed',
+        tenantId: null,
+        userRole: null
+      }));
+      return false;
+    }
+  }, [navigate]);
+
+  const logout = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      await authService.logout();
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: false,
+        isLoading: false,
+        tenantId: null,
+        userRole: null
+      }));
+      navigate(ROUTES.LOGIN);
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Logout failed'
+      }));
+    }
+  }, [navigate]);
+
+  return (
+    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, isAdmin }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+} 
