@@ -9,7 +9,7 @@ import GenericInput from "@/components/ui/InputField"
 import { useTheme } from "../../../context/ThemeContext"
 import logoImage from '@assets/Group 134@2x.png'
 import { useNavigate } from "react-router-dom"
-import { useAuth } from '@/hooks/useAuth'
+import { useAuth } from '@/context/AuthContext'
 import Digital from '@/assets/Digital.png';
 
 export default function SigninPage() {

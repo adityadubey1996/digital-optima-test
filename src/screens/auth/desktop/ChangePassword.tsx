@@ -1,53 +1,88 @@
 "use client"
 
 import type React from "react"
-
 import { useEffect, useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
 import { useTheme } from "../../../context/ThemeContext"
 import logoImage from '@assets/Group 134@2x.png'
-import { useNavigate } from "react-router-dom"
-import { useAuth } from '@/hooks/useAuth'
-import Digital from '@/assets/Digital.png';
+import { useAuth } from '@/context/AuthContext'
+import Digital from '@/assets/Digital.png'
 
-export default function SigninPage() {
-  const { login, persona } = useAuth()
+export default function ChangePasswordPage() {
+  const { changePassword } = useAuth()
   const navigate = useNavigate()
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
-    username: "",
-    password: "",
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   })
 
-  const [showPassword, setShowPassword] = useState(false)
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  })
+
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+    setError(null) // Clear error when user types
+  }
+
+  const togglePasswordVisibility = (field: keyof typeof showPasswords) => {
+    setShowPasswords((prev) => ({ ...prev, [field]: !prev[field] }))
+  }
+
+  const validateForm = () => {
+    if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+      setError("All fields are required")
+      return false
+    }
+
+    if (formData.newPassword !== formData.confirmPassword) {
+      setError("New passwords do not match")
+      return false
+    }
+
+    if (formData.newPassword.length < 8) {
+      setError("New password must be at least 8 characters long")
+      return false
+    }
+
+    return true
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    // navigate('/buyer')
-    const { username: email, password } = formData
-    console.log('login(email, password)', login(email, password))
-    console.log('persona', persona)
-    // navigate(`/buyer/home`)
-    if (await login(email, password)) {
-      // Navigate based on the persona set
-      // navigate(`/${persona}`)
-    } else {
-      console.log("Invalid credentials")
+    setError(null)
+    setSuccess(null)
+
+    if (!validateForm()) {
+      return
+    }
+
+    try {
+      await changePassword(formData.currentPassword, formData.newPassword)
+      setSuccess("Password changed successfully")
+      // Clear form
+      setFormData({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      })
+      // Redirect after 2 seconds
+      setTimeout(() => {
+        navigate(-1) // Go back to previous page
+      }, 2000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to change password")
     }
   }
-
-  useEffect(() => {
-    if (persona) {
-      navigate(`/${persona}`)
-    }
-  }, [persona, navigate])
 
   // Styles using theme
   const pageStyle: React.CSSProperties = {
@@ -61,7 +96,6 @@ export default function SigninPage() {
 
   const contentStyle: React.CSSProperties = {
     width: "100%",
-
     display: "grid",
     gridTemplateColumns: "45% 55%",
     gap: "2rem",
@@ -103,29 +137,10 @@ export default function SigninPage() {
     transition: "background-color 0.2s ease",
   }
 
-  const linkContainerStyle: React.CSSProperties = {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: "1rem",
-  }
-
-  const linkStyle: React.CSSProperties = {
-    color: theme.colors.primary,
-    textDecoration: "none",
-    fontSize: theme.fonts.web.body.size,
-    fontWeight: theme.fonts.web.body.weight,
-  }
-
-  const signupTextStyle: React.CSSProperties = {
+  const messageStyle: React.CSSProperties = {
     textAlign: "center",
     marginTop: "1rem",
-    fontSize: theme.fonts.web.body.size,
-  }
-
-  const termsTextStyle: React.CSSProperties = {
-    textAlign: "center",
     fontSize: theme.fonts.web.notification.size,
-    marginTop: "1rem",
     color: theme.colors.textSecondary,
   }
 
@@ -164,58 +179,61 @@ export default function SigninPage() {
 
         {/* Right Column - Form */}
         <div style={formContainerStyle}>
-          <h2 style={headingStyle}>To get started, please sign-in</h2>
+          <h2 style={headingStyle}>Change Password</h2>
           <form onSubmit={handleSubmit}>
             <GenericInput
-              label="User name"
-              placeholder="Enter User Name"
-              value={formData.username}
-              setValue={handleInputChange("username")}
-            />
-            <GenericInput
-              label="Password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter Password"
-              value={formData.password}
-              setValue={handleInputChange("password")}
-              icon={showPassword ? EyeOff : Eye}
-              onIconClick={() => setShowPassword(!showPassword)}
+              label="Current Password"
+              type={showPasswords.current ? "text" : "password"}
+              placeholder="Enter current password"
+              value={formData.currentPassword}
+              setValue={handleInputChange("currentPassword")}
+              icon={showPasswords.current ? EyeOff : Eye}
+              onIconClick={() => togglePasswordVisibility("current")}
             />
 
-            {/* Forgot Username/Password Links */}
-            <div style={linkContainerStyle}>
-              <Link to="/forgot-username" style={linkStyle}>
-                Forgot Username
-              </Link>
-              <Link to="/forgot-password" style={linkStyle}>
-                Forgot Password
-              </Link>
-            </div>
+            <GenericInput
+              label="New Password"
+              type={showPasswords.new ? "text" : "password"}
+              placeholder="Enter new password"
+              value={formData.newPassword}
+              setValue={handleInputChange("newPassword")}
+              icon={showPasswords.new ? EyeOff : Eye}
+              onIconClick={() => togglePasswordVisibility("new")}
+            />
+
+            <GenericInput
+              label="Confirm New Password"
+              type={showPasswords.confirm ? "text" : "password"}
+              placeholder="Confirm new password"
+              value={formData.confirmPassword}
+              setValue={handleInputChange("confirmPassword")}
+              icon={showPasswords.confirm ? EyeOff : Eye}
+              onIconClick={() => togglePasswordVisibility("confirm")}
+            />
+
+            {error && (
+              <p style={{ ...messageStyle, color: theme.colors.error }}>
+                {error}
+              </p>
+            )}
+
+            {success && (
+              <p style={{ ...messageStyle, color: theme.colors.success }}>
+                {success}
+              </p>
+            )}
 
             {/* Submit Button */}
             <button type="submit" style={buttonStyle}>
-              Continue
+              Change Password
             </button>
 
-            {/* Sign Up Link */}
-            <div style={signupTextStyle}>
-              <span>New to the portal? </span>
-              <Link to="/signup" style={linkStyle}>
-                Sign-up
+            {/* Back Link */}
+            <div style={{ textAlign: "center", marginTop: "1rem" }}>
+              <Link to="/" style={{ color: theme.colors.primary, textDecoration: "none" }}>
+                Back to Home
               </Link>
             </div>
-
-            {/* Terms and Privacy */}
-            <p style={{ ...termsTextStyle, fontSize: theme.fonts.web.authPage.error.size }}>
-              By continuing, you agree to{" "}
-              <Link to="/terms" style={{ ...linkStyle, fontSize: theme.fonts.web.authPage.error.size }}>
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link to="/privacy" style={{ ...linkStyle, fontSize: theme.fonts.web.authPage.error.size }}>
-                Privacy Policy
-              </Link>
-            </p>
           </form>
         </div>
       </div>

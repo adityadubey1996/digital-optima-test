@@ -1,19 +1,16 @@
-
 "use client"
 
 import { useState } from "react"
 import { Eye, EyeOff } from 'lucide-react'
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
-import { useTheme } from '../../../context/ThemeContext' // Adjust the import path as needed
+import { useTheme } from '../../../context/ThemeContext'
 import logoImage from '@assets/Group 134@2x.png'
 import { useIsMobile } from "@/hooks/useMobile"
 import Digital from '@/assets/Digital.png';
 
 export default function SignupPage() {
-  const navigate = useNavigate()
   const isMobile = useIsMobile()
-
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
     name: "",
@@ -29,6 +26,7 @@ export default function SignupPage() {
     error?: string;
     success?: string;
   }>({})
+  const [isSuccess, setIsSuccess] = useState(false)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -46,9 +44,8 @@ export default function SignupPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-
     console.log("Form submitted:", formData)
-    navigate('/login')
+    setIsSuccess(true)
   }
 
   const pageStyle: React.CSSProperties = {
@@ -153,6 +150,66 @@ export default function SignupPage() {
     objectFit: 'cover',
   }
 
+  const successMessageStyle: React.CSSProperties = {
+    textAlign: "center",
+    padding: "2rem",
+    backgroundColor: "white",
+    borderRadius: "1.5rem",
+    boxShadow: theme.shadows.outer,
+    maxWidth: "620px",
+    position: "relative",
+    left: "50%",
+    top: "50%",
+    transform: "translate(-50%, -50%)",
+  }
+
+  const successHeadingStyle: React.CSSProperties = {
+    fontSize: theme.fonts.web.authPage.heading.size,
+    fontWeight: theme.fonts.web.authPage.heading.weight,
+    color: theme.colors.success,
+    marginBottom: "1rem",
+  }
+
+  const successTextStyle: React.CSSProperties = {
+    fontSize: theme.fonts.web.body.size,
+    color: theme.colors.textSecondary,
+    marginBottom: "1.5rem",
+  }
+
+  const loginLinkStyle: React.CSSProperties = {
+    color: theme.colors.primary,
+    textDecoration: "none",
+    fontSize: theme.fonts.web.authPage.button.size,
+    fontWeight: theme.fonts.web.authPage.button.weight,
+  }
+
+  if (isSuccess) {
+    return (
+      <div style={pageStyle}>
+        <div style={contentStyle}>
+          <div>
+            <img src={Digital} style={{}} />
+
+            {/* <h1 style={{ ...headingStyle, color: "#FF0000", fontSize: "2.5rem" }}>COTTON:ON</h1> */}
+            <div style={relativeContainerStyle}>
+
+              <img src={logoImage} style={backgroudImageStyle}></img>
+
+            </div>
+          </div>
+          <div style={successMessageStyle}>
+            <h2 style={successHeadingStyle}>Thank You for Signing Up!</h2>
+            <p style={successTextStyle}>
+              Please check your email for further instructions to complete your registration.
+            </p>
+            <Link to="/auth/login" style={loginLinkStyle}>
+              Go to Login
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ ...pageStyle }}>
@@ -234,9 +291,9 @@ export default function SignupPage() {
           </div>
           <p style={{ textAlign: 'center', fontSize: theme.fonts.web.authPage.error.size, marginTop: '1rem' }}>
             By continuing, you agree to{" "}
-            <Link to="/" style={linkStyle}>Terms of Service</Link>{" "}
+            <Link to="/terms" style={linkStyle}>Terms of Service</Link>{" "}
             and{" "}
-            <Link to="/" style={linkStyle}>Privacy Policy</Link>
+            <Link to="/privacy" style={linkStyle}>Privacy Policy</Link>
           </p>
         </div>
       </div>

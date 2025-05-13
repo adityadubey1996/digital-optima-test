@@ -30,6 +30,7 @@ export default function SignupPageMobile() {
     error?: string
     success?: string
   }>({})
+  const [isSuccess, setIsSuccess] = useState(false)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -48,8 +49,7 @@ export default function SignupPageMobile() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     console.log("Form submitted:", formData)
-    navigate('/login')
-
+    setIsSuccess(true)
   }
 
   // Mobile-optimized styles
@@ -84,13 +84,11 @@ export default function SignupPageMobile() {
   }
 
   const headingStyle: React.CSSProperties = {
-
     fontSize: theme.fonts.mobile.authPage.heading.size,
     fontWeight: theme.fonts.mobile.authPage.heading.weight,
     color: theme.colors.textSecondary,
     marginBottom: "1rem",
     textAlign: "center",
-
   }
 
   const formStyle: React.CSSProperties = {
@@ -163,6 +161,54 @@ export default function SignupPageMobile() {
     textAlign: "center",
     fontSize: theme.fonts.mobile.authPage.error.size,
     color: theme.colors.textSecondary,
+  }
+
+  const successMessageStyle: React.CSSProperties = {
+    textAlign: "center",
+    padding: "2rem",
+    backgroundColor: "white",
+    borderRadius: "1rem",
+    boxShadow: theme.shadows.outer,
+    marginTop: "2rem",
+  }
+
+  const successHeadingStyle: React.CSSProperties = {
+    fontSize: theme.fonts.mobile.authPage.heading.size,
+    fontWeight: theme.fonts.mobile.authPage.heading.weight,
+    color: theme.colors.success,
+    marginBottom: "1rem",
+  }
+
+  const successTextStyle: React.CSSProperties = {
+    fontSize: theme.fonts.mobile.body.size,
+    color: theme.colors.textSecondary,
+    marginBottom: "1.5rem",
+  }
+
+  const loginLinkStyle: React.CSSProperties = {
+    color: theme.colors.primary,
+    textDecoration: "none",
+    fontSize: theme.fonts.mobile.signupPageLink.size,
+    fontWeight: theme.fonts.mobile.signupPageLink.weight,
+  }
+
+  if (isSuccess) {
+    return (
+      <div style={pageStyle}>
+        <div style={headerStyle}>
+          <img src={Digital} style={{ height: '50px', width: '200px' }} />
+        </div>
+        <div style={successMessageStyle}>
+          <h2 style={successHeadingStyle}>Thank You for Signing Up!</h2>
+          <p style={successTextStyle}>
+            Please check your email for further instructions to complete your registration.
+          </p>
+          <Link to="/auth/login" style={loginLinkStyle}>
+            Go to Login
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (

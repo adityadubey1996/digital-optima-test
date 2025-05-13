@@ -109,11 +109,27 @@ export function useAuth() {
     }
   }, [navigate]);
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      await authService.changePassword(currentPassword, newPassword);
+      setState(prev => ({ ...prev, isLoading: false }));
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Failed to change password'
+      }));
+      throw error;
+    }
+  }, []);
+
   return {
     ...state,
     login,
     logout,
     checkAuth,
+    changePassword,
     persona: 'BUYER'
   };
 }

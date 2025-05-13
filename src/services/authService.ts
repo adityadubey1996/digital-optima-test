@@ -1,4 +1,5 @@
 import axiosInstance from "@/api/axios";
+import axios from "axios";
 
 interface LoginResponse {
   token: string;
@@ -18,7 +19,7 @@ interface UserData {
 }
 
 class AuthService {
-  private baseURL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+  private baseURL = 'http://localhost:3000/api';
 
   async login(email: string, password: string): Promise<UserData> {
     const response = await axiosInstance.post<LoginResponse>(`${this.baseURL}/auth/login`, {
@@ -51,6 +52,20 @@ class AuthService {
       const response = await axiosInstance.patch<UserData>(`${this.baseURL}/auth/profile`, updates);
       return response.data;
     } catch (error) {
+      throw error;
+    }
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    try {
+      await axiosInstance.post(`${this.baseURL}/auth/change-password`, {
+        currentPassword,
+        newPassword,
+      });
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        throw new Error('Current password is incorrect');
+      }
       throw error;
     }
   }

@@ -10,12 +10,14 @@ interface AuthState {
   error: string | null;
   tenantId: string | null;
   userRole: string | null;
+  persona: string | null;
 }
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   isAdmin: boolean;
 }
 
@@ -27,7 +29,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading: true,
     error: null,
     tenantId: null,
-    userRole: null
+    userRole: null,
+    persona: null
   });
   const navigate = useNavigate();
 
@@ -42,7 +45,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: true, 
         isLoading: false,
         tenantId: userData.tenantId,
-        userRole: userData.role
+        userRole: userData.role,
+        persona: userData.role.toLowerCase()
       }));
     } catch (error) {
       setState(prev => ({
@@ -51,7 +55,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading: false,
         error: error instanceof Error ? error.message : 'Authentication failed',
         tenantId: null,
-        userRole: null
+        userRole: null,
+        persona: null
       }));
     }
   }, []);
@@ -88,7 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: true,
         isLoading: false,
         tenantId: userData.tenantId,
-        userRole: userData.role
+        userRole: userData.role,
+        persona: userData.role.toLowerCase()
       }));
 
       return true;
@@ -99,7 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading: false,
         error: error instanceof Error ? error.message : 'Login failed',
         tenantId: null,
-        userRole: null
+        userRole: null,
+        persona: null
       }));
       return false;
     }
@@ -114,7 +121,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: false,
         isLoading: false,
         tenantId: null,
-        userRole: null
+        userRole: null,
+        persona: null
       }));
       navigate(ROUTES.LOGIN);
     } catch (error) {
@@ -126,8 +134,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [navigate]);
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      await authService.changePassword(currentPassword, newPassword);
+      setState(prev => ({ ...prev, isLoading: false }));
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Failed to change password'
+      }));
+      throw error;
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, isAdmin }}>
+    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, changePassword, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

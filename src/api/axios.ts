@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-    baseURL: 'https://example.com',
+    baseURL: 'http://localhost:3000/api',
     headers: {
         'Content-Type': 'application/json'
     }
@@ -19,7 +19,7 @@ axiosInstance.interceptors.response.use(
     (error) => {
         if (error.response && (error.response.status === 401 || error.response.status === 403)) {
             window.location.href = '/';
-            return Promise.reject(error);
+        return Promise.reject(error);
         }
     }
 );

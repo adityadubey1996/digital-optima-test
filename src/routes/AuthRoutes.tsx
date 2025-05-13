@@ -1,11 +1,11 @@
-import React, { use } from 'react';
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginDesktop from '../screens/auth/desktop/LoginDesktop';
 import LoginMobile from '../screens/auth/mobile/LoginMobile';
 import SignUpDesktop from '../screens/auth/desktop/SignUpDesktop';
 import SignUpMobile from '@/screens/auth/mobile/SignUpMobile';
-import SigninPage from '../screens/auth/desktop/LoginDesktop';
-import SigninPageMobile from '../screens/auth/mobile/LoginMobile';
+import ChangePasswordDesktop from '../screens/auth/desktop/ChangePassword';
+import ChangePasswordMobile from '../screens/auth/mobile/ChangePasswordMobile';
 import { useIsMobile } from '@/hooks/useMobile';
 
 export function AuthRoutes() {
@@ -16,11 +16,15 @@ export function AuthRoutes() {
       <Route index element={<Navigate to="login" replace />} />
       <Route
         path="login"
-        element={isMobile ? <SigninPageMobile /> : <SigninPage />}
+        element={isMobile ? <LoginMobile /> : <LoginDesktop />}
       />
       <Route
         path="signup"
         element={isMobile ? <SignUpMobile /> : <SignUpDesktop />}
+      />
+      <Route
+        path="change-password"
+        element={isMobile ? <ChangePasswordMobile /> : <ChangePasswordDesktop />}
       />
       {/* Add other auth routes (e.g., signup, OTP, forgot password) below */}
     </Routes>
