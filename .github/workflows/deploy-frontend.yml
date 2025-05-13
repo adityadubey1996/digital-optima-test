@@ -15,45 +15,45 @@ jobs:
       REMOTE_DIR: ${{ secrets.REMOTE_DIR }}
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Node.js & pnpm cache
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'pnpm'
-        cache-dependency-path: '**/pnpm-lock.yaml'
+      - name: Set up Node.js & pnpm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'pnpm'
+          cache-dependency-path: '**/pnpm-lock.yaml'
 
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v2
-      with:
-        version: 8
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
 
-    - name: Install dependencies
-      run: pnpm install
+      - name: Install dependencies
+        run: pnpm install
 
-    - name: Build frontend
-      run: pnpm run build
+      - name: Build frontend
+        run: pnpm run build
 
-    - name: Setup SSH agent
-      uses: webfactory/ssh-agent@v0.8.0
-      with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-    - name: Ensure remote dir exists
-      run: |
-        ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "mkdir -p $REMOTE_DIR"
+      - name: Ensure remote dir exists
+        run: |
+          ssh -p $SSH_PORT $SSH_USER@$SSH_HOST "mkdir -p $REMOTE_DIR"
 
-    - name: Sync dist/ to VM
-      run: |
-        rsync -avz --delete -e "ssh -p $SSH_PORT" \
-          dist/ $SSH_USER@$SSH_HOST:$REMOTE_DIR
+      - name: Sync dist/ to VM
+        run: |
+          rsync -avz --delete -e "ssh -p $SSH_PORT" \
+            dist/ $SSH_USER@$SSH_HOST:$REMOTE_DIR
 
-    - name: Serve with PM2 and save
-      run: |
-        ssh -p $SSH_PORT $SSH_USER@$SSH_HOST << 'EOF'
-          cd $REMOTE_DIR
-          pm2 serve $REMOTE_DIR 5173 --name frontend --spa
-          pm2 save
-        EOF
+      - name: Serve with PM2 and save
+        run: |
+          ssh -p $SSH_PORT $SSH_USER@$SSH_HOST << 'EOF'
+            cd $REMOTE_DIR
+            pm2 serve $REMOTE_DIR 5173 --name frontend --spa
+            pm2 save
+          EOF
