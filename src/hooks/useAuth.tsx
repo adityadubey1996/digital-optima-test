@@ -30,7 +30,7 @@ export function useAuth() {
   const [state, setState] = useState<AuthState>({
     isAuthenticated: false,
     isLoading: true,
-    error: null
+    error: null,
   });
   const navigate = useNavigate();
 
@@ -113,6 +113,7 @@ export function useAuth() {
     ...state,
     login,
     logout,
-    checkAuth
+    checkAuth,
+    persona: 'BUYER'
   };
 }

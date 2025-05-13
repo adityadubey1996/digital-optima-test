@@ -28,12 +28,12 @@ export default function SigninPageMobile() {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     console.log("Form submitted:", formData)
     const { username: email, password } = formData
     // navigate(`/buyer/home`)
-    if (login(email, password)) {
+    if (await login(email, password)) {
       // Navigate based on the persona set
     } else {
       console.log("Invalid credentials")

@@ -27,7 +27,7 @@ export default function SigninPage() {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     console.log("Form submitted:", formData)
     // navigate('/buyer')
@@ -35,7 +35,7 @@ export default function SigninPage() {
     console.log('login(email, password)', login(email, password))
     console.log('persona', persona)
     // navigate(`/buyer/home`)
-    if (login(email, password)) {
+    if (await login(email, password)) {
       // Navigate based on the persona set
       // navigate(`/${persona}`)
     } else {

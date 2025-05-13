@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { axiosInstance } from '@/arc/api/axios';
+import axiosInstance from '@/api/axios';
 
 interface User {
   id: string;

@@ -77,7 +77,7 @@ export default function ExampleScrollableTable({
     onRoleChange,
     onDeleteUser,
 }: ExampleScrollableTableProps): React.ReactElement {
-    const isMobile = useIsMobile()
+    const isMobile = useIsMobile();
     const rowFontSize = useResponsiveSize(10, 15)
     const headerFontSize = useResponsiveSize(10, 16)
 
@@ -139,7 +139,7 @@ export default function ExampleScrollableTable({
             }}>
                 <ScrollableDataTable<UserData>
                     selectable={false}
-                    columns={columns}
+                    columns={columns as any}
                     data={data.map((row) => ({
                         ...row,
                         onApprove: (row: UserData) => {
