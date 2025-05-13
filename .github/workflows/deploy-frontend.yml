@@ -23,6 +23,12 @@ jobs:
       with:
         node-version: '18'
         cache: 'pnpm'
+        cache-dependency-path: '**/pnpm-lock.yaml'
+
+    - name: Enable Corepack & activate pnpm
+      run: |
+        corepack enable
+        corepack prepare pnpm@latest --activate
 
     - name: Install pnpm globally
       run: npm install -g pnpm
