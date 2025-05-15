@@ -18,11 +18,24 @@ interface UserData {
   tenantId: string;
 }
 
+interface SignupData {
+  name: string;
+  companyName: string;
+  email: string;
+  password: string;
+  role: string;
+}
+
 class AuthService {
-  private baseURL = 'http://localhost:3000/api';
+  private baseURL = 'http://localhost:6001/api';
+
+  async signup(data: SignupData): Promise<{ message: string }> {
+    const response = await axiosInstance.post<{ message: string }>(`${this.baseURL}/auth/signup`, data);
+    return response.data;
+  }
 
   async login(email: string, password: string): Promise<UserData> {
-    const response = await axiosInstance.post<LoginResponse>(`${this.baseURL}/auth/login`, {
+    const response = await axiosInstance.post<LoginResponse>(`${this.baseURL}/auth/signin`, {
       email,
       password,
     });

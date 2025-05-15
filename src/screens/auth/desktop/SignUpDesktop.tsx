@@ -2,18 +2,21 @@
 
 import { useState } from "react"
 import { Eye, EyeOff } from 'lucide-react'
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
 import { useTheme } from '../../../context/ThemeContext'
 import logoImage from '@assets/Group 134@2x.png'
 import { useIsMobile } from "@/hooks/useMobile"
-import Digital from '@/assets/Digital.png';
+import Digital from '@/assets/Digital.png'
+import { authService } from '@/services/authService'
 
 export default function SignupPage() {
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
     name: "",
+    email: "",
     companyName: "",
     password: "",
     confirmPassword: "",
@@ -27,9 +30,12 @@ export default function SignupPage() {
     success?: string;
   }>({})
   const [isSuccess, setIsSuccess] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
+    setError(null)
 
     if (field === "password" || field === "confirmPassword") {
       if (field === "confirmPassword" && value) {
@@ -42,10 +48,57 @@ export default function SignupPage() {
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateForm = () => {
+    if (!formData.name.trim()) {
+      setError("Name is required")
+      return false
+    }
+    if (!formData.email.trim()) {
+      setError("Email is required")
+      return false
+    }
+    if (!formData.companyName.trim()) {
+      setError("Company name is required")
+      return false
+    }
+    if (!formData.password) {
+      setError("Password is required")
+      return false
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match")
+      return false
+    }
+    if (!formData.role) {
+      setError("Please select a role")
+      return false
+    }
+    return true
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    setIsSuccess(true)
+    setError(null)
+
+    if (!validateForm()) {
+      return
+    }
+
+    try {
+      setIsLoading(true)
+      await authService.signup({
+        name: formData.name,
+        email: formData.email,
+        companyName: formData.companyName,
+        password: formData.password,
+        role: formData.role
+      })
+      setIsSuccess(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const pageStyle: React.CSSProperties = {
@@ -183,18 +236,21 @@ export default function SignupPage() {
     fontWeight: theme.fonts.web.authPage.button.weight,
   }
 
+  const errorMessageStyle: React.CSSProperties = {
+    color: theme.colors.error,
+    fontSize: theme.fonts.web.authPage.error.size,
+    textAlign: 'center',
+    marginBottom: '1rem'
+  }
+
   if (isSuccess) {
     return (
       <div style={pageStyle}>
         <div style={contentStyle}>
           <div>
-            <img src={Digital} style={{}} />
-
-            {/* <h1 style={{ ...headingStyle, color: "#FF0000", fontSize: "2.5rem" }}>COTTON:ON</h1> */}
+            <img src={Digital} alt="Digital Logo" style={{}} />
             <div style={relativeContainerStyle}>
-
-              <img src={logoImage} style={backgroudImageStyle}></img>
-
+              <img src={logoImage} alt="Background Logo" style={backgroudImageStyle} />
             </div>
           </div>
           <div style={successMessageStyle}>
@@ -213,33 +269,39 @@ export default function SignupPage() {
 
   return (
     <div style={{ ...pageStyle }}>
-
       <div style={contentStyle}>
         <div>
-          <img src={Digital} style={{}} />
-
-          {/* <h1 style={{ ...headingStyle, color: "#FF0000", fontSize: "2.5rem" }}>COTTON:ON</h1> */}
+          <img src={Digital} alt="Digital Logo" style={{}} />
           <div style={relativeContainerStyle}>
-
-            <img src={logoImage} style={backgroudImageStyle}></img>
-
+            <img src={logoImage} alt="Background Logo" style={backgroudImageStyle} />
           </div>
         </div>
 
         <div style={formContainerStyle}>
           <h2 style={headingStyle}>Fill your details to sign-up</h2>
+          {error && <p style={{ color: theme.colors.error, textAlign: 'center', marginBottom: '1rem' }}>{error}</p>}
           <form onSubmit={handleSubmit}>
             <GenericInput
               label="Name"
               placeholder="Enter Full Name"
               value={formData.name}
               setValue={handleInputChange("name")}
+              required
+            />
+            <GenericInput
+              label="Email"
+              type="email"
+              placeholder="Enter Email Address"
+              value={formData.email}
+              setValue={handleInputChange("email")}
+              required
             />
             <GenericInput
               label="Company Name"
               placeholder="Enter Company Name"
               value={formData.companyName}
               setValue={handleInputChange("companyName")}
+              required
             />
             <GenericInput
               label="Password"
@@ -249,6 +311,7 @@ export default function SignupPage() {
               setValue={handleInputChange("password")}
               icon={showPassword ? EyeOff : Eye}
               onIconClick={() => setShowPassword(!showPassword)}
+              required
             />
             <GenericInput
               label="Re-Type Password"
@@ -260,8 +323,10 @@ export default function SignupPage() {
               onIconClick={() => setShowConfirmPassword(!showConfirmPassword)}
               errorMessage={passwordMatch.error}
               successMessage={passwordMatch.success}
+              required
             />
-            <div style={{ marginBottom: '1rem' }}>
+            
+            <div>
               <label style={labelStyle}>Select Your Role</label>
               <select
                 value={formData.role}
@@ -274,15 +339,26 @@ export default function SignupPage() {
                   backgroundPosition: 'right 1rem center',
                   backgroundSize: '1em',
                 }}
+                required
               >
                 <option value="">Select from the menu</option>
-                <option value="admin">Administrator</option>
-                <option value="user">User</option>
-                <option value="manager">Manager</option>
+                <option value="buyer">Buyer</option>
+                <option value="shipper">Shipper</option>
+                <option value="control_tower">Control Tower</option>
+                <option value="consignee">Consignee</option>
+                <option value="cfs_receiver">CFS Receiver</option>
               </select>
             </div>
-            <button type="submit" style={buttonStyle}>
-              Continue
+            <button 
+              type="submit" 
+              style={{ 
+                ...buttonStyle, 
+                opacity: isLoading ? 0.7 : 1,
+                cursor: isLoading ? 'not-allowed' : 'pointer'
+              }}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Signing up...' : 'Continue'}
             </button>
           </form>
           <div style={{ textAlign: 'center', marginTop: '1rem' }}>
@@ -299,6 +375,5 @@ export default function SignupPage() {
       </div>
     </div>
   )
-
 }
 
