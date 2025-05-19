@@ -49,7 +49,7 @@ interface VerifyEmailResponse {
 }
 
 class AuthService {
-  private baseURL = 'http://localhost:6001/api';
+  private baseURL = 'http://3.87.91.166:6006/api';
 
   async signup(data: SignupData): Promise<SignupResponse> {
     const response = await axiosInstance.post<SignupResponse>(`${this.baseURL}/auth/signup`, data);
