@@ -1,4 +1,3 @@
-
 import { useLocation, Link, useNavigate } from 'react-router-dom'
 import { Home, LayoutList, File, ClipboardList, CircleCheck, Settings, Menu, Globe, HelpCircle, Files, TextSearch, Clipboard, LogOut } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
@@ -6,6 +5,8 @@ import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet'
 import ProfileDialog from '../ui/profilePage'
+import { useAuth } from '@/context/AuthContext'
+import { toast } from 'react-hot-toast'
 
 // A simple hook to get window size
 function useWindowSize() {
@@ -284,17 +285,20 @@ export default function Sidebar() {
     const { theme } = useTheme()
     const { width } = useWindowSize()
     const [opnProfile, setOpenProfile] = useState(false)
+    const { logout } = useAuth()
     const navItems = getNavItems(location.pathname, navigate, "home")
 
     // We'll show the static sidebar only if the width is 1200px or more.
     const isHamburger = width !== undefined && width < 1200
 
-    const handleLogout = () => {
-
-        console.log("Logging out...")
-        // Default logout behavior - redirect to login page
-        navigate("/auth/login")
-
+    const handleLogout = async () => {
+        try {
+            await logout()
+            toast.success('Logged out successfully')
+        } catch (error) {
+            console.error('Logout failed:', error)
+            toast.error('Failed to logout')
+        }
     }
 
     // User profile section with logout button

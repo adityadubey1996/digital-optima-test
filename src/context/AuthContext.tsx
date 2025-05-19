@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { authService } from '@/services/authService';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ROLES } from '@/constants/roles';
 import { ROUTES } from '@/constants/routes';
 
@@ -9,7 +9,7 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   tenantId: string | null;
-  userRole: string | null;
+  userRole: string;
   persona: string | null;
 }
 
@@ -29,10 +29,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading: true,
     error: null,
     tenantId: null,
-    userRole: null,
+    userRole: '',
     persona: null
   });
   const navigate = useNavigate();
+  const location = useLocation();
 
   const isAdmin = state.userRole === ROLES.SUPER_ADMIN || state.userRole === ROLES.TENANT_ADMIN;
 
@@ -55,39 +56,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading: false,
         error: error instanceof Error ? error.message : 'Authentication failed',
         tenantId: null,
-        userRole: null,
+        userRole: '',
         persona: null
       }));
     }
   }, []);
+
+  // Handle initial auth check and redirection
+  useEffect(() => {
+    const initializeAuth = async () => {
+      await checkAuth();
+      
+      // Only redirect non-admin users from auth routes
+      if (state.isAuthenticated && location.pathname.startsWith('/auth') && !isAdmin) {
+        switch (state.userRole) {
+          case ROLES.BUYER:
+            navigate(ROUTES.BUYER.HOME);
+            break;
+          case ROLES.VENDOR:
+            navigate(ROUTES.SHIPPER.HOME);
+            break;
+          case ROLES.CONTROL_TOWER:
+            navigate(ROUTES.CONTROL_TOWER.HOME);
+            break;
+          case ROLES.CONSIGNEE:
+            navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
+            break;
+          default:
+            navigate(ROUTES.LOGIN);
+        }
+      }
+    };
+
+    initializeAuth();
+  }, [checkAuth, location.pathname, navigate, state.isAuthenticated, state.userRole, isAdmin]);
 
   const login = useCallback(async (email: string, password: string) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       const userData = await authService.login(email, password);
       
-      // Navigate based on user role
-      switch (userData.role) {
-        case ROLES.BUYER:
-          navigate(ROUTES.BUYER.HOME);
-          break;
-        case ROLES.VENDOR:
-          navigate(ROUTES.SHIPPER.HOME);
-          break;
-        case ROLES.CONTROL_TOWER:
-          navigate(ROUTES.CONTROL_TOWER.HOME);
-          break;
-        case ROLES.CONSIGNEE:
-          navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
-          break;
-        case ROLES.SUPER_ADMIN:
-        case ROLES.TENANT_ADMIN:
-          navigate(ROUTES.ADMIN.DASHBOARD);
-          break;
-        default:
-          navigate(ROUTES.LOGIN);
-      }
-
+      // Set state first to ensure role is available
       setState(prev => ({
         ...prev,
         isAuthenticated: true,
@@ -97,6 +106,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         persona: userData.role.toLowerCase()
       }));
 
+      // Only redirect non-admin users
+      if (!(userData.role === ROLES.SUPER_ADMIN || userData.role === ROLES.TENANT_ADMIN)) {
+        switch (userData.role) {
+          case ROLES.BUYER:
+            navigate(ROUTES.BUYER.HOME);
+            break;
+          case ROLES.VENDOR:
+            navigate(ROUTES.SHIPPER.HOME);
+            break;
+          case ROLES.CONTROL_TOWER:
+            navigate(ROUTES.CONTROL_TOWER.HOME);
+            break;
+          case ROLES.CONSIGNEE:
+            navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
+            break;
+          default:
+            navigate(ROUTES.LOGIN);
+        }
+      }
+
       return true;
     } catch (error) {
       setState(prev => ({
@@ -105,7 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading: false,
         error: error instanceof Error ? error.message : 'Login failed',
         tenantId: null,
-        userRole: null,
+        userRole: '',
         persona: null
       }));
       return false;
@@ -121,10 +150,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: false,
         isLoading: false,
         tenantId: null,
-        userRole: null,
+        userRole: '',
         persona: null
       }));
-      navigate(ROUTES.LOGIN);
+      navigate('/auth');
     } catch (error) {
       setState(prev => ({
         ...prev,

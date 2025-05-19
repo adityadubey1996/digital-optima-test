@@ -20,17 +20,39 @@ interface UserData {
 
 interface SignupData {
   name: string;
-  companyName: string;
+  companyName?: string;
   email: string;
   password: string;
-  role: string;
+  roleId: string;
+  tenantId: string;
+}
+
+interface SignupResponse {
+  message: string;
+  requiresVerification?: boolean;
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+    tenantId: string;
+  };
+}
+
+interface VerifyEmailResponse {
+  token: string;
+  user: {
+    id: string;
+    email: string;
+    role: string;
+    tenantId: string;
+  };
 }
 
 class AuthService {
   private baseURL = 'http://localhost:6001/api';
 
-  async signup(data: SignupData): Promise<{ message: string }> {
-    const response = await axiosInstance.post<{ message: string }>(`${this.baseURL}/auth/signup`, data);
+  async signup(data: SignupData): Promise<SignupResponse> {
+    const response = await axiosInstance.post<SignupResponse>(`${this.baseURL}/auth/signup`, data);
     return response.data;
   }
 
@@ -46,15 +68,18 @@ class AuthService {
   }
 
   async logout(): Promise<void> {
-    localStorage.removeItem('token');
+    try {
+      // Call the logout API endpoint
+      await axiosInstance.post(`${this.baseURL}/auth/logout`);
+    } catch (error) {
+      console.error('Logout API call failed:', error);
+    } finally {
+      // Always remove the token from localStorage, even if the API call fails
+      localStorage.removeItem('token');
+    }
   }
 
   async getCurrentUser(): Promise<UserData> {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      throw new Error('No token found');
-    }
-
     const response = await axiosInstance.get<UserData>(`${this.baseURL}/auth/me`);
     return response.data;
   }
@@ -81,6 +106,17 @@ class AuthService {
       }
       throw error;
     }
+  }
+
+  async verifyEmail(email: string, code: string): Promise<UserData> {
+    const response = await axiosInstance.post<VerifyEmailResponse>(`${this.baseURL}/auth/verify-email`, {
+      email,
+      code
+    });
+
+    const { token, user } = response.data;
+    localStorage.setItem('token', token);
+    return user;
   }
 }
 

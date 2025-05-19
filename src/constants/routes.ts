@@ -2,6 +2,7 @@ export const ROUTES = {
   // Auth routes
   LOGIN: '/auth/login',
   UNAUTHORIZED: '/unauthorized',
+  DEFAULT: '/',
 
   // Buyer routes
   BUYER: {

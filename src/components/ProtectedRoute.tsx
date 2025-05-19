@@ -13,7 +13,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   allowedRoles = [],
 }) => {
-  const { isAuthenticated, isLoading, checkAuth, tenantId } = useAuth();
+  const { isAuthenticated, isLoading, checkAuth, tenantId, userRole } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
@@ -28,11 +28,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />;
   }
 
-  // Get user role from the current path
-  const pathSegments = location.pathname.split('/');
-  const userRole = pathSegments[1]?.toUpperCase();
-
-  // Bypass role check for super_admin and tenant_admin
+  // Allow access if user is an admin
   if (userRole === ROLES.SUPER_ADMIN || userRole === ROLES.TENANT_ADMIN) {
     return (
       <div data-tenant-id={tenantId}>
@@ -41,9 +37,43 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  // Check if user has required role
+  // For non-admin users, check if they have the required role
   if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
-    return <Navigate to={ROUTES.UNAUTHORIZED} replace />;
+    // Get the current path
+    const currentPath = location.pathname;
+    const rolePath = `/${userRole.toLowerCase()}`;
+    
+    // If we're already on a role-specific path, don't redirect
+    if (currentPath.startsWith(rolePath)) {
+      return (
+        <div data-tenant-id={tenantId}>
+          {children}
+        </div>
+      );
+    }
+
+    // If we're on the auth path, don't redirect
+    if (currentPath.startsWith('/auth')) {
+      return (
+        <div data-tenant-id={tenantId}>
+          {children}
+        </div>
+      );
+    }
+
+    // Redirect to role-specific home page
+    switch (userRole) {
+      case ROLES.BUYER:
+        return <Navigate to={ROUTES.BUYER.HOME} replace />;
+      case ROLES.VENDOR:
+        return <Navigate to={ROUTES.SHIPPER.HOME} replace />;
+      case ROLES.CONTROL_TOWER:
+        return <Navigate to={ROUTES.CONTROL_TOWER.HOME} replace />;
+      case ROLES.CONSIGNEE:
+        return <Navigate to={ROUTES.CONSIGNEE.COUNTRY_BY_PORT} replace />;
+      default:
+        return <Navigate to={ROUTES.LOGIN} replace />;
+    }
   }
 
   return (

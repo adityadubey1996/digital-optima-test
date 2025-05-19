@@ -26,19 +26,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ROLES } from "@/constants/roles"
 import { cn } from "@/lib/utils"
-
-interface UserData {
-    id: string;
-    name: string;
-    email: string;
-    roles: string;
-    status: string;
-    documents?: {
-        commInvoice?: boolean;
-        marksNumbers?: boolean;
-        bookingConfirm?: boolean;
-    };
-}
+import { UserData } from "@/types/user"
 
 interface ExampleScrollableTableProps {
     showActions?: boolean;
@@ -55,6 +43,7 @@ interface ExampleScrollableTableProps {
 }
 
 const columns = [
+    { header: "ID", accessor: "id", width: "80px", fixed: true },
     { header: "Name", accessor: "name", width: "80px", fixed: true, editable: true, type: 'text' },
     { header: "Email", accessor: "email", width: "80px", fixed: true },
     { header: "Role(s)", accessor: "roles", width: "120px" },
@@ -81,12 +70,55 @@ export default function ExampleScrollableTable({
     const rowFontSize = useResponsiveSize(10, 15)
     const headerFontSize = useResponsiveSize(10, 16)
 
+    // Add debugging logs
+    console.log('UsersList received data:', data);
+
     // State for modals
     const [deleteModalOpen, setDeleteModalOpen] = useState(false)
     const [roleModalOpen, setRoleModalOpen] = useState(false)
     const [selectedUser, setSelectedUser] = useState<UserData | null>(null)
     const [newRole, setNewRole] = useState("")
     const [isLoading, setIsLoading] = useState(false)
+
+    // Transform data for the table
+    const transformedData = data.map((row) => ({
+        ...row,
+        onApprove: (row: UserData) => {
+            console.log('onApprove', row)
+        },
+        onReject: (row: UserData) => {
+            console.log('onReject', row)
+        },
+        View: (row: UserData) => {
+            console.log('View', row)
+        },
+        Download: (row: UserData) => {
+            console.log('Download', row)
+        },
+        SubmitDocs: (row: UserData) => {
+            console.log('SubmitDocs', row)
+        },
+        PrintSSCC: (row: UserData) => {
+            console.log('PrintSSCC', row)
+        },
+        RequestAirShipment: (row: UserData) => {
+            console.log('RequestAirShipment', row)
+        },
+        UploadPackingList: (row: UserData) => {
+            console.log('UploadPackingList', row)
+        },
+        BookCargo: (row: UserData) => {
+            console.log('BookCargo', row)
+        },
+        ChangeRole: (row: UserData) => {
+            handleRoleChangeClick(row)
+        },
+        Delete: (row: UserData) => {
+            handleDeleteClick(row)
+        },
+    }));
+
+    console.log('Transformed data for table:', transformedData);
 
     const handleDeleteClick = (user: UserData) => {
         setSelectedUser(user)
@@ -140,44 +172,10 @@ export default function ExampleScrollableTable({
                 <ScrollableDataTable<UserData>
                     selectable={false}
                     columns={columns as any}
-                    data={data.map((row) => ({
-                        ...row,
-                        onApprove: (row: UserData) => {
-                            console.log('onApprove', row)
-                        },
-                        onReject: (row: UserData) => {
-                            console.log('onReject', row)
-                        },
-                        View: (row: UserData) => {
-                            console.log('View', row)
-                        },
-                        Download: (row: UserData) => {
-                            console.log('Download', row)
-                        },
-                        SubmitDocs: (row: UserData) => {
-                            console.log('SubmitDocs', row)
-                        },
-                        PrintSSCC: (row: UserData) => {
-                            console.log('PrintSSCC', row)
-                        },
-                        RequestAirShipment: (row: UserData) => {
-                            console.log('RequestAirShipment', row)
-                        },
-                        UploadPackingList: (row: UserData) => {
-                            console.log('UploadPackingList', row)
-                        },
-                        BookCargo: (row: UserData) => {
-                            console.log('BookCargo', row)
-                        },
-                        ChangeRole: (row: UserData) => {
-                            handleRoleChangeClick(row)
-                        },
-                        Delete: (row: UserData) => {
-                            handleDeleteClick(row)
-                        },
-                    }))}
+                    data={transformedData}
                     height={height}
                     width="100%"
+                    fixedColumns={["id", "name", "email"]}
                     tableStyles={{
                         headerFontSize: `${headerFontSize}px`,
                         headerFontWeight: "600",
@@ -198,22 +196,21 @@ export default function ExampleScrollableTable({
                     "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
                     "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
                     "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-                    "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]"
+                    "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                    "sm:rounded-lg"
                 )}>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Delete User</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Are you sure you want to delete {selectedUser?.name}? This action cannot be undone.
+                            Are you sure you want to delete this user? This action cannot be undone.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel disabled={isLoading}>
-                            Cancel
-                        </AlertDialogCancel>
+                        <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDeleteConfirm}
                             disabled={isLoading}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            className="bg-red-500 hover:bg-red-600"
                         >
                             {isLoading ? 'Deleting...' : 'Delete'}
                         </AlertDialogAction>
@@ -229,12 +226,13 @@ export default function ExampleScrollableTable({
                     "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
                     "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
                     "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
-                    "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]"
+                    "data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                    "sm:rounded-lg"
                 )}>
                     <DialogHeader>
                         <DialogTitle>Change User Role</DialogTitle>
                         <DialogDescription>
-                            Select a new role for {selectedUser?.name}
+                            Select a new role for this user.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="py-4">
@@ -244,10 +242,7 @@ export default function ExampleScrollableTable({
                             </SelectTrigger>
                             <SelectContent>
                                 {availableRoles.map((role) => (
-                                    <SelectItem 
-                                        key={role.value} 
-                                        value={role.value}
-                                    >
+                                    <SelectItem key={role.value} value={role.value}>
                                         {role.label}
                                     </SelectItem>
                                 ))}
@@ -255,19 +250,18 @@ export default function ExampleScrollableTable({
                         </Select>
                     </div>
                     <DialogFooter>
-                        <Button 
-                            variant="ghost" 
-                            onClick={() => setRoleModalOpen(false)} 
+                        <Button
+                            variant="primary"
+                            onClick={() => setRoleModalOpen(false)}
                             disabled={isLoading}
                         >
                             Cancel
                         </Button>
-                        <Button 
-                            onClick={handleRoleChangeConfirm} 
-                            disabled={isLoading || !newRole}
-                            className="bg-primary text-primary-foreground hover:bg-primary/90"
+                        <Button
+                            onClick={handleRoleChangeConfirm}
+                            disabled={isLoading}
                         >
-                            {isLoading ? 'Changing...' : 'Change Role'}
+                            {isLoading ? 'Updating...' : 'Update Role'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

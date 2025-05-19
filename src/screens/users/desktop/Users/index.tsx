@@ -12,6 +12,7 @@ import { ROLES } from "@/constants/roles"
 import { useAuth } from "@/context/AuthContext"
 import { ROUTES } from "@/constants/routes"
 import { toast } from "sonner"
+import { UserData } from "@/types/user"
 
 interface TenantsData {
     id: string,
@@ -23,7 +24,7 @@ export default function Users() {
     const navigate = useNavigate()
     const { userRole } = useAuth()
     const [tenant, setTenant] = useState('1');
-    const [users, setUsers] = useState([]);
+    const [users, setUsers] = useState<UserData[]>([]);
     const [tenants, setTenants] = useState<TenantsData[]>([]);
     const [isLoadingUsers, setIsLoadingUsers] = useState(false);
 
@@ -33,13 +34,25 @@ export default function Users() {
             if (userRole === ROLES.SUPER_ADMIN) {
                 try {
                     const tenantsData = await getTenants();
-                    setTenants(tenantsData);
-                    if (tenantsData.length > 0) {
-                        setTenant(tenantsData[0].id);
+                    console.log('Raw tenants data:', tenantsData);
+                    
+                    // Transform and validate the data
+                    const transformedTenants = Array.isArray(tenantsData) ? tenantsData.map(tenant => ({
+                        id: tenant.id || '',
+                        name: tenant.name || ''
+                    })) : [];
+                    
+                    console.log('Transformed tenants:', transformedTenants);
+                    setTenants(transformedTenants);
+                    
+                    if (transformedTenants.length > 0) {
+                        console.log('Setting initial tenant:', transformedTenants[0]);
+                        setTenant(transformedTenants[0].id);
                     }
                 } catch (error) {
                     console.error('Error fetching tenants:', error);
                     toast.error('Failed to fetch tenants');
+                    setTenants([]); // Set empty array on error
                 }
             }
         };
@@ -52,11 +65,28 @@ export default function Users() {
         const fetchUsers = async () => {
             try {
                 setIsLoadingUsers(true);
-                const usersData = await getUsers(tenant);
-                setUsers(usersData);
+                const response = await getUsers(tenant);
+                console.log('Raw users data from API:', response);
+                
+                // Extract the data array from the response
+                const usersData = response || [];
+                
+                // Transform and validate the data
+                const transformedUsers = Array.isArray(usersData) ? usersData.map(user => ({
+                    id: user.id || '',
+                    name: user.name || '',
+                    email: user.email || '',
+                    roles: user.roles || '',
+                    status: user.status || 'active',
+                    documents: user.documents || {}
+                })) : [];
+                
+                console.log('Transformed users data:', transformedUsers);
+                setUsers(transformedUsers);
             } catch (error) {
                 console.error('Error fetching users:', error);
                 toast.error('Failed to fetch users');
+                setUsers([]); // Set empty array on error
             } finally {
                 setIsLoadingUsers(false);
             }
@@ -97,7 +127,15 @@ export default function Users() {
             toast.success('User role updated successfully');
             // Refresh users list
             const usersData = await getUsers(tenant);
-            setUsers(usersData);
+            const transformedUsers = Array.isArray(usersData) ? usersData.map(user => ({
+                id: user.id || '',
+                name: user.name || '',
+                email: user.email || '',
+                roles: user.roles || '',
+                status: user.status || 'active',
+                documents: user.documents || {}
+            })) : [];
+            setUsers(transformedUsers);
         } catch (error) {
             console.error('Error updating user role:', error);
             toast.error('Failed to update user role');
@@ -110,7 +148,15 @@ export default function Users() {
             toast.success('User deleted successfully');
             // Refresh users list
             const usersData = await getUsers(tenant);
-            setUsers(usersData);
+            const transformedUsers = Array.isArray(usersData) ? usersData.map(user => ({
+                id: user.id || '',
+                name: user.name || '',
+                email: user.email || '',
+                roles: user.roles || '',
+                status: user.status || 'active',
+                documents: user.documents || {}
+            })) : [];
+            setUsers(transformedUsers);
         } catch (error) {
             console.error('Error deleting user:', error);
             toast.error('Failed to delete user');
@@ -139,14 +185,22 @@ export default function Users() {
                                 </label>
                                 <Select value={tenant} onValueChange={handleTenantChange}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="Select Tenant" />
+                                        <SelectValue placeholder="Select Tenant">
+                                            {tenants.find(t => t.id === tenant)?.name || 'Select Tenant'}
+                                        </SelectValue>
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {tenants.map((t) => (
-                                            <SelectItem key={t.id} value={t.id}>
-                                                {t.name}
+                                        {tenants.length > 0 ? (
+                                            tenants.map((t) => (
+                                                <SelectItem key={t.id} value={t.id}>
+                                                    {t.name}
+                                                </SelectItem>
+                                            ))
+                                        ) : (
+                                            <SelectItem value="0" disabled>
+                                                No tenants available
                                             </SelectItem>
-                                        ))}
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -160,14 +214,17 @@ export default function Users() {
                     {isLoadingUsers ? (
                         <div className="p-6 text-center">Loading users...</div>
                     ) : (
-                        <UsersList 
-                            height="400px" 
-                            actionFlag="send_reminder_with_shipping_information" 
-                            showDownloadButton 
-                            data={users}
-                            onRoleChange={handleRoleChange}
-                            onDeleteUser={handleDeleteUser}
-                        />
+                        <>
+                            {console.log('Rendering UsersList with data:', users)}
+                            <UsersList 
+                                height="400px" 
+                                actionFlag="send_reminder_with_shipping_information" 
+                                showDownloadButton 
+                                data={users}
+                                onRoleChange={handleRoleChange}
+                                onDeleteUser={handleDeleteUser}
+                            />
+                        </>
                     )}
                 </div>
             </section>

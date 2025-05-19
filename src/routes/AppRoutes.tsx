@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthRoutes } from './AuthRoutes';
 import { BuyerRoutes } from './BuyerRoutes';
 import { ShipperRoutes } from './ShipperRoutes';
@@ -11,6 +11,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { ROLES } from '@/constants/roles';
 import { AuthProvider } from '@/context/AuthContext';
 import { UserProvider } from '@/context/UserContext';
+import { ROUTES } from '@/constants/routes';
 
 export default function AppRoutes() {
   return (
@@ -18,29 +19,29 @@ export default function AppRoutes() {
       <AuthProvider>
         <UserProvider>
           <Routes>
+            {/* Auth routes */}
+            <Route path="/login" element={<Navigate to={ROUTES.LOGIN} replace />} />
             <Route path="/auth/*" element={<AuthRoutes />} />
-            
-            {/* Protected Buyer Routes */}
+
+            {/* Admin routes */}
             <Route 
-              path="/buyer/*" 
+              path="/super_admin/*" 
               element={
-                <ProtectedRoute allowedRoles={[ROLES.BUYER, ROLES.SUPER_ADMIN, ROLES.TENANT_ADMIN]}>
-                  <BuyerRoutes />
+                <ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN]}>
+                  <UserRoutes />
                 </ProtectedRoute>
               } 
             />
 
-            {/* Protected Shipper Routes */}
+            {/* Control Tower specific routes */}
             <Route 
-              path="/shipper/*" 
+              path="/control-tower" 
               element={
-                <ProtectedRoute allowedRoles={[ROLES.VENDOR, ROLES.SUPER_ADMIN, ROLES.TENANT_ADMIN]}>
-                  <ShipperRoutes />
+                <ProtectedRoute allowedRoles={[ROLES.CONTROL_TOWER, ROLES.SUPER_ADMIN, ROLES.TENANT_ADMIN]}>
+                  <Navigate to={ROUTES.CONTROL_TOWER.HOME} replace />
                 </ProtectedRoute>
               } 
             />
-
-            {/* Protected Control Tower Routes */}
             <Route 
               path="/control-tower/*" 
               element={
@@ -50,7 +51,25 @@ export default function AppRoutes() {
               } 
             />
 
-            {/* Protected Consignee Routes */}
+            {/* Other protected routes */}
+            <Route 
+              path="/buyer/*" 
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.BUYER, ROLES.SUPER_ADMIN, ROLES.TENANT_ADMIN]}>
+                  <BuyerRoutes />
+                </ProtectedRoute>
+              } 
+            />
+
+            <Route 
+              path="/shipper/*" 
+              element={
+                <ProtectedRoute allowedRoles={[ROLES.VENDOR, ROLES.SUPER_ADMIN, ROLES.TENANT_ADMIN]}>
+                  <ShipperRoutes />
+                </ProtectedRoute>
+              } 
+            />
+
             <Route 
               path="/consignee/*" 
               element={
@@ -60,7 +79,6 @@ export default function AppRoutes() {
               } 
             />
 
-            {/* Protected CFS Receiver Routes */}
             <Route 
               path="/cfs-receiver/*" 
               element={
@@ -70,7 +88,6 @@ export default function AppRoutes() {
               } 
             />
 
-            {/* Protected User Management Routes */}
             <Route 
               path="/users/*" 
               element={
@@ -81,7 +98,7 @@ export default function AppRoutes() {
             />
 
             {/* Default route - redirect to auth */}
-            <Route path="*" element={<AuthRoutes />} />
+            <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
           </Routes>
         </UserProvider>
       </AuthProvider>

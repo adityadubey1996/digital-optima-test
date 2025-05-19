@@ -10,18 +10,22 @@ import CFSShippingInformationDesktop from '../screens/controlTower/desktop/Shipp
 import CFSShippingInformationMobile from '../screens/controlTower/mobile/ShippingInformation';
 import CFSCountryByPortMobile from '../screens/controlTower/mobile/countryByPort';
 import CFSCountryByPortDesktop from '../screens/controlTower/desktop/countryByPort';
+
 export function ControlTowerRoutes() {
   const isMobile = window.innerWidth <= 768;
 
-  // Placeholder route - replace with actual screens
   return (
     <Routes>
+      {/* Redirect root path to home */}
       <Route index element={<Navigate to="home" replace />} />
+      <Route path="/" element={<Navigate to="home" replace />} />
       <Route path="home" element={isMobile ? <CFSHomeScreenMobile /> : <CFSHomeScreenDesktop />} />
       <Route path="documentList" element={isMobile ? <CFSDocumentListScreenMobile /> : <CFSDocumentListScreenDesktop />} />
-      <Route path="bookingGoodToGo" element={isMobile ? <CFSBookinGoodToGoScreenMobile /> : < CFSBookinGoodToGoScreenDesktop />} />
-      <Route path="shippingInformation" element={isMobile ? <CFSShippingInformationMobile /> : < CFSShippingInformationDesktop />} />
+      <Route path="bookingGoodToGo" element={isMobile ? <CFSBookinGoodToGoScreenMobile /> : <CFSBookinGoodToGoScreenDesktop />} />
+      <Route path="shippingInformation" element={isMobile ? <CFSShippingInformationMobile /> : <CFSShippingInformationDesktop />} />
       <Route path="countryByPort" element={isMobile ? <CFSCountryByPortMobile /> : <CFSCountryByPortDesktop />} />
+      {/* Catch all route - redirect to home */}
+      <Route path="*" element={<Navigate to="home" replace />} />
     </Routes>
   );
 }
