@@ -1,16 +1,22 @@
 "use client"
 
 import type React from "react"
-
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { Link } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
 import { useTheme } from "../../../context/ThemeContext"
 import { useNavigate } from "react-router-dom"
 import { useIsMobile } from "@/hooks/useMobile"
-import Digital from '@/assets/Digital.png';
+import Digital from '@/assets/Digital.png'
+import { authService } from '@/services/authService'
+import { roleService, type Role } from '@/services/roleService'
+import { getTenants } from '@/services/userService'
 
+interface Tenant {
+  id: string;
+  name: string;
+}
 
 export default function SignupPageMobile() {
   const navigate = useNavigate()
@@ -18,7 +24,8 @@ export default function SignupPageMobile() {
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
     name: "",
-    companyName: "",
+    email: "",
+    tenantId: "",
     password: "",
     confirmPassword: "",
     role: "",
@@ -30,6 +37,42 @@ export default function SignupPageMobile() {
     error?: string
     success?: string
   }>({})
+  const [isSuccess, setIsSuccess] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [roles, setRoles] = useState<Role[]>([])
+  const [tenants, setTenants] = useState<Tenant[]>([])
+  const [isLoadingRoles, setIsLoadingRoles] = useState(false)
+  const [isLoadingTenants, setIsLoadingTenants] = useState(false)
+
+  useEffect(() => {
+    const fetchRoles = async () => {
+      setIsLoadingRoles(true)
+      try {
+        const rolesData = await roleService.getRoles()
+        setRoles(rolesData)
+      } catch (err) {
+        setError('Failed to load roles. Please try again.')
+      } finally {
+        setIsLoadingRoles(false)
+      }
+    }
+
+    const fetchTenants = async () => {
+      setIsLoadingTenants(true)
+      try {
+        const tenantsData = await getTenants()
+        setTenants(tenantsData)
+      } catch (err) {
+        setError('Failed to load companies. Please try again.')
+      } finally {
+        setIsLoadingTenants(false)
+      }
+    }
+
+    fetchRoles()
+    fetchTenants()
+  }, [])
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -45,11 +88,57 @@ export default function SignupPageMobile() {
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    navigate('/login')
+    setError(null)
 
+    if (!validateForm()) {
+      return
+    }
+
+    try {
+      setIsLoading(true)
+      await authService.signup({
+        name: formData.name,
+        email: formData.email,
+        tenantId: formData.tenantId,
+        password: formData.password,
+        roleId: formData.role
+      })
+      setIsSuccess(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed. Please try again.")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const validateForm = () => {
+    if (!formData.name.trim()) {
+      setError("Name is required")
+      return false
+    }
+    if (!formData.email.trim()) {
+      setError("Email is required")
+      return false
+    }
+    if (!formData.tenantId) {
+      setError("Company is required")
+      return false
+    }
+    if (!formData.password) {
+      setError("Password is required")
+      return false
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match")
+      return false
+    }
+    if (!formData.role) {
+      setError("Please select a role")
+      return false
+    }
+    return true
   }
 
   // Mobile-optimized styles
@@ -84,13 +173,11 @@ export default function SignupPageMobile() {
   }
 
   const headingStyle: React.CSSProperties = {
-
     fontSize: theme.fonts.mobile.authPage.heading.size,
     fontWeight: theme.fonts.mobile.authPage.heading.weight,
     color: theme.colors.textSecondary,
     marginBottom: "1rem",
     textAlign: "center",
-
   }
 
   const formStyle: React.CSSProperties = {
@@ -136,7 +223,6 @@ export default function SignupPageMobile() {
     fontWeight: theme.fonts.mobile.signupPageLink.weight,
   }
 
-
   const labelStyle: React.CSSProperties = {
     display: 'block',
     marginBottom: '0.5rem',
@@ -151,9 +237,7 @@ export default function SignupPageMobile() {
     }),
   }
 
-
-
-  const linkTextStyle: React.CSSProperties = {
+  const signupTextStyle: React.CSSProperties = {
     textAlign: "center",
     fontSize: theme.fonts.mobile.body.size,
     marginBottom: "1rem",
@@ -161,8 +245,63 @@ export default function SignupPageMobile() {
 
   const termsTextStyle: React.CSSProperties = {
     textAlign: "center",
-    fontSize: theme.fonts.mobile.authPage.error.size,
+    fontSize: theme.fonts.mobile.notification.size,
     color: theme.colors.textSecondary,
+    padding: "0 1rem",
+  }
+
+  const messageStyle: React.CSSProperties = {
+    marginTop: '0.25rem',
+    fontSize: theme.fonts.mobile.notification.size,
+    fontWeight: theme.fonts.mobile.notification.weight,
+  }
+
+  const successMessageStyle: React.CSSProperties = {
+    textAlign: "center",
+    padding: "2rem",
+    backgroundColor: "white",
+    borderRadius: "1rem",
+    boxShadow: theme.shadows.outer,
+    marginTop: "2rem",
+  }
+
+  const successHeadingStyle: React.CSSProperties = {
+    fontSize: theme.fonts.mobile.authPage.heading.size,
+    fontWeight: theme.fonts.mobile.authPage.heading.weight,
+    color: theme.colors.success,
+    marginBottom: "1rem",
+  }
+
+  const successTextStyle: React.CSSProperties = {
+    fontSize: theme.fonts.mobile.body.size,
+    color: theme.colors.textSecondary,
+    marginBottom: "1.5rem",
+  }
+
+  const loginLinkStyle: React.CSSProperties = {
+    color: theme.colors.primary,
+    textDecoration: "none",
+    fontSize: theme.fonts.mobile.signupPageLink.size,
+    fontWeight: theme.fonts.mobile.signupPageLink.weight,
+  }
+
+  if (isSuccess) {
+    return (
+      <div style={pageStyle}>
+        <div style={headerStyle}>
+          <img src={Digital} style={{ height: '50px', width: '200px' }} />
+        </div>
+        <div style={successMessageStyle}>
+          <h2 style={successHeadingStyle}>Thank You for Signing Up!</h2>
+          <p style={successTextStyle}>
+            Please check your email for further instructions to complete your registration.
+          </p>
+          <Link to="/auth/login" style={loginLinkStyle}>
+            Go to Login
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -171,12 +310,10 @@ export default function SignupPageMobile() {
       <div style={headerStyle}>
         <div style={backButtonSpace}>{/* Space for back button SVG */}</div>
         <img src={Digital} style={{ height: '50px', width: '200px' }} />
-
-
-        {/* <h1 style={logoStyle}>COTTON:ON</h1> */}
       </div>
 
       <h2 style={headingStyle}>Fill your details to sign-up</h2>
+      {error && <p style={{ color: theme.colors.error, textAlign: 'center', marginBottom: '1rem' }}>{error}</p>}
 
       <form onSubmit={handleSubmit} style={formStyle}>
         <GenericInput
@@ -184,14 +321,40 @@ export default function SignupPageMobile() {
           placeholder="Enter Full Name"
           value={formData.name}
           setValue={handleInputChange("name")}
+          required
         />
 
         <GenericInput
-          label="Company Name"
-          placeholder="Enter Company Name"
-          value={formData.companyName}
-          setValue={handleInputChange("companyName")}
+          label="Email"
+          type="email"
+          placeholder="Enter Email Address"
+          value={formData.email}
+          setValue={handleInputChange("email")}
+          required
         />
+
+        <div>
+          <label style={labelStyle}>Select Your Company</label>
+          <select
+            value={formData.tenantId}
+            onChange={(e) => handleInputChange("tenantId")(e.target.value)}
+            style={selectStyle}
+            disabled={isLoadingTenants}
+            required
+          >
+            <option value="">Select from the menu</option>
+            {tenants.map((tenant) => (
+              <option key={tenant.id} value={tenant.id}>
+                {tenant.name}
+              </option>
+            ))}
+          </select>
+          {isLoadingTenants && (
+            <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
+              Loading companies...
+            </p>
+          )}
+        </div>
 
         <GenericInput
           label="Password"
@@ -201,6 +364,7 @@ export default function SignupPageMobile() {
           setValue={handleInputChange("password")}
           icon={showPassword ? EyeOff : Eye}
           onIconClick={() => setShowPassword(!showPassword)}
+          required
         />
 
         <GenericInput
@@ -213,35 +377,49 @@ export default function SignupPageMobile() {
           onIconClick={() => setShowConfirmPassword(!showConfirmPassword)}
           errorMessage={passwordMatch.error}
           successMessage={passwordMatch.success}
+          required
         />
 
         <div>
-          <label
-            style={labelStyle}
+          <label style={labelStyle}>Select Your Role</label>
+          <select
+            value={formData.role}
+            onChange={(e) => handleInputChange("role")(e.target.value)}
+            style={selectStyle}
+            disabled={isLoadingRoles}
+            required
           >
-            Select Your Role
-          </label>
-          <select value={formData.role} onChange={(e) => handleInputChange("role")(e.target.value)} style={selectStyle}>
-            <option value="">Select from the menu</option>q
-            <option value="admin">Administrator</option>
-            <option value="user">User</option>
-            <option value="manager">Manager</option>
+            <option value="">Select from the menu</option>
+            {roles.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name}
+              </option>
+            ))}
           </select>
+          {isLoadingRoles && (
+            <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
+              Loading roles...
+            </p>
+          )}
         </div>
 
-
-        <div style={singUpLinkStyle}>
-          <span>Already have and account? </span>
-          <Link to="/login" style={{
-            color: theme.colors.primary, fontSize: theme.fonts.mobile.signupPageLink.size,
-            fontWeight: theme.fonts.mobile.signupPageLink.weight,
-          }}>
+        <div style={signupTextStyle}>
+          <span>Already have an account? </span>
+          <Link to="/login" style={singUpLinkStyle}>
             Sign-in
           </Link>
         </div>
 
-        <button type="submit" style={buttonStyle}>
-          Continue
+        <button 
+          type="submit" 
+          style={{ 
+            ...buttonStyle, 
+            opacity: isLoading ? 0.7 : 1,
+            cursor: isLoading ? 'not-allowed' : 'pointer'
+          }}
+          disabled={isLoading}
+        >
+          {isLoading ? 'Signing up...' : 'Continue'}
         </button>
 
         <p style={termsTextStyle}>
