@@ -1,8 +1,6 @@
-
-
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import GenericInput from "../ui/InputField"
 import { Button } from "../ui/button"
@@ -18,6 +16,7 @@ import { DocumentsDialogExample } from "@/components/desktop/uploadDocumentModal
 import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
+
 interface ProductData {
     id: number
     size: string
@@ -45,6 +44,10 @@ interface ExampleScrollableTableProps {
     customStyle?: React.CSSProperties;
     customContainerStyle?: React.CSSProperties;
     showDownloadButton?: boolean;
+    data?: any[];
+    columns?: any[];
+    fixedColumns?: string[];
+    onSelectionChange?: (selected: any[]) => void;
 }
 
 const columns = [
@@ -91,44 +94,57 @@ export default function ExampleScrollableTable({ showActions = true,
     customStyle,
     customContainerStyle,
     showDownloadButton,
+    data = [],
+    columns = [],
+    fixedColumns = [],
+    onSelectionChange,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
-    // Generate 20 rows of product data using the generateRandomData function
-    const [tableData, setTableData] = useState<ProductData[]>(
-        Array(20)
-            .fill(null)
-            .map(generateRandomData)
-    )
-    const [selectedRows, setSelectedRows] = useState([])
-    const [showAcceptModel, setShowAcceptModel] = useState(false)
-    const [showRejectModel, setShowRejectModel] = useState(false)
-    const [openedRow, setOpenedRow] = useState(null)
-    const handleRowChange = (updatedRow: ProductData) => {
+
+    const [tableData, setTableData] = useState<any[]>([]);
+    const [selectedRows, setSelectedRows] = useState<any[]>([]);
+    const [showAcceptModel, setShowAcceptModel] = useState(false);
+    const [showRejectModel, setShowRejectModel] = useState(false);
+    const [openedRow, setOpenedRow] = useState(null);
+    const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
+    const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
+    const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
+    const [isDocumentListupload, setIsDocumentListupload] = useState(false);
+    const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
+    const [isRequestAir, setIsrequestAir] = useState(false);
+    const [uploadPackinglistModal, setUploadPackinglistModal] = useState(false);
+
+    useEffect(() => {
+        if ((data && data.length > 0 && (!columns || columns.length === 0)) || (!data && columns && columns.length > 0)) {
+            return;
+        }
+        if (data && data.length === 0) {
+            return;
+        }
+        const transformedData = data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
+        setTableData(transformedData);
+    }, [data, columns]);
+
+    const handleRowChange = (updatedRow: any) => {
         setTableData((prevData) =>
             prevData.map((row) => (row.id === updatedRow.id ? updatedRow : row))
-        )
-    }
+        );
+    };
 
-    const rowFontSize = useResponsiveSize(10, 15)
-    const headerFontSize = useResponsiveSize(10, 16)
+    const rowFontSize = useResponsiveSize(10, 15);
+    const headerFontSize = useResponsiveSize(10, 16);
     const totals = {
         poQuantity: 1545,
         vendorQuantity: 1593,
         variation: 3,
         // ... etc for any numeric columns
-    }
+    };
 
-    const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false)
-    const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false)
-    const [selectionMode, setSelectionMode] = useState<SelectionMode>("range")
-    const [isDocumentListupload, setIsDocumentListupload] = useState(false)
-    const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false)
-    const [isRequestAir, setIsrequestAir] = useState(false)
-    const [uploadPackinglistModal, setUploadPackinglistModal] = useState(false)
-    const onSelectionChange = (selectedRows: any) => {
-        setSelectedRows(selectedRows);
-    }
+    const handleSelectionChange = (selected: any[]) => {
+        setSelectedRows(selected);
+        onSelectionChange?.(selected);
+    };
 
     const availableDates = [
         new Date(2025, 1, 10),
@@ -143,7 +159,7 @@ export default function ExampleScrollableTable({ showActions = true,
         new Date(2025, 1, 24),
         new Date(2025, 1, 25),
         new Date(2025, 1, 26),
-    ]
+    ];
 
     const blockedDates = [
         new Date(2025, 1, 13),
@@ -153,7 +169,15 @@ export default function ExampleScrollableTable({ showActions = true,
         new Date(2025, 1, 23),
         new Date(2025, 1, 27),
         new Date(2025, 1, 28),
-    ]
+    ];
+
+    if ((data && data.length > 0 && (!columns || columns.length === 0)) || (!data && columns && columns.length > 0)) {
+        return <div>Error: Both data and columns must be provided together.</div>;
+    }
+
+    if (data && data.length === 0) {
+        return <div>No data available.</div>;
+    }
 
     return (
         <div className="p-6" style={isMobile ? {
@@ -161,14 +185,11 @@ export default function ExampleScrollableTable({ showActions = true,
             paddingTop: '0px',
             ...customContainerStyle,
         } : {
-
-            // background: theme.colors.dataTableBackground, 
             borderRadius: "15px",
             ...customContainerStyle,
         }}>
-            {/* <h1 className="text-2xl font-bold mb-4">Product Inventory</h1> */}
             <ScrollableDataTable
-                columns={columns as any}
+                columns={columns.length > 0 ? columns : columns as any}
                 data={tableData.map((data: any) => {
                     return {
                         ...data, onApprove: (row: any) => {
@@ -179,58 +200,36 @@ export default function ExampleScrollableTable({ showActions = true,
                         onReject: (row: any) => {
                             console.log('onRejectsdfsdfsdfsdfsdfds', row)
                             setOpenedRow(row)
-
                             setShowRejectModel(true)
-
                         },
                         View: (row: any) => {
                             console.log('Viewefdsfsdfsd', row)
                             setOpenedRow(row)
-
-
-
                         },
                         Download: (row: any) => {
                             console.log('Downloadfsdfsdf', row)
                             setOpenedRow(row)
-
-
-
                         },
-
                         SubmitDocs: (row: any) => {
                             console.log('SubmitDocs', row)
                             setOpenedRow(row)
                             setIsDocumentListupload(true)
-
-
-
                         },
                         PrintSSCC: (row: any) => {
                             console.log('PrintSSCC', row)
                             setOpenedRow(row)
                             setIsCreateLabelModalComponent(true)
-
-
-
                         },
                         RequestAirShipment: (row: any) => {
                             console.log('RequestAirShipment', row)
                             setOpenedRow(row)
                             setIsrequestAir(true)
-
-
                         },
-
                         UploadPackingList: (row: any) => {
                             console.log('UploadPackingList', row)
                             setOpenedRow(row)
                             setUploadPackinglistModal(true)
-
-
                         },
-
-
                         BookCargo: (row: any) => {
                             console.log('BookCargo', row)
                             setOpenedRow(row)
@@ -240,11 +239,7 @@ export default function ExampleScrollableTable({ showActions = true,
                             else {
                                 setIsBookCargoModalOpen(true)
                             }
-
-
-
                         },
-
                     }
                 })}
                 height={height}
@@ -252,7 +247,7 @@ export default function ExampleScrollableTable({ showActions = true,
                 showActions={showActions}
                 showTotals={showTotals}
                 totalsData={totals}
-                onSelectionChange={onSelectionChange}
+                onSelectionChange={handleSelectionChange}
                 tableStyles={{
                     headerFontSize: `${headerFontSize}px`,
                     headerFontWeight: "600",
@@ -265,6 +260,7 @@ export default function ExampleScrollableTable({ showActions = true,
                 actionFlag={actionFlag}
                 onRowChange={handleRowChange}
                 customActions={customActions}
+                fixedColumns={fixedColumns}
                 customEditComponent={(value, row, column, onSave, onCancel) => {
                     // Define a custom editor component for the cell
                     const CustomEditor = () => {
@@ -281,8 +277,6 @@ export default function ExampleScrollableTable({ showActions = true,
                                     isForDataTable
                                     style={{ fontSize: `${rowFontSize}px` }}
                                 />
-
-
                             </div>
                         )
                     }
@@ -295,7 +289,6 @@ export default function ExampleScrollableTable({ showActions = true,
                     showModal={showAcceptModel}
                     title="Are you sure you want to approve this request?"
                     onClose={() => setShowAcceptModel(false)}
-
                     description="This action cannot be undone."
                     confirmLabel="Approve"
                     confirmVariant="approve"
@@ -319,12 +312,6 @@ export default function ExampleScrollableTable({ showActions = true,
             )}
 
             {isBookCargoModalOpen && (
-
-
-
-
-
-
                 <CargoDateModal
                     isOpen={isBookCargoModalOpen}
                     onClose={() => setIsBookCargoModalOpen(false)}
@@ -367,8 +354,6 @@ export default function ExampleScrollableTable({ showActions = true,
             {uploadPackinglistModal && (
                 <UploadPackingListModal open={uploadPackinglistModal} setOpen={setUploadPackinglistModal} />
             )}
-
-
         </div>
     )
 }
