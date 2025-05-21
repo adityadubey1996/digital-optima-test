@@ -94,9 +94,9 @@ export default function ExampleScrollableTable({ showActions = true,
     customStyle,
     customContainerStyle,
     showDownloadButton,
-    data = [],
-    columns = [],
-    fixedColumns = [],
+    data,
+    columns,
+    fixedColumns,
     onSelectionChange,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
@@ -122,7 +122,7 @@ export default function ExampleScrollableTable({ showActions = true,
         if (data && data.length === 0) {
             return;
         }
-        const transformedData = data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
+        const transformedData = data && data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
         setTableData(transformedData);
     }, [data, columns]);
 
@@ -189,7 +189,7 @@ export default function ExampleScrollableTable({ showActions = true,
             ...customContainerStyle,
         }}>
             <ScrollableDataTable
-                columns={columns.length > 0 ? columns : columns as any}
+                columns={columns && columns.length > 0 ? columns : columns as any}
                 data={tableData.map((data: any) => {
                     return {
                         ...data, onApprove: (row: any) => {

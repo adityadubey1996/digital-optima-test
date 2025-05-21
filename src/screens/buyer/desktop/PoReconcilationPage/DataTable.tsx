@@ -3,7 +3,7 @@ import OrderHeader from "./DataTableInfoSection"
 import { useTheme } from "@/context/ThemeContext"
 import SpecialButton from "./CutomButton"
 import { useEffect, useState, useRef, useCallback } from "react"
-import { getPurchaseOrders } from "@/api/purchaseOrders"
+import { getPurchaseOrders, importPurchaseOrder } from "@/api/purchaseOrders"
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -31,6 +31,8 @@ const transformData = (data: any[]) => {
         vendorName: item.vendor.name,
         totalQuantity: item.totalQuantities.ordered,
         shipByDate: item.datePlanned,
+        odooId: item.odooId,
+        poLines: item.poLines,
     }));
 };
 
@@ -47,6 +49,7 @@ export const DataTableForPo = ({
     const [page, setPage] = useState(1)
     const [hasMore, setHasMore] = useState(true)
     const [isLoadingMore, setIsLoadingMore] = useState(false)
+    const [isImporting, setIsImporting] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
     const ITEMS_PER_PAGE = 10
 
@@ -76,8 +79,6 @@ export const DataTableForPo = ({
     }, [])
 
     useEffect(() => {
-        console.log('purchaseOrders', purchaseOrders)
-        console.log('transformedData', transformData(purchaseOrders))
         setTransformedData(transformData(purchaseOrders))
     }, [purchaseOrders])
 
@@ -104,9 +105,43 @@ export const DataTableForPo = ({
         setSelectedRows(selected)
     }
 
-    const handleImportSelected = () => {
-        console.log('Importing selected POs:', selectedRows.map(row => row.name))
-        // TODO: Add API call here to update the selected POs
+    const handleImportSelected = async () => {
+        if (selectedRows.length === 0) return;
+        
+        setIsImporting(true);
+        try {
+            const importPromises = selectedRows.map(async (row) => {
+                // TODO: Remove hardcoded IDs after testing. These are temporary default IDs:
+                // Default Vendor ID: 682d98190da95a60162e282b
+                // Default Buyer ID: 682d989e1c57008741b653d3
+                // Default Tenant ID: 682d977fac796a994eadabc9
+                const payload = {
+                    vendorId: row.vendorId || "682d98190da95a60162e282b",
+                    vendorName: row.vendorName || "Default Vendor",
+                    buyerId: row.buyerId || "682d989e1c57008741b653d3",
+                    tenantId: "682d977fac796a994eadabc9", // Default Tenant ID
+                    poLines: row.poLines || [], // Add poLines if available in your data
+                    notes: "Imported from PO reconciliation",
+                    origin: "PO Reconciliation"
+                };
+                const poId = row.odooId
+                return importPurchaseOrder(poId, payload);
+            });
+
+            const results = await Promise.all(importPromises);
+            console.log('Import results:', results);
+            
+            // Reset selection and refresh data
+            setSelectedRows([]);
+            fetchPurchaseOrders(1, true);
+            
+            // You might want to show a success message here
+        } catch (error) {
+            console.error('Error importing selected POs:', error);
+            // You might want to show an error message here
+        } finally {
+            setIsImporting(false);
+        }
     }
 
     const orderDetails = {
@@ -155,7 +190,7 @@ export const DataTableForPo = ({
             </div>
             <SpecialButton 
                 onClick={handleImportSelected}
-                disabled={selectedRows.length === 0}
+                disabled={selectedRows.length === 0 || isImporting}
             />
         </div>
     )
