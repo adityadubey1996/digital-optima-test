@@ -384,6 +384,7 @@ export default function SignupPage() {
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'right 1rem center',
     backgroundSize: '1em',
+    color: theme.colors.textPrimary,
   }
 
   const messageStyle: React.CSSProperties = {
@@ -485,9 +486,9 @@ export default function SignupPage() {
                 disabled={isLoadingTenants}
                 required
               >
-                <option value="">Select from the menu</option>
+                <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
                 {tenants.map((tenant) => (
-                  <option key={tenant.id} value={tenant.id}>
+                  <option key={tenant.id} value={tenant.id} style={{ color: theme.colors.textPrimary }}>
                     {tenant.name}
                   </option>
                 ))}
@@ -530,9 +531,9 @@ export default function SignupPage() {
                 disabled={isLoadingRoles}
                 required
               >
-                <option value="">Select from the menu</option>
+                <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
                 {roles.map((role) => (
-                  <option key={role.id} value={role.id}>
+                  <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
                     {role.name}
                   </option>
                 ))}

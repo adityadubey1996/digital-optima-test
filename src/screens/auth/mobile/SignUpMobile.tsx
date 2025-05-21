@@ -193,7 +193,6 @@ export default function SignupPageMobile() {
     borderRadius: theme.borderRadius.borderRadius,
     border: `2px solid ${theme.colors.primary}`,
     backgroundColor: "white",
-    // fontSize: theme.fonts.mobile.body.size,
     appearance: "none",
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
     backgroundRepeat: "no-repeat",
@@ -201,6 +200,7 @@ export default function SignupPageMobile() {
     backgroundSize: "1em",
     fontSize: theme.fonts.mobile.authPage.inputFont.size,
     fontWeight: theme.fonts.mobile.authPage.inputFont.weight,
+    color: theme.colors.textPrimary,
   }
 
   const buttonStyle: React.CSSProperties = {
@@ -342,9 +342,9 @@ export default function SignupPageMobile() {
             disabled={isLoadingTenants}
             required
           >
-            <option value="">Select from the menu</option>
+            <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
             {tenants.map((tenant) => (
-              <option key={tenant.id} value={tenant.id}>
+              <option key={tenant.id} value={tenant.id} style={{ color: theme.colors.textPrimary }}>
                 {tenant.name}
               </option>
             ))}
@@ -389,9 +389,9 @@ export default function SignupPageMobile() {
             disabled={isLoadingRoles}
             required
           >
-            <option value="">Select from the menu</option>
+            <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
             {roles.map((role) => (
-              <option key={role.id} value={role.id}>
+              <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
                 {role.name}
               </option>
             ))}
