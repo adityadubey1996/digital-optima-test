@@ -68,6 +68,7 @@ export default function SignupPage() {
         const rolesData = await roleService.getRoles()
         setRoles(rolesData)
       } catch (err) {
+        console.error('Error fetching roles:', err)
         setError('Failed to load roles. Please try again.')
       } finally {
         setIsLoadingRoles(false)
@@ -378,13 +379,15 @@ export default function SignupPage() {
     borderRadius: theme.borderRadius.borderRadius,
     fontSize: theme.fonts.web.authPage.inputFont.size,
     fontWeight: theme.fonts.web.authPage.inputFont.weight,
-    backgroundColor: 'white',
+    backgroundColor: '#FFFFFF',
     appearance: 'none',
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'right 1rem center',
     backgroundSize: '1em',
-    color: theme.colors.textPrimary,
+    color: '#000000',
+    WebkitAppearance: 'none',
+    MozAppearance: 'none',
   }
 
   const messageStyle: React.CSSProperties = {
@@ -499,6 +502,28 @@ export default function SignupPage() {
                 </p>
               )}
             </div>
+            <div>
+              <label style={labelStyle}>Select Your Role</label>
+              <select
+                value={formData.role}
+                onChange={(e) => handleInputChange("role")(e.target.value)}
+                style={selectStyle}
+                disabled={isLoadingRoles}
+                required
+              >
+                <option value="" style={{ color: '#000', backgroundColor: '#FFFFFF' }}>Select from the menu</option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
+                    {role.role}
+                  </option>
+                ))}
+              </select>
+              {isLoadingRoles && (
+                <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
+                  Loading roles...
+                </p>
+              )}
+            </div>
             <GenericInput
               label="Password"
               type={showPassword ? "text" : "password"}
@@ -521,29 +546,6 @@ export default function SignupPage() {
               successMessage={passwordMatch.success}
               required
             />
-            
-            <div>
-              <label style={labelStyle}>Select Your Role</label>
-              <select
-                value={formData.role}
-                onChange={(e) => handleInputChange("role")(e.target.value)}
-                style={selectStyle}
-                disabled={isLoadingRoles}
-                required
-              >
-                <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
-                {roles.map((role) => (
-                  <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
-                    {role.name}
-                  </option>
-                ))}
-              </select>
-              {isLoadingRoles && (
-                <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
-                  Loading roles...
-                </p>
-              )}
-            </div>
             <button 
               type="submit" 
               style={{ 
