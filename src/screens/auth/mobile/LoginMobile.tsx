@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
@@ -13,7 +13,7 @@ import Digital from '@/assets/Digital.png';
 
 
 export default function SigninPageMobile() {
-  const { login, persona } = useAuth()
+  const { login } = useAuth()
   const navigate = useNavigate()
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
@@ -32,22 +32,12 @@ export default function SigninPageMobile() {
     e.preventDefault()
     console.log("Form submitted:", formData)
     const { username: email, password } = formData
-    // navigate(`/buyer/home`)
     if (await login(email, password)) {
-      // Navigate based on the persona set
+      // Login successful - redirection is handled by useAuth hook
     } else {
       console.log("Invalid credentials")
     }
-    // navigate('/buyer/home')
-
   }
-  useEffect(() => {
-    if (persona) {
-      navigate(`/${persona}`)
-    }
-  }, [persona, navigate])
-
-
 
   const relativeContainerStyle: React.CSSProperties = {
     position: "relative",

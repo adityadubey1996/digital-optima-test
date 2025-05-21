@@ -356,6 +356,29 @@ export default function SignupPageMobile() {
           )}
         </div>
 
+        <div>
+          <label style={labelStyle}>Select Your Role</label>
+          <select
+            value={formData.role}
+            onChange={(e) => handleInputChange("role")(e.target.value)}
+            style={selectStyle}
+            disabled={isLoadingRoles}
+            required
+          >
+            <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
+            {roles.map((role) => (
+              <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
+                {role.role}
+              </option>
+            ))}
+          </select>
+          {isLoadingRoles && (
+            <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
+              Loading roles...
+            </p>
+          )}
+        </div>
+
         <GenericInput
           label="Password"
           type={showPassword ? "text" : "password"}
@@ -379,29 +402,6 @@ export default function SignupPageMobile() {
           successMessage={passwordMatch.success}
           required
         />
-
-        <div>
-          <label style={labelStyle}>Select Your Role</label>
-          <select
-            value={formData.role}
-            onChange={(e) => handleInputChange("role")(e.target.value)}
-            style={selectStyle}
-            disabled={isLoadingRoles}
-            required
-          >
-            <option value="" style={{ color: theme.colors.textSecondary }}>Select from the menu</option>
-            {roles.map((role) => (
-              <option key={role.id} value={role.id} style={{ color: theme.colors.textPrimary }}>
-                {role.name}
-              </option>
-            ))}
-          </select>
-          {isLoadingRoles && (
-            <p style={{ ...messageStyle, color: theme.colors.textSecondary }}>
-              Loading roles...
-            </p>
-          )}
-        </div>
 
         <div style={signupTextStyle}>
           <span>Already have an account? </span>
