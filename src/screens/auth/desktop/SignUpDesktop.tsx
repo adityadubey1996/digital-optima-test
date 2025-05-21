@@ -143,12 +143,21 @@ export default function SignupPage() {
 
     try {
       setIsLoading(true)
+      // Find the selected role and tenant objects
+      const selectedRole = roles.find(r => r.id === formData.role)
+      const selectedTenant = tenants.find(t => t.id === formData.tenantId)
+
+      if (!selectedRole || !selectedTenant) {
+        setError("Invalid role or tenant selection")
+        return
+      }
+
       const response = await authService.signup({
         name: formData.name,
         email: formData.email,
-        tenantId: formData.tenantId,
+        tenantId: selectedTenant.id, // This should be the MongoDB ObjectId
         password: formData.password,
-        roleId: formData.role
+        roleId: selectedRole.id // This should be the MongoDB ObjectId
       })
 
       // Check if the response indicates verification is required

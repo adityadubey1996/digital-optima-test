@@ -21,6 +21,7 @@ export default function AppRoutes() {
           <Routes>
             {/* Auth routes */}
             <Route path="/login" element={<Navigate to={ROUTES.LOGIN} replace />} />
+            <Route path="/signup" element={<Navigate to={ROUTES.SIGNUP} replace />} />
             <Route path="/auth/*" element={<AuthRoutes />} />
 
             {/* Admin routes */}
