@@ -200,7 +200,7 @@ export default function SigninPage() {
             {/* Sign Up Link */}
             <div style={signupTextStyle}>
               <span>New to the portal? </span>
-              <Link to="/signup" style={linkStyle}>
+              <Link to="/auth/signup" style={linkStyle}>
                 Sign-up
               </Link>
             </div>

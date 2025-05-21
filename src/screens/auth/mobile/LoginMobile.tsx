@@ -208,7 +208,7 @@ export default function SigninPageMobile() {
           {/* Sign Up Link */}
           <div style={signupTextStyle}>
             <span>New to the portal? </span>
-            <Link to="/signup" style={singUpLinkStyle}>
+            <Link to="/auth/signup" style={singUpLinkStyle}>
               Sign-up
             </Link>
           </div>

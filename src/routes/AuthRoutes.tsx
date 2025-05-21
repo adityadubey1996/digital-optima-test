@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import LoginDesktop from '../screens/auth/desktop/LoginDesktop';
 import LoginMobile from '../screens/auth/mobile/LoginMobile';
 import SignUpDesktop from '../screens/auth/desktop/SignUpDesktop';
@@ -13,12 +13,15 @@ import { ROUTES } from '@/constants/routes';
 
 // Component to handle auth page access
 const AuthGuard = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated, userRole, isAdmin } = useAuth();
+  const { isAuthenticated, userRole } = useAuth();
+  const location = useLocation();
 
+  // If user is authenticated, redirect to appropriate home page
   if (isAuthenticated) {
-    // If user is admin, redirect to users page
-    if (isAdmin) {
-      return <Navigate to="/users" replace />;
+    // For SUPER_ADMIN and TENANT_ADMIN, allow access to all pages except auth pages
+    if (userRole === ROLES.SUPER_ADMIN || userRole === ROLES.TENANT_ADMIN) {
+      // Allow access to all other pages
+      return <>{children}</>;
     }
 
     // For other roles, redirect to their respective home pages
@@ -32,10 +35,11 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
       case ROLES.CONSIGNEE:
         return <Navigate to={ROUTES.CONSIGNEE.COUNTRY_BY_PORT} replace />;
       default:
-        return <Navigate to="/auth" replace />;
+        return <Navigate to={ROUTES.LOGIN} replace />;
     }
   }
 
+  // If user is not authenticated, allow access to auth pages
   return <>{children}</>;
 };
 

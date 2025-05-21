@@ -18,6 +18,10 @@ interface UserData {
   tenantId: string;
 }
 
+interface ApiResponse<T> {
+  user: T;
+}
+
 interface SignupData {
   name: string;
   companyName?: string;
@@ -80,8 +84,8 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<UserData> {
-    const response = await axiosInstance.get<UserData>(`${this.baseURL}/auth/me`);
-    return response.data;
+    const response = await axiosInstance.get<ApiResponse<UserData>>(`${this.baseURL}/auth/me`);
+    return response.data.user;
   }
 
   async updateProfile(updates: Partial<UserData>): Promise<UserData> {

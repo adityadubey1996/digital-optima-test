@@ -1,6 +1,7 @@
 export const ROUTES = {
   // Auth routes
   LOGIN: '/auth/login',
+  SIGNUP: '/auth/signup',
   UNAUTHORIZED: '/unauthorized',
   DEFAULT: '/',
 
