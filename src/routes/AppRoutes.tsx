@@ -1,5 +1,5 @@
 import React from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthRoutes } from './AuthRoutes';
 import { BuyerRoutes } from './BuyerRoutes';
 import { ShipperRoutes } from './ShipperRoutes';
@@ -15,7 +15,7 @@ import { ROUTES } from '@/constants/routes';
 
 export default function AppRoutes() {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <AuthProvider>
         <UserProvider>
           <Routes>
@@ -103,6 +103,6 @@ export default function AppRoutes() {
           </Routes>
         </UserProvider>
       </AuthProvider>
-    </HashRouter>
+    </BrowserRouter>
   );
 }

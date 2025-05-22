@@ -56,7 +56,11 @@ export const DataTableForPo = ({
     const fetchPurchaseOrders = useCallback(async (pageNum: number, isNewSearch: boolean = false) => {
         try {
             setIsLoadingMore(true)
-            const response = await getPurchaseOrders({ page: pageNum, limit: ITEMS_PER_PAGE })
+            const response = await getPurchaseOrders({ 
+                page: pageNum, 
+                limit: ITEMS_PER_PAGE,
+                unimportedOnly: true 
+            })
             const newData = response?.data || []
             
             if (isNewSearch) {
@@ -111,34 +115,36 @@ export const DataTableForPo = ({
         setIsImporting(true);
         try {
             const importPromises = selectedRows.map(async (row) => {
-                // TODO: Remove hardcoded IDs after testing. These are temporary default IDs:
-                // Default Vendor ID: 682d98190da95a60162e282b
-                // Default Buyer ID: 682d989e1c57008741b653d3
-                // Default Tenant ID: 682d977fac796a994eadabc9
                 const payload = {
                     vendorId: row.vendorId || "682d98190da95a60162e282b",
                     vendorName: row.vendorName || "Default Vendor",
                     buyerId: row.buyerId || "682d989e1c57008741b653d3",
-                    tenantId: "682d977fac796a994eadabc9", // Default Tenant ID
-                    poLines: row.poLines || [], // Add poLines if available in your data
+                    tenantId: "682d977fac796a994eadabc9",
+                    poLines: row.poLines || [],
                     notes: "Imported from PO reconciliation",
                     origin: "PO Reconciliation"
                 };
-                const poId = row.odooId
+                const poId = row.odooId;
                 return importPurchaseOrder(poId, payload);
             });
 
             const results = await Promise.all(importPromises);
             console.log('Import results:', results);
             
-            // Reset selection and refresh data
+            // Filter out the imported POs from the current list
+            const importedOdooIds = results.map(result => result.odooId);
+            setPurchaseOrders(prevOrders => 
+                prevOrders.filter(order => !importedOdooIds.includes(order.odooId))
+            );
+            
+            // Reset selection
             setSelectedRows([]);
+            
+            // Refresh the list to get any new unimported POs
             fetchPurchaseOrders(1, true);
             
-            // You might want to show a success message here
         } catch (error) {
             console.error('Error importing selected POs:', error);
-            // You might want to show an error message here
         } finally {
             setIsImporting(false);
         }
