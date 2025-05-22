@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import DashboardLayout from "@/components/desktop/Layout"
 import StatusDashboard from '@/components/desktop/StatusDashboard'
 import PoBookingCard from './PoBookingCard'
@@ -20,16 +20,97 @@ import Vector from "@/assets/Vector.svg"
 import Hazard from "@/assets/fluent_approvals-app-24-filled.svg"
 import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import { CustomActions } from './CustomActions'
-import { addDays } from 'date-fns';
+import { addDays, format, subDays } from 'date-fns';
 import useResponsiveSize from '@/hooks/useResponsiveSize'
 import NotificationTable from "./NotificationTable"
 import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import NotificationIcon from '@/assets/NotificationIcon2.svg'
+import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
+import { useAuth } from '@/context/AuthContext';
 
+type StatusType = "error" | "success" | "warning";
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const { userId, isLoading: isAuthLoading } = useAuth()
+    const { 
+        purchaseOrders, 
+        loading, 
+        error, 
+        totalCount, 
+        filters,
+        fetchPurchaseOrders,
+        updateFilters 
+    } = usePurchaseOrders();
+
+    // Update filters and fetch when auth is ready
+    useEffect(() => {
+        if (!isAuthLoading && userId) {
+            const newFilters = {
+                status: 'active',
+                limit: 20,
+                page: 1,
+                vendorId: userId,
+                startDate: format(subDays(new Date(), 21), 'yyyy-MM-dd'),
+                endDate: format(new Date(), 'yyyy-MM-dd'),
+                search: ""
+            };
+            fetchPurchaseOrders(newFilters);
+        }
+    }, [isAuthLoading, userId, fetchPurchaseOrders]);
+
+    // Handle filter changes
+    const handleFilterChange = (newFilters: Partial<typeof filters>) => {
+        if (!userId) return; // Don't update if no userId
+        fetchPurchaseOrders({ ...filters, ...newFilters });
+    };
+
+    // Handle date range changes
+    const handleDateRangeChange = (range: [Date | undefined, Date | undefined]) => {
+        const [start, end] = range;
+        handleFilterChange({
+            startDate: start ? format(start, 'yyyy-MM-dd') : undefined,
+            endDate: end ? format(end, 'yyyy-MM-dd') : undefined
+        });
+    };
+
+    // Handle search
+    const handleSearch = (searchTerm: string) => {
+        handleFilterChange({ search: searchTerm });
+    };
+
+    // Update status card values based on purchase orders
+    const getStatusCardValues = () => {
+        const goodToGo = purchaseOrders.filter(po => po.status === 'good_to_go').length;
+        const pending = purchaseOrders.filter(po => po.status === 'pending').length;
+        const urgent = purchaseOrders.filter(po => po.status === 'urgent').length;
+
+        return [
+            {
+                value: goodToGo,
+                status: "success" as StatusType,
+                title: "Good To-go",
+                subtitle: "",
+                width: "300px",
+            },
+            {
+                value: pending,
+                status: "warning" as StatusType,
+                title: "Pending",
+                subtitle: "",
+                width: "300px",
+            },
+            {
+                value: urgent,
+                status: "error" as StatusType,
+                title: "Urgent",
+                subtitle: "",
+                additionalInfo: `${urgent} PO's at risk Need Action`,
+                widthError: "520px",
+            },
+        ];
+    };
 
     const [dateRange, setDateRange] = useState<[Date | undefined, Date | undefined]>([undefined, undefined])
     const availableDates = Array.from({ length: 30 }, (_, i) => addDays(new Date(), i));
@@ -45,205 +126,197 @@ export default function Home() {
         { date: new Date(2025, 3, 25), color: "#FBBF24" }, // yellow
     ]
 
-
     return (
         <DashboardLayout headerName={'Active Purchase Orders'}>
-            {/* Today's Status Section Placeholder */}
-            <section className="mb-0" style={{ paddingBottom: "0px" }}>
-                <StatusDashboard showAddPoButton={false} loggedInAstext='Vendor' />
-            </section>
+            {isAuthLoading ? (
+                <div className="p-4 text-center">Loading authentication...</div>
+            ) : !userId ? (
+                <div className="p-4 text-center text-red-500">Authentication required</div>
+            ) : (
+                <>
+                    {/* Today's Status Section Placeholder */}
+                    <section className="mb-0" style={{ paddingBottom: "0px" }}>
+                        <StatusDashboard showAddPoButton={false} loggedInAstext='Vendor' />
+                    </section>
 
-            <section className="mb-8" style={{ paddingBottom: "0px" }}>
-                <div className="w-full max-w-7xl mx-auto p-4" style={{ paddingBottom: '0px' }}>
-                    <VendorOptions defaultSelectedIndex={0} />
-                </div>
-            </section>
+                    <section className="mb-8" style={{ paddingBottom: "0px" }}>
+                        <div className="w-full max-w-7xl mx-auto p-4" style={{ paddingBottom: '0px' }}>
+                            <VendorOptions defaultSelectedIndex={0} />
+                        </div>
+                    </section>
 
-            {/* Metrics Section Placeholder */}
-            <section className="mb-0">
-                <PoBookingCard />
+                    {/* Metrics Section Placeholder */}
+                    <section className="mb-0">
+                        <PoBookingCard />
+                    </section>
 
-            </section>
+                    {/* Tasks Section Placeholder */}
+                    <section className="mb-0">
+                        <StatusCardContainer cards={getStatusCardValues()} />
+                    </section>
 
-            {/* Tasks Section Placeholder */}
-            <section className="mb-0">
+                    <section className="mb-0">
+                        <div className="w-full max-w-7xl mx-auto p-4">
+                            <DocumentHeader
+                                Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Active Purchase Order for Ship-By-Date: "
+                                date={filters.startDate ? format(new Date(filters.startDate), 'dd MMM yy') : 'All'}
+                                dateColor='black'
+                                subtitle="Approve POs Ship-By-Date, Mode and Quantity"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                {loading ? (
+                                    <div className="p-4 text-center">Loading purchase orders...</div>
+                                ) : error ? (
+                                    <div className="p-4 text-center text-red-500">Error loading purchase orders: {error.message}</div>
+                                ) : (
+                                    <>
+                                        <DataChart 
+                                            height="1200px" 
+                                            actionFlag={'active_purchase_order'} 
+                                            data={purchaseOrders}
+                                            // totalCount={totalCount}
+                                            // onPageChange={(page) => handleFilterChange({ page })}
+                                            //onSearch={handleSearch}
+                                            //onDateRangeChange={handleDateRangeChange}
+                                            //currentFilters={filters}
+                                        />
+                                        <AcceptRejectButton />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </section>
 
-                <StatusCardContainer cards={[
-                    {
-                        value: 0,
-                        status: "success" as const,
-                        title: "Good To-go",
-                        subtitle: "",
-                        width: "300px",
-                    },
-                    {
-                        value: 20,
-                        status: "warning" as const,
-                        title: "Pending",
-                        subtitle: "",
-                        width: "300px",
-                    },
-                    {
-                        value: 0,
-                        status: "error" as const,
-                        title: "Urgent",
-                        subtitle: "",
-                        additionalInfo: "20 PO's at risk Need Action",
-                        widthError: "520px",
-                    },
-                ]} />
-            </section>
+                    <section className="mb-2">
+                        <div className="w-full max-w-7xl mx-auto p-4"  >
+                            <DocumentHeader
+                                Icon={<img src={Vector} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Ship-By-Date Urgent Booking"
+                                subtitle="POs which should have cargo booked immediately"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                                headerTextStyle={{ color: theme.colors.redHeaderText }}
+                                colorTheme={theme.colors.redHeaderText}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
 
-            <section className="mb-2">
-                <div className="w-full max-w-7xl mx-auto p-4"  >
-                    <DocumentHeader
-                        Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Active Purchase Order for Ship-By-Date: "
-                        date='4 Mar 25'
-                        dateColor='black'
-                        subtitle="Apprive POs Ship-By-Date, Mode and Quantity"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => console.log('See More clicked')}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="1200px" actionFlag={'active_purchase_order'} />
-                        <AcceptRejectButton />
-                    </div>
+                            </div>
 
-                </div>
-
-
-            </section>
-            <section className="mb-2">
-                <div className="w-full max-w-7xl mx-auto p-4"  >
-                    <DocumentHeader
-                        Icon={<img src={Vector} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Ship-By-Date Urgent Booking"
-                        subtitle="POs which should have cargo booked immediately"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => console.log('See More clicked')}
-                        headerTextStyle={{ color: theme.colors.redHeaderText }}
-                        colorTheme={theme.colors.redHeaderText}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
-                    </div>
-
-                </div>
+                        </div>
 
 
-            </section>
+                    </section>
 
-            <section className="mb-2">
-                <div className="w-full max-w-7xl mx-auto p-4"  >
-                    <DocumentHeader
-                        Icon={<img src={checkbox} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Ship-By-Date Pending Booking"
-                        subtitle="POs to book cargo"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => console.log('See More clicked')}
-                        headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                        subTitleTextStyle={{}}
-                        colorTheme={theme.colors.yellowHeaderText}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
+                    <section className="mb-2">
+                        <div className="w-full max-w-7xl mx-auto p-4"  >
+                            <DocumentHeader
+                                Icon={<img src={checkbox} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Ship-By-Date Pending Booking"
+                                subtitle="POs to book cargo"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
+                                subTitleTextStyle={{}}
+                                colorTheme={theme.colors.yellowHeaderText}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
 
-                    </div>
+                            </div>
 
-                </div>
-
-
-            </section>
-
-            <section className="mb-2">
-                <div className="w-full max-w-7xl mx-auto p-4"  >
-                    <DocumentHeader
-                        Icon={<img src={Hazard} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="PO Change Requests Pending Approval"
-                        subtitle="Send reminders to the stakeholders for pending actions"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => console.log('See More clicked')}
-                        headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                        colorTheme={theme.colors.yellowHeaderText}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <PurchaseOrderTableExample />
+                        </div>
 
 
-                    </div>
+                    </section>
 
-                </div>
-
-            </section>
-            <section className="mb-2"  >
-                <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
-                    <DocumentHeader
-                        Icon={<img
-                            src={NotificationIcon}
-                            alt="Ship illustration"
-                            className="w-20 h-20 object-contain" />}
-                        title="Updates"
-                        // subtitle="Ship mode as approved"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => console.log('See More clicked')}
-                    />
-                    <NotificationTable
-                        data={[
-                            { date: "13.02.2025", notification: "PO Updated to AIR", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                            { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-
-                        ]}
-                        headerLabels={{
-                            date: "Date",
-                            notification: "Notification",
-                            user: "User",
-                        }}
-                        styles={{
-                            containerBackground: "white",
-                            rowBackground: "white",
-                            alternateRowBackground: "white",
-                            separatorColor: "#E5E7EB",
-                            fontSize: {
-                                header: "1rem",
-                                cell: "1rem",
-                            },
-                            fontWeight: {
-                                header: "600",
-                                cell: "400",
-                            },
-                            textColor: {
-                                header: "#1E1E1E",
-                                cell: "#1E1E1E",
-                            },
-                            padding: {
-                                container: "0",
-                                header: "1rem 1rem",
-                                cell: "1rem 1rem",
-                            },
-                            borderRadius: "25px",
-                            showSeparators: true,
-                            columnWidths: {
-                                date: "25%",
-                                notification: "50%",
-                                user: "25%",
-                            },
-                        }}
-                    />
-                </div>
-            </section>
+                    <section className="mb-2">
+                        <div className="w-full max-w-7xl mx-auto p-4"  >
+                            <DocumentHeader
+                                Icon={<img src={Hazard} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="PO Change Requests Pending Approval"
+                                subtitle="Send reminders to the stakeholders for pending actions"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
+                                colorTheme={theme.colors.yellowHeaderText}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <PurchaseOrderTableExample />
 
 
+                            </div>
 
+                        </div>
 
+                    </section>
+                    <section className="mb-2"  >
+                        <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
+                            <DocumentHeader
+                                Icon={<img
+                                    src={NotificationIcon}
+                                    alt="Ship illustration"
+                                    className="w-20 h-20 object-contain" />}
+                                title="Updates"
+                                // subtitle="Ship mode as approved"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                            />
+                            <NotificationTable
+                                data={[
+                                    { date: "13.02.2025", notification: "PO Updated to AIR", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+
+                                ]}
+                                headerLabels={{
+                                    date: "Date",
+                                    notification: "Notification",
+                                    user: "User",
+                                }}
+                                styles={{
+                                    containerBackground: "white",
+                                    rowBackground: "white",
+                                    alternateRowBackground: "white",
+                                    separatorColor: "#E5E7EB",
+                                    fontSize: {
+                                        header: "1rem",
+                                        cell: "1rem",
+                                    },
+                                    fontWeight: {
+                                        header: "600",
+                                        cell: "400",
+                                    },
+                                    textColor: {
+                                        header: "#1E1E1E",
+                                        cell: "#1E1E1E",
+                                    },
+                                    padding: {
+                                        container: "0",
+                                        header: "1rem 1rem",
+                                        cell: "1rem 1rem",
+                                    },
+                                    borderRadius: "25px",
+                                    showSeparators: true,
+                                    columnWidths: {
+                                        date: "25%",
+                                        notification: "50%",
+                                        user: "25%",
+                                    },
+                                }}
+                            />
+                        </div>
+                    </section>
+                </>
+            )}
         </DashboardLayout>
-
     )
 }
 

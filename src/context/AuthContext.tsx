@@ -9,6 +9,7 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   tenantId: string | null;
+  userId: string | null;
   userRole: string;
   persona: string | null;
 }
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isLoading: true,
     error: null,
     tenantId: null,
+    userId: null,
     userRole: '',
     persona: null
   });
@@ -46,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: true, 
         isLoading: false,
         tenantId: userData.tenantId,
+        userId: userData.id,
         userRole: userData.role,
         persona: userData.role.toLowerCase()
       }));
