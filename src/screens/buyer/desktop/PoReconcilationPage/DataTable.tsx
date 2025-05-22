@@ -4,6 +4,7 @@ import { useTheme } from "@/context/ThemeContext"
 import SpecialButton from "./CutomButton"
 import { useEffect, useState, useRef, useCallback } from "react"
 import { getPurchaseOrders, importPurchaseOrder } from "@/api/purchaseOrders"
+import FullPageSpinner from '@/components/ui/FullPageSpinner'
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -37,8 +38,8 @@ const transformData = (data: any[]) => {
 };
 
 export const DataTableForPo = ({
-    showTotal,
-    showActions,
+    showTotal = false,
+    showActions = false,
     data = [],
 }: DataTableForPoProps) => {
     const { theme } = useTheme()
@@ -165,39 +166,45 @@ export const DataTableForPo = ({
 
     return (
         <div ref={containerRef} style={{ height: 'calc(100vh - 200px)', overflow: 'auto' }}>
-            <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
-                color="Navy"
-                colors={["Navy", "Black", "White", "Red"]}
-                orderDetails={orderDetails}
-                onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Approve Ship-By-Date`}
-                styles={{
-                    backgroundColor: theme.colors.dataTableBackground,
-                    textColor: "#1E1E1E",
-                    fontSize: "16px",
-                    fontWeight: "400",
-                    actionButtonColor: "#FFE5E5",
-                    actionButtonTextColor: "#1E1E1E",
-                }}
-            />
-            <div style={{ paddingBottom: '2rem' }}>
-                <DataChart 
-                    showTotals={showTotal} 
-                    showActions={showActions} 
-                    data={transformedData} 
-                    columns={columns}
-                    onSelectionChange={handleSelectionChange}
-                />
-                {isLoadingMore && <div style={{ textAlign: 'center', padding: '1rem' }}>Loading more...</div>}
-            </div>
-            <SpecialButton 
-                onClick={handleImportSelected}
-                disabled={selectedRows.length === 0 || isImporting}
-            />
+            {loading ? (
+                <FullPageSpinner message="Loading purchase orders..." />
+            ) : (
+                <>
+                    <OrderHeader
+                        poNumber="2846395275"
+                        buyer="Sample Buyer"
+                        brand="Sample Brand"
+                        productName="Men's Long Sleeve Shirt 100% Cotton"
+                        color="Navy"
+                        colors={["Navy", "Black", "White", "Red"]}
+                        orderDetails={orderDetails}
+                        onAction={() => console.log("Action clicked")}
+                        ActionButtonText={`Action Required, Approve Ship-By-Date`}
+                        styles={{
+                            backgroundColor: theme.colors.dataTableBackground,
+                            textColor: "#1E1E1E",
+                            fontSize: "16px",
+                            fontWeight: "400",
+                            actionButtonColor: "#FFE5E5",
+                            actionButtonTextColor: "#1E1E1E",
+                        }}
+                    />
+                    <div style={{ paddingBottom: '2rem' }}>
+                        <DataChart 
+                            showTotals={showTotal} 
+                            showActions={showActions} 
+                            data={transformedData} 
+                            columns={columns}
+                            onSelectionChange={handleSelectionChange}
+                        />
+                        {isLoadingMore && <FullPageSpinner message="Loading more purchase orders..." />}
+                    </div>
+                    <SpecialButton 
+                        onClick={handleImportSelected}
+                        disabled={selectedRows.length === 0 || isImporting}
+                    />
+                </>
+            )}
         </div>
     )
 }

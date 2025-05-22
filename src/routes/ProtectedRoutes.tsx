@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useEffect } from 'react';
+import FullPageSpinner from '@/components/ui/FullPageSpinner';
 
 interface ProtectedRoutesProps {
   allowedRoles?: string[];
@@ -17,7 +18,7 @@ export const ProtectedRoutes = ({ allowedRoles }: ProtectedRoutesProps) => {
   }, [checkAuth]); // Add checkAuth to dependencies since it's from context
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <FullPageSpinner message="Verifying authentication..." />;
   }
 
   if (!isAuthenticated) {

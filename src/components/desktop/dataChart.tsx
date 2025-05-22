@@ -16,6 +16,7 @@ import { DocumentsDialogExample } from "@/components/desktop/uploadDocumentModal
 import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
+import FullPageSpinner from '@/components/ui/FullPageSpinner'
 
 interface ProductData {
     id: number
@@ -48,6 +49,7 @@ interface ExampleScrollableTableProps {
     columns?: any[];
     fixedColumns?: string[];
     onSelectionChange?: (selected: any[]) => void;
+    isLoading?: boolean;
 }
 
 const columns = [
@@ -98,6 +100,7 @@ export default function ExampleScrollableTable({ showActions = true,
     columns,
     fixedColumns,
     onSelectionChange,
+    isLoading = false
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -170,6 +173,10 @@ export default function ExampleScrollableTable({ showActions = true,
         new Date(2025, 1, 27),
         new Date(2025, 1, 28),
     ];
+
+    if (isLoading) {
+        return <FullPageSpinner message="Loading data..." />;
+    }
 
     if ((data && data.length > 0 && (!columns || columns.length === 0)) || (!data && columns && columns.length > 0)) {
         return <div>Error: Both data and columns must be provided together.</div>;
