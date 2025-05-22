@@ -53,15 +53,13 @@ interface VerifyEmailResponse {
 }
 
 class AuthService {
-  private baseURL = 'http://3.87.91.166:6006/api';
-
   async signup(data: SignupData): Promise<SignupResponse> {
-    const response = await axiosInstance.post<SignupResponse>(`${this.baseURL}/auth/signup`, data);
+    const response = await axiosInstance.post<SignupResponse>('/auth/signup', data);
     return response.data;
   }
 
   async login(email: string, password: string): Promise<UserData> {
-    const response = await axiosInstance.post<LoginResponse>(`${this.baseURL}/auth/signin`, {
+    const response = await axiosInstance.post<LoginResponse>('/auth/signin', {
       email,
       password,
     });
@@ -74,7 +72,7 @@ class AuthService {
   async logout(): Promise<void> {
     try {
       // Call the logout API endpoint
-      await axiosInstance.post(`${this.baseURL}/auth/logout`);
+      await axiosInstance.post('/auth/logout');
     } catch (error) {
       console.error('Logout API call failed:', error);
     } finally {
@@ -84,14 +82,14 @@ class AuthService {
   }
 
   async getCurrentUser(): Promise<UserData> {
-    const response = await axiosInstance.get<ApiResponse<UserData>>(`${this.baseURL}/auth/me`);
+    const response = await axiosInstance.get<ApiResponse<UserData>>('/auth/me');
     return response.data.user;
   }
 
   async updateProfile(updates: Partial<UserData>): Promise<UserData> {
     // eslint-disable-next-line no-useless-catch
     try {
-      const response = await axiosInstance.patch<UserData>(`${this.baseURL}/auth/profile`, updates);
+      const response = await axiosInstance.patch<UserData>('/auth/profile', updates);
       return response.data;
     } catch (error) {
       throw error;
@@ -100,7 +98,7 @@ class AuthService {
 
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     try {
-      await axiosInstance.post(`${this.baseURL}/auth/change-password`, {
+      await axiosInstance.post('/auth/change-password', {
         currentPassword,
         newPassword,
       });
@@ -113,7 +111,7 @@ class AuthService {
   }
 
   async verifyEmail(email: string, code: string): Promise<UserData> {
-    const response = await axiosInstance.post<VerifyEmailResponse>(`${this.baseURL}/auth/verify-email`, {
+    const response = await axiosInstance.post<VerifyEmailResponse>('/auth/verify-email', {
       email,
       code
     });
