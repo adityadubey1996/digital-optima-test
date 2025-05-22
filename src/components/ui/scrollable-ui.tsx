@@ -370,7 +370,7 @@ function renderActionCell<T>(
 
 
 export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
-    columns,
+    columns = [],
     data,
     selectable = true,
     onSelectionChange,
@@ -422,9 +422,9 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
     const styles = isMobile ? { ...defaultStyles } : { ...defaultStyles, ...tableStyles }
 
     // Separate columns into leftFixed, rightFixed, and scrollable
-    const leftFixedColumns = columns.filter(
+    const leftFixedColumns = columns && columns.length > 0  ?  columns.filter(
         (col) => fixedColumns.includes(col.accessor as string) && col.accessor !== "actions"
-    )
+    ) : []
     const rightFixedColumns = showActions
         ? [
             {
@@ -434,9 +434,9 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
             },
         ]
         : []
-    const scrollableColumns = columns.filter(
+    const scrollableColumns = columns && columns.length > 0 ? columns.filter(
         (col) => !fixedColumns.includes(col.accessor as string) && col.accessor !== "actions"
-    )
+    ) : []
 
     // Validate fixed columns
     useEffect(() => {
@@ -555,7 +555,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
 
         return (
             <>
-                {columnGroup.map((column, index) => (
+                {columnGroup?.map((column, index) => (
                     <th
                         key={index}
                         className={cn(
@@ -899,7 +899,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 )}
 
                                 {/* left fixed columns */}
-                                {leftFixedColumns.map((column, colIndex) => (
+                                {leftFixedColumns?.map((column, colIndex) => (
                                     <td
                                         key={colIndex}
                                         className={cn(getTdClassName(column.align), "sticky z-10")}
@@ -1082,7 +1082,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                             )}
 
                             {/* left fixed totals */}
-                            {leftFixedColumns.map((column, colIndex) => {
+                            {leftFixedColumns?.map((column, colIndex) => {
                                 const colKey = column.accessor as keyof T
                                 const cellStyle: React.CSSProperties = {
                                     backgroundColor: "rgb(240,240,240)",
