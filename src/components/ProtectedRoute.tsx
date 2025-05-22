@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { ROUTES } from '@/constants/routes';
 import { ROLES } from '@/constants/roles';
+import FullPageSpinner from '@/components/ui/FullPageSpinner';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -21,7 +22,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }, [checkAuth]);
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <FullPageSpinner message="Verifying authentication..." />;
   }
 
   if (!isAuthenticated) {

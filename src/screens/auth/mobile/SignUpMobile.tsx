@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, HelpCircle } from "lucide-react"
 import { Link } from "react-router-dom"
 import GenericInput from "@/components/ui/InputField"
 import { useTheme } from "../../../context/ThemeContext"
@@ -44,6 +44,11 @@ export default function SignupPageMobile() {
   const [tenants, setTenants] = useState<Tenant[]>([])
   const [isLoadingRoles, setIsLoadingRoles] = useState(false)
   const [isLoadingTenants, setIsLoadingTenants] = useState(false)
+  const [validationErrors, setValidationErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
+  const [showTooltip, setShowTooltip] = useState(false);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -74,19 +79,53 @@ export default function SignupPageMobile() {
     fetchTenants()
   }, [])
 
-  const handleInputChange = (field: keyof typeof formData) => (value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
 
-    if (field === "password" || field === "confirmPassword") {
-      if (field === "confirmPassword" && value) {
-        if (value === formData.password) {
-          setPasswordMatch({ success: "Password match!" })
-        } else {
-          setPasswordMatch({ error: "Password doesn't match" })
-        }
+  const validatePassword = (password: string) => {
+    const errors: string[] = [];
+    if (password.length < 8) errors.push("Password must be at least 8 characters");
+    if (!/[A-Z]/.test(password)) errors.push("Must contain at least one uppercase letter");
+    if (!/[a-z]/.test(password)) errors.push("Must contain at least one lowercase letter");
+    if (!/[0-9]/.test(password)) errors.push("Must contain at least one number");
+    if (!/@/.test(password)) errors.push("Must contain @ symbol");
+    if (/[^A-Za-z0-9@]/.test(password)) errors.push("Only @ is allowed as special character");
+    return errors;
+  };
+
+  const handleInputChange = (field: keyof typeof formData) => (value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setError(null);
+
+    // Validate email
+    if (field === "email") {
+      if (value && !validateEmail(value)) {
+        setValidationErrors(prev => ({ ...prev, email: "Please enter a valid email address" }));
+      } else {
+        setValidationErrors(prev => ({ ...prev, email: undefined }));
       }
     }
-  }
+
+    // Validate password
+    if (field === "password") {
+      const passwordErrors = validatePassword(value);
+      if (passwordErrors.length > 0) {
+        setValidationErrors(prev => ({ ...prev, password: passwordErrors.join(", ") }));
+      } else {
+        setValidationErrors(prev => ({ ...prev, password: undefined }));
+      }
+    }
+
+    if (field === "confirmPassword" && value) {
+      if (value === formData.password) {
+        setPasswordMatch({ success: "Password match!" });
+      } else {
+        setPasswordMatch({ error: "Password doesn't match" });
+      }
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -114,31 +153,39 @@ export default function SignupPageMobile() {
   }
 
   const validateForm = () => {
+    const errors: string[] = [];
+
     if (!formData.name.trim()) {
-      setError("Name is required")
-      return false
+      errors.push("Name is required");
     }
     if (!formData.email.trim()) {
-      setError("Email is required")
-      return false
+      errors.push("Email is required");
+    } else if (!validateEmail(formData.email)) {
+      errors.push("Please enter a valid email address");
     }
     if (!formData.tenantId) {
-      setError("Company is required")
-      return false
+      errors.push("Company is required");
     }
     if (!formData.password) {
-      setError("Password is required")
-      return false
+      errors.push("Password is required");
+    } else {
+      const passwordErrors = validatePassword(formData.password);
+      if (passwordErrors.length > 0) {
+        errors.push(...passwordErrors);
+      }
     }
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match")
-      return false
+      errors.push("Passwords do not match");
     }
     if (!formData.role) {
-      setError("Please select a role")
-      return false
+      errors.push("Please select a role");
     }
-    return true
+
+    if (errors.length > 0) {
+      setError(errors.join(", "));
+      return false;
+    }
+    return true;
   }
 
   // Mobile-optimized styles
@@ -285,6 +332,10 @@ export default function SignupPageMobile() {
     fontWeight: theme.fonts.mobile.signupPageLink.weight,
   }
 
+  const containerStyle: React.CSSProperties = {
+      marginBottom: isMobile ? "0.5rem" : "1rem",
+  }
+
   if (isSuccess) {
     return (
       <div style={pageStyle}>
@@ -330,10 +381,11 @@ export default function SignupPageMobile() {
           placeholder="Enter Email Address"
           value={formData.email}
           setValue={handleInputChange("email")}
+          errorMessage={validationErrors.email}
           required
         />
 
-        <div>
+        <div style={containerStyle}>
           <label style={labelStyle}>Select Your Company</label>
           <select
             value={formData.tenantId}
@@ -356,7 +408,7 @@ export default function SignupPageMobile() {
           )}
         </div>
 
-        <div>
+        <div style={containerStyle}>
           <label style={labelStyle}>Select Your Role</label>
           <select
             value={formData.role}
@@ -379,16 +431,63 @@ export default function SignupPageMobile() {
           )}
         </div>
 
-        <GenericInput
-          label="Password"
-          type={showPassword ? "text" : "password"}
-          placeholder="Enter Password"
-          value={formData.password}
-          setValue={handleInputChange("password")}
-          icon={showPassword ? EyeOff : Eye}
-          onIconClick={() => setShowPassword(!showPassword)}
-          required
-        />
+        <div style={{ position: 'relative' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <label style={labelStyle}>Password</label>
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <div style={{ position: 'relative' }}>
+                <HelpCircle 
+                  size={16} 
+                  color={theme.colors.textSecondary}
+                  style={{ cursor: 'help' }}
+                  aria-label="Password requirements"
+                  onMouseEnter={() => setShowTooltip(true)}
+                  onMouseLeave={() => setShowTooltip(false)}
+                />
+                <div style={{
+                  position: 'absolute',
+                  bottom: '100%',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  backgroundColor: 'white',
+                  padding: '0.75rem',
+                  borderRadius: '0.5rem',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  width: 'max-content',
+                  maxWidth: '250px',
+                  display: showTooltip ? 'block' : 'none',
+                  zIndex: 1000,
+                  fontSize: '0.875rem',
+                  color: theme.colors.textPrimary,
+                  whiteSpace: 'pre-line',
+                  marginBottom: '0.5rem',
+                  border: `1px solid ${theme.colors.borderColor}`
+                }}
+                onMouseEnter={() => setShowTooltip(true)}
+                onMouseLeave={() => setShowTooltip(false)}
+                >
+                  Password must:
+                  - Be at least 8 characters
+                  - Contain 1 uppercase letter
+                  - Contain 1 lowercase letter
+                  - Contain 1 number
+                  - Contain @ symbol
+                  - No special characters except @
+                </div>
+              </div>
+            </div>
+          </div>
+          <GenericInput
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter Password"
+            value={formData.password}
+            setValue={handleInputChange("password")}
+            icon={showPassword ? EyeOff : Eye}
+            onIconClick={() => setShowPassword(!showPassword)}
+            errorMessage={validationErrors.password}
+            required
+          />
+        </div>
 
         <GenericInput
           label="Re-Type Password"
@@ -414,10 +513,10 @@ export default function SignupPageMobile() {
           type="submit" 
           style={{ 
             ...buttonStyle, 
-            opacity: isLoading ? 0.7 : 1,
-            cursor: isLoading ? 'not-allowed' : 'pointer'
+            opacity: isLoading || Object.keys(validationErrors).length > 0 ? 0.7 : 1,
+            cursor: isLoading || Object.keys(validationErrors).length > 0 ? 'not-allowed' : 'pointer'
           }}
-          disabled={isLoading}
+          disabled={isLoading || Object.keys(validationErrors).length > 0}
         >
           {isLoading ? 'Signing up...' : 'Continue'}
         </button>

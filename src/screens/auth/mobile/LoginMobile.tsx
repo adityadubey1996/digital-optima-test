@@ -20,8 +20,7 @@ export default function SigninPageMobile() {
     username: "",
     password: "",
   })
-
-
+  const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
@@ -30,12 +29,18 @@ export default function SigninPageMobile() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    const { username: email, password } = formData
-    if (await login(email, password)) {
-      // Login successful - redirection is handled by useAuth hook
-    } else {
-      console.log("Invalid credentials")
+    setIsLoading(true)
+    try {
+      const { username: email, password } = formData
+      if (await login(email, password)) {
+        // Login successful - redirection is handled by useAuth hook
+      } else {
+        console.log("Invalid credentials")
+      }
+    } catch (error) {
+      console.error("Login error:", error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -204,8 +209,16 @@ export default function SigninPageMobile() {
           </div>
 
           {/* Submit Button */}
-          <button type="submit" style={buttonStyle}>
-            Continue
+          <button 
+            type="submit" 
+            style={{ 
+              ...buttonStyle, 
+              opacity: isLoading ? 0.7 : 1,
+              cursor: isLoading ? 'not-allowed' : 'pointer'
+            }}
+            disabled={isLoading}
+          >
+            {isLoading ? 'Signing in...' : 'Continue'}
           </button>
 
           {/* Terms and Privacy */}

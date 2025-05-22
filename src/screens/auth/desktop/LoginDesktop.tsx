@@ -20,7 +20,7 @@ export default function SigninPage() {
     username: "",
     password: "",
   })
-
+  const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
@@ -29,17 +29,18 @@ export default function SigninPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    // navigate('/buyer')
-    const { username: email, password } = formData
-    console.log('login(email, password)', login(email, password))
-    console.log('persona', persona)
-    // navigate(`/buyer/home`)
-    if (await login(email, password)) {
-      // Navigate based on the persona set
-      // navigate(`/${persona}`)
-    } else {
-      console.log("Invalid credentials")
+    setIsLoading(true)
+    try {
+      const { username: email, password } = formData
+      if (await login(email, password)) {
+        // Login successful - navigation is handled by useEffect
+      } else {
+        console.log("Invalid credentials")
+      }
+    } catch (error) {
+      console.error("Login error:", error)
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -193,8 +194,16 @@ export default function SigninPage() {
             </div>
 
             {/* Submit Button */}
-            <button type="submit" style={buttonStyle}>
-              Continue
+            <button 
+              type="submit" 
+              style={{ 
+                ...buttonStyle, 
+                opacity: isLoading ? 0.7 : 1,
+                cursor: isLoading ? 'not-allowed' : 'pointer'
+              }}
+              disabled={isLoading}
+            >
+              {isLoading ? 'Signing in...' : 'Continue'}
             </button>
 
             {/* Sign Up Link */}

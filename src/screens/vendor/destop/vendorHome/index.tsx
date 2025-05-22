@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import DashboardLayout from "@/components/desktop/Layout"
 import StatusDashboard from '@/components/desktop/StatusDashboard'
 import PoBookingCard from './PoBookingCard'
@@ -27,6 +27,7 @@ import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import NotificationIcon from '@/assets/NotificationIcon2.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
 import { useAuth } from '@/context/AuthContext';
+import FullPageSpinner from '@/components/ui/FullPageSpinner'
 
 type StatusType = "error" | "success" | "warning";
 
@@ -58,13 +59,13 @@ export default function Home() {
             };
             fetchPurchaseOrders(newFilters);
         }
-    }, [isAuthLoading, userId, fetchPurchaseOrders]);
+    }, [isAuthLoading, userId]);
 
     // Handle filter changes
-    const handleFilterChange = (newFilters: Partial<typeof filters>) => {
+    const handleFilterChange = useCallback((newFilters: Partial<typeof filters>) => {
         if (!userId) return; // Don't update if no userId
         fetchPurchaseOrders({ ...filters, ...newFilters });
-    };
+    }, [userId, filters, fetchPurchaseOrders]);
 
     // Handle date range changes
     const handleDateRangeChange = (range: [Date | undefined, Date | undefined]) => {
@@ -129,7 +130,7 @@ export default function Home() {
     return (
         <DashboardLayout headerName={'Active Purchase Orders'}>
             {isAuthLoading ? (
-                <div className="p-4 text-center">Loading authentication...</div>
+                <FullPageSpinner message="Loading authentication..." />
             ) : !userId ? (
                 <div className="p-4 text-center text-red-500">Authentication required</div>
             ) : (
@@ -168,7 +169,7 @@ export default function Home() {
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                                 {loading ? (
-                                    <div className="p-4 text-center">Loading purchase orders...</div>
+                                    <FullPageSpinner message="Loading purchase orders..." />
                                 ) : error ? (
                                     <div className="p-4 text-center text-red-500">Error loading purchase orders: {error.message}</div>
                                 ) : (
@@ -177,11 +178,6 @@ export default function Home() {
                                             height="1200px" 
                                             actionFlag={'active_purchase_order'} 
                                             data={purchaseOrders}
-                                            // totalCount={totalCount}
-                                            // onPageChange={(page) => handleFilterChange({ page })}
-                                            //onSearch={handleSearch}
-                                            //onDateRangeChange={handleDateRangeChange}
-                                            //currentFilters={filters}
                                         />
                                         <AcceptRejectButton />
                                     </>

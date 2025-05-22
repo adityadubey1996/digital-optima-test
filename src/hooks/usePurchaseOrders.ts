@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getPurchaseOrders } from '@/api/purchaseOrders';
 
 interface PurchaseOrderFilters {
@@ -34,6 +34,10 @@ export const usePurchaseOrders = (initialFilters: PurchaseOrderFilters = {}): Us
         ...initialFilters
     });
 
+    // Use a ref to store the current filters to avoid dependency on filters in fetchPurchaseOrders
+    const filtersRef = useRef(filters);
+    filtersRef.current = filters;
+
     const updateFilters = useCallback((newFilters: Partial<PurchaseOrderFilters>) => {
         setFilters(prev => ({
             ...prev,
@@ -45,7 +49,7 @@ export const usePurchaseOrders = (initialFilters: PurchaseOrderFilters = {}): Us
 
     const fetchPurchaseOrders = useCallback(async (newFilters?: PurchaseOrderFilters) => {
         // Don't fetch if vendorId is not available
-        if (!filters.vendorId && !newFilters?.vendorId) {
+        if (!filtersRef.current.vendorId && !newFilters?.vendorId) {
             return;
         }
 
@@ -55,7 +59,7 @@ export const usePurchaseOrders = (initialFilters: PurchaseOrderFilters = {}): Us
 
             // Merge existing filters with new filters
             const updatedFilters = {
-                ...filters,
+                ...filtersRef.current,
                 ...newFilters
             };
 
@@ -79,7 +83,7 @@ export const usePurchaseOrders = (initialFilters: PurchaseOrderFilters = {}): Us
         } finally {
             setLoading(false);
         }
-    }, [filters]);
+    }, []); // Remove filters dependency
 
     const refetch = useCallback(() => {
         return fetchPurchaseOrders();
