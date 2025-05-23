@@ -26,14 +26,14 @@ const transformData = (data: any[]) => {
         return [];
     }
     return data.map(item => ({
-        id: item.id,
-        name: item.name,
-        vendorId: item.vendor.id,
-        vendorName: item.vendor.name,
-        totalQuantity: item.totalQuantities.ordered,
-        shipByDate: item.datePlanned,
-        odooId: item.odooId,
-        poLines: item.poLines,
+        id: item?.id,
+        name: item?.name,
+        vendorId: item?.vendor?.id,
+        vendorName: item?.vendor?.name,
+        totalQuantity: item?.totalQuantities?.ordered,
+        shipByDate: item?.datePlanned,
+        odooId: item?.odooId,
+        poLines: item?.poLines,
     }));
 };
 
