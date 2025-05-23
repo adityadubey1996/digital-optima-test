@@ -63,7 +63,7 @@ export function ConfirmModal({
     React.useEffect(() => {
         setComment(initialComment)
     }, [initialComment])
-
+ 
     // We rely on showModal from the parent; no internal trigger here.
     // If the user closes the dialog, we call onClose to inform the parent.
     const handleChange = (open: boolean) => {
