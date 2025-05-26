@@ -53,8 +53,8 @@ export default function Home() {
                 limit: 20,
                 page: 1,
                 vendorId: userId,
-                startDate: format(subDays(new Date(), 21), 'yyyy-MM-dd'),
-                endDate: format(new Date(), 'yyyy-MM-dd'),
+                // startDate: format(subDays(new Date(), 21), 'yyyy-MM-dd'),
+                // endDate: format(new Date(), 'yyyy-MM-dd'),
                 search: ""
             };
             fetchPurchaseOrders(newFilters);

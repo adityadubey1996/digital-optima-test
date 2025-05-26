@@ -17,6 +17,8 @@ import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import { usePODocuments } from '@/hooks/usePODocuments'
+import { toast } from 'react-hot-toast'
 
 interface ProductData {
     id: number
@@ -104,6 +106,7 @@ export default function ExampleScrollableTable({ showActions = true,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
+    const { uploadDocument, downloadDocument, documents, loading: documentsLoading } = usePODocuments()
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -113,6 +116,7 @@ export default function ExampleScrollableTable({ showActions = true,
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
     const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
+    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
     const [isDocumentListupload, setIsDocumentListupload] = useState(false);
     const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
     const [isRequestAir, setIsrequestAir] = useState(false);
@@ -173,6 +177,28 @@ export default function ExampleScrollableTable({ showActions = true,
         new Date(2025, 1, 27),
         new Date(2025, 1, 28),
     ];
+
+    const handleDocumentUpload = async (file: File, documentType: string) => {
+        if (!selectedPoId) return;
+        try {
+            await uploadDocument(selectedPoId, documentType, file);
+            toast.success('Document uploaded successfully');
+            setIsDocumentListupload(false);
+        } catch (error) {
+            toast.error('Failed to upload document');
+            console.error('Upload error:', error);
+        }
+    };
+
+    const handleDocumentDownload = async (documentType: string) => {
+        if (!selectedPoId) return;
+        try {
+            await downloadDocument(selectedPoId);
+        } catch (error) {
+            toast.error('Failed to download document');
+            console.error('Download error:', error);
+        }
+    };
 
     if (isLoading) {
         return <FullPageSpinner message="Loading data..." />;
@@ -346,8 +372,16 @@ export default function ExampleScrollableTable({ showActions = true,
                     availableDates={availableDates}
                     blockedDates={blockedDates} />
             )}
-            {isDocumentListupload && (
-                <DocumentsDialogExample open={isDocumentListupload} setOpen={setIsDocumentListupload} showDownloadButton={showDownloadButton} />
+            {selectedPoId && (
+                <DocumentsDialogExample 
+                    open={isDocumentListupload} 
+                    setOpen={setIsDocumentListupload}
+                    poId={selectedPoId}
+                    documents={documents}
+                    onUpload={handleDocumentUpload}
+                    onDownload={handleDocumentDownload}
+                    loading={documentsLoading}
+                />
             )}
 
             {isCreateLabelModalComponent && (

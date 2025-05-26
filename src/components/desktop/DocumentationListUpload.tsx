@@ -13,7 +13,9 @@ interface DocumentItem {
     submissionDate: string
     onDownload?: () => void
     onView?: () => void
+    onUpload?: (file: File) => void
     count?: number
+    exists?: boolean
 }
 
 interface DocumentListProps {
@@ -96,7 +98,7 @@ export default function DocumentList({
     ],
     maxHeight = "400px",
     styles = {},
-    // We won’t use showIcons in this new version
+    // We won't use showIcons in this new version
     showIcons = false,
     showSubmittedText = true,
     showDownloadButton = false,
@@ -173,22 +175,30 @@ export default function DocumentList({
         }
     }
 
-    // Handle file selection and simulate an upload
-    const handleFileChange = (index: number, files: FileList | null) => {
-        if (!files || files.length === 0) return
+    // Handle file selection and upload
+    const handleFileChange = async (index: number, files: FileList | null) => {
+        if (!files || files.length === 0) return;
+        const file = files[0];
+        const doc = documents[index];
 
-        // Show "Uploading..." toast
-        toast("Uploading...")
+        // Validate file type (PDF only)
+        if (file.type !== 'application/pdf') {
+            toast.error('Only PDF files are allowed');
+            return;
+        }
 
-        // Simulate an async upload (2 seconds)
-        setTimeout(() => {
-            const didSucceed = Math.random() > 0.5
-            if (didSucceed) {
-                toast.success(`Upload successful! File "${files[0].name}"`)
-            } else {
-                toast.error("Upload failed. Please try again later.")
+        // Show uploading toast
+        toast.loading('Uploading document...');
+
+        try {
+            if (doc.onUpload) {
+                await doc.onUpload(file);
+                toast.success('Document uploaded successfully');
             }
-        }, 2000)
+        } catch (error) {
+            toast.error('Failed to upload document');
+            console.error('Upload error:', error);
+        }
     }
 
     return (
@@ -198,118 +208,97 @@ export default function DocumentList({
                 borderRadius: mergedStyles.borderRadius.container,
                 padding: mergedStyles.padding.container,
                 maxHeight,
-                overflow: "auto",
-                fontFamily: theme.fonts.family,
-                boxShadow: '0px 10px 15px 5px rgba(0, 0, 0, 0.15)'
+                overflow: 'auto'
             }}
-            className="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent"
         >
-            <div className="flex flex-col">
-                {documents.map((doc, index) => (
-                    <div
-                        key={index}
-                        className="flex items-center justify-between"
-                        style={{
-                            padding: mergedStyles.padding.item,
-                            borderBottom:
-                                index !== documents.length - 1
-                                    ? `1px solid ${mergedStyles.borderColor}`
-                                    : "none",
-                        }}
-                    >
-                        {/* Left section: document icon, title, and submission date */}
-                        <div className="flex items-center gap-4">
-                            <img
-                                src={Paper || "/placeholder.svg?height=24&width=24"}
-                                alt="Document Icon"
-                                style={{ height: "24px", width: "24px" }}
-                            />
-                            <div className="flex flex-col">
-                                <span
+            {documents.map((doc, index) => (
+                <div
+                    key={doc.title}
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: mergedStyles.padding.item,
+                        borderBottom: index < documents.length - 1 ? `1px solid ${mergedStyles.borderColor}` : 'none',
+                    }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <div
+                            style={{
+                                backgroundColor: doc.exists ? theme.colors.success : theme.colors.warning,
+                                padding: mergedStyles.padding.iconContainer,
+                                borderRadius: mergedStyles.borderRadius.iconContainer,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <img src={Paper} alt="Document" style={{ width: '1.5rem', height: '1.5rem' }} />
+                        </div>
+                        <div>
+                            <div
+                                style={{
+                                    fontSize: getFontSize('title'),
+                                    fontWeight: getFontWeight('title'),
+                                    color: mergedStyles.textColor,
+                                }}
+                            >
+                                {doc.title}
+                            </div>
+                            {showSubmittedText && (
+                                <div
                                     style={{
-                                        fontSize: getFontSize("title"),
-                                        fontWeight: getFontWeight("title"),
+                                        fontSize: getFontSize('date'),
+                                        fontWeight: getFontWeight('date'),
                                         color: mergedStyles.textColor,
+                                        opacity: 0.7,
                                     }}
                                 >
-                                    {doc.title}
-                                </span>
-                                {/* {showSubmittedText && (
-                                    <span
-                                        style={{
-                                            fontSize: getFontSize("date"),
-                                            fontWeight: getFontWeight("date"),
-                                            color: mergedStyles.textColor,
-                                        }}
-                                    >
-                                        Submitted on {doc.submissionDate}
-                                    </span>
-                                )} */}
-                            </div>
+                                    {doc.submissionDate}
+                                </div>
+                            )}
                         </div>
+                    </div>
 
-                        {/* Right section: "Upload" button and hidden file input */}
-                        <div style={(isMobile && showDownloadButton) ? { display: 'flex', flexDirection: 'column', gap: '10px' } : { display: 'flex', flexDirection: 'row', gap: '25px' }}>
-                            <div className="flex gap-2 items-center">
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        {doc.exists && showDownloadButton && doc.onDownload && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={doc.onDownload}
+                                style={{
+                                    backgroundColor: mergedStyles.buttonBackground,
+                                    color: mergedStyles.textColor,
+                                }}
+                            >
+                                Download
+                            </Button>
+                        )}
+                        {!doc.exists && doc.onUpload && (
+                            <>
+                                <input
+                                    type="file"
+                                    ref={fileInputRefs[index]}
+                                    style={{ display: 'none' }}
+                                    accept=".pdf"
+                                    onChange={(e) => handleFileChange(index, e.target.files)}
+                                />
                                 <Button
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => handleUploadClick(index)}
                                     style={{
                                         backgroundColor: mergedStyles.buttonBackground,
-                                        padding: "0.5rem 1rem",
-                                        borderRadius: mergedStyles.borderRadius.iconContainer,
-                                        fontSize: getFontSize("count"),
-                                        fontWeight: getFontWeight("count"),
-                                        color: mergedStyles.countColor,
-                                        cursor: "pointer",
-                                        border: `1px solid ${mergedStyles.borderColor}`,
-                                        width: '100%'
+                                        color: mergedStyles.textColor,
                                     }}
                                 >
                                     Upload
                                 </Button>
-
-                                {/* Hidden file input for single file upload */}
-                                <input
-                                    ref={fileInputRefs[index]}
-                                    type="file"
-                                    style={{ display: "none" }}
-                                    multiple={false}
-                                    onChange={(e) => handleFileChange(index, e.target.files)}
-                                />
-                            </div>
-                            {showDownloadButton && <div className="flex gap-2 items-center">
-                                <Button
-                                    // onClick={() => handleUploadClick(index)}
-                                    style={{
-                                        backgroundColor: mergedStyles.buttonBackground,
-                                        padding: "0.5rem 1rem",
-                                        borderRadius: mergedStyles.borderRadius.iconContainer,
-                                        fontSize: getFontSize("count"),
-                                        fontWeight: getFontWeight("count"),
-                                        color: mergedStyles.countColor,
-                                        cursor: "pointer",
-                                        border: `1px solid ${mergedStyles.borderColor}`,
-                                        width: '100%'
-                                    }}
-                                >
-                                    Downlaod
-                                </Button>
-
-                                {/* Hidden file input for single file upload */}
-                                <input
-                                    ref={fileInputRefs[index]}
-                                    type="file"
-                                    style={{ display: "none" }}
-                                    multiple={false}
-                                    onChange={(e) => handleFileChange(index, e.target.files)}
-                                />
-                            </div>
-                            }
-                        </div>
-
+                            </>
+                        )}
                     </div>
-                ))}
-            </div>
+                </div>
+            ))}
         </div>
-    )
+    );
 }
