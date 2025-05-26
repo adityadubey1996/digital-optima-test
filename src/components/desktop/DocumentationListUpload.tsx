@@ -263,8 +263,8 @@ export default function DocumentList({
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                         {doc.exists && showDownloadButton && doc.onDownload && (
                             <Button
-                                variant="outline"
-                                size="sm"
+                                variant="primary"
+                                size="desktop"
                                 onClick={doc.onDownload}
                                 style={{
                                     backgroundColor: mergedStyles.buttonBackground,
@@ -284,8 +284,8 @@ export default function DocumentList({
                                     onChange={(e) => handleFileChange(index, e.target.files)}
                                 />
                                 <Button
-                                    variant="outline"
-                                    size="sm"
+                                    variant="primary"
+                                    size="desktop"
                                     onClick={() => handleUploadClick(index)}
                                     style={{
                                         backgroundColor: mergedStyles.buttonBackground,

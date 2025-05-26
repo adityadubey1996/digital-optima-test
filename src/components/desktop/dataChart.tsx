@@ -106,7 +106,7 @@ export default function ExampleScrollableTable({ showActions = true,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
-    const { uploadDocument, downloadDocument, documents, loading: documentsLoading } = usePODocuments()
+    const { uploadDocument, downloadDocument, documents, loading: documentsLoading } = usePODocuments('')
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -181,7 +181,7 @@ export default function ExampleScrollableTable({ showActions = true,
     const handleDocumentUpload = async (file: File, documentType: string) => {
         if (!selectedPoId) return;
         try {
-            await uploadDocument(selectedPoId, documentType, file);
+            await uploadDocument(file, documentType);
             toast.success('Document uploaded successfully');
             setIsDocumentListupload(false);
         } catch (error) {
