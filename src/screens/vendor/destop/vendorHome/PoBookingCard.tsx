@@ -12,6 +12,7 @@ export default function PoBookingCard(data: any) {
     const [progressPercentage, setProgressPercentage] = useState(0);
 
     useEffect(() => {
+        console.log("test")
         let Data = data?.data || [];
         console.log(data, "data in PoBookingCard",Data);
 
