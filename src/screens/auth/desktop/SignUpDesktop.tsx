@@ -119,9 +119,15 @@ export default function SignupPage() {
     // Validate email
     if (field === "email") {
       if (value && !validateEmail(value)) {
-        setValidationErrors(prev => ({ ...prev, email: "Please enter a valid email address" }));
+        setValidationErrors(prev => {
+          console.log('Setting email validation error:', { ...prev, email: "Please enter a valid email address" });
+          return { ...prev, email: "Please enter a valid email address" };
+        });
       } else {
-        setValidationErrors(prev => ({ ...prev, email: undefined }));
+        setValidationErrors(prev => {
+          console.log('Clearing email validation error:', { ...prev, email: undefined });
+          return { ...prev, email: undefined };
+        });
       }
     }
 
@@ -129,9 +135,15 @@ export default function SignupPage() {
     if (field === "password") {
       const passwordErrors = validatePassword(value);
       if (passwordErrors.length > 0) {
-        setValidationErrors(prev => ({ ...prev, password: passwordErrors.join(", ") }));
+        setValidationErrors(prev => {
+          console.log('Setting password validation error:', { ...prev, password: passwordErrors.join(", ") });
+          return { ...prev, password: passwordErrors.join(", ") };
+        });
       } else {
-        setValidationErrors(prev => ({ ...prev, password: undefined }));
+        setValidationErrors(prev => {
+          console.log('Clearing password validation error:', { ...prev, password: undefined });
+          return { ...prev, password: undefined };
+        });
       }
     }
 
@@ -446,6 +458,10 @@ export default function SignupPage() {
       marginBottom: isMobile ? "0.5rem" : "1rem",
   }
 
+  const hasValidationErrors = () => {
+    return Object.values(validationErrors).some(error => error !== undefined);
+  };
+
   if (showVerificationMessage) {
     return (
       <div style={pageStyle}>
@@ -500,6 +516,9 @@ export default function SignupPage() {
       </div>
     )
   }
+
+  console.log('Current validation errors:', validationErrors);
+  console.log('Button disabled state:', isLoading || hasValidationErrors());
 
   return (
     <div style={{ ...pageStyle }}>
@@ -648,10 +667,10 @@ export default function SignupPage() {
               type="submit" 
               style={{ 
                 ...buttonStyle, 
-                opacity: isLoading || Object.keys(validationErrors).length > 0 ? 0.7 : 1,
-                cursor: isLoading || Object.keys(validationErrors).length > 0 ? 'not-allowed' : 'pointer'
+                opacity: isLoading || hasValidationErrors() ? 0.7 : 1,
+                cursor: isLoading || hasValidationErrors() ? 'not-allowed' : 'pointer'
               }}
-              disabled={isLoading || Object.keys(validationErrors).length > 0}
+              disabled={isLoading || hasValidationErrors()}
             >
               {isLoading ? 'Signing up...' : 'Continue'}
             </button>
