@@ -32,9 +32,11 @@ import Bill from '@/assets/bill.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
 import { format } from 'date-fns';
 import { useAuth } from '@/context/AuthContext';
+import { ShipDateProvider,useShipDate } from '@/context/ShipDateContext';
 import { subDays } from 'date-fns';
 import { useEffect, useCallback } from 'react';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
 
 type StatusType = "error" | "success" | "warning";
 
@@ -42,6 +44,8 @@ export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
     const { userId, isLoading: isAuthLoading } = useAuth()
+    const { selectedDate,setSelectedDate } = useShipDate()
+
     const { 
         purchaseOrders, 
         loading, 
@@ -54,6 +58,9 @@ export default function Home() {
 
     // Update filters and fetch when auth is ready
     useEffect(() => {
+        console.log(selectedDate,"`lkdnkwjenfjkwlnjewn")
+        console.log("eysysysysysy")
+
         if (!isAuthLoading && userId) {
             const newFilters = {
                 status: 'active',
@@ -66,7 +73,7 @@ export default function Home() {
             };
             fetchPurchaseOrders(newFilters);
         }
-    }, [isAuthLoading, userId]);
+    }, [isAuthLoading, userId,selectedDate]);
 
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: Partial<typeof filters>) => {

@@ -3,12 +3,39 @@ import { Card } from "@/components/ui/card"
 import { useTheme } from "../../context/ThemeContext"
 import { borderRadius } from "@/theme/base"
 import Medal from '@/assets/Medal.svg'
+import { useState, useEffect, useCallback } from 'react'
 
-export default function PoBookingCard() {
+export default function PoBookingCard(data: any) {
     const { theme } = useTheme()
-    const progressPercentage = 60
+    // const progressPercentage = 60
+    const [progressPercentage, setProgressPercentage] = useState(0);
+useEffect(() => {
+        let Data = data?.data || [];
+        console.log(data, "data in PoBookingCard",Data);
 
+        const findtheOverallCount = Data.reduce(
+            (acc: { otherCount: number; group1Count: number }, item: any) => {
+                return {
+                    otherCount: acc.otherCount + (item?.otherCount || 0),
+                    group1Count: acc.group1Count + (item?.group1Count || 0),
+                };
+            },
+            { otherCount: 0, group1Count: 0 }
+        );
+        const total = findtheOverallCount.otherCount + findtheOverallCount.group1Count;
+
+         let avg = total > 0
+            ? (findtheOverallCount.otherCount / total) * 100
+            : 0;
+            setProgressPercentage(avg)
+            // setProgressPercentage(10)
+
+        // progressPercentage = 10;
+        console.log("datafilterRangefilterRange", progressPercentage,avg, findtheOverallCount);
+
+    }, [progressPercentage]);
     return (
+        
         <div className="w-full max-w-7xl mx-auto p-4">
             <Card className="p-6 shadow-md relative">
                 <div className="flex flex-col gap-2">
@@ -24,7 +51,7 @@ export default function PoBookingCard() {
                                     fontWeight: theme.fonts.web.buyerHomePage.poBookingCard.poBookingPercentageFont.weight,
                                 }}
                             >
-                                80%
+                                {progressPercentage}%
                             </span>
                             <span
                                 style={{

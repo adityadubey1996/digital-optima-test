@@ -1,12 +1,41 @@
 import { Progress } from "@/components/ui/progress"
+import { useState, useEffect, useCallback } from 'react'
+
 import { Card } from "@/components/ui/card"
 import { useTheme } from "@/context/ThemeContext"
 import { borderRadius, getResponsiveSize } from "@/theme/base"
 import Medal from '@/assets/Medal.svg'
 
-export default function PoBookingCard() {
+export default function PoBookingCard(data: any) {
     const { theme } = useTheme()
-    const progressPercentage = 60
+    // let progressPercentage = 0;
+    const [progressPercentage, setProgressPercentage] = useState(0);
+
+    useEffect(() => {
+        let Data = data?.data || [];
+        console.log(data, "data in PoBookingCard",Data);
+
+        const findtheOverallCount = Data.reduce(
+            (acc: { otherCount: number; group1Count: number }, item: any) => {
+                return {
+                    otherCount: acc.otherCount + (item?.otherCount || 0),
+                    group1Count: acc.group1Count + (item?.group1Count || 0),
+                };
+            },
+            { otherCount: 0, group1Count: 0 }
+        );
+        const total = findtheOverallCount.otherCount + findtheOverallCount.group1Count;
+
+         let avg = total > 0
+            ? (findtheOverallCount.otherCount / total) * 100
+            : 0;
+            setProgressPercentage(avg)
+            // setProgressPercentage(10)
+
+        // progressPercentage = 10;
+        console.log("datafilterRangefilterRange", progressPercentage,avg, findtheOverallCount);
+
+    }, [progressPercentage]);
 
     return (
         <div className="w-full max-w-7xl mx-auto p-4" style={{ paddingBottom: '0px' }}>
@@ -48,7 +77,7 @@ export default function PoBookingCard() {
                                         fontWeight: theme.fonts.web.buyerHomePage.poBookingCard.poBookingPercentageFont.weight,
                                     }}
                                 >
-                                    100%
+                                    {progressPercentage}%
                                 </span>
                                 <span
                                     style={{
@@ -68,7 +97,6 @@ export default function PoBookingCard() {
                             <img src={Medal} />
                             <span
                                 style={{
-
                                     color: theme.colors.textSecondary,
                                     fontSize: theme.fonts.web.buyerHomePage.poBookingCard.statusMessage.size,
                                     fontWeight: theme.fonts.web.buyerHomePage.poBookingCard.statusMessage.weight,

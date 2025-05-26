@@ -19,3 +19,12 @@ export const importPurchaseOrder = async (poId: string, payload: any) => {
     });
     return response.data;
 }; 
+
+export const PurchaseOrderTimeline = async (payload: any) => {
+    // TODO: Remove hardcoded tenant ID after testing
+    
+    const response = await axiosInstance.post(`${ENDPOINTS.logistics}`, {
+            ...payload,
+    });
+    return response.data;
+}; 

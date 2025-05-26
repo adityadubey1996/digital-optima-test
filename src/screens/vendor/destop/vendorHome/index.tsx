@@ -26,27 +26,88 @@ import NotificationTable from "./NotificationTable"
 import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import NotificationIcon from '@/assets/NotificationIcon2.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 
 type StatusType = "error" | "success" | "warning";
 
 export default function Home() {
     const { theme } = useTheme()
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+    const [timeLineData, setTimelineData] = useState(null)
+    const { selectedDate, setSelectedDate } = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
+
     const { userId, isLoading: isAuthLoading } = useAuth()
-    const { 
-        purchaseOrders, 
-        loading, 
-        error, 
-        totalCount, 
+    const {
+        purchaseOrders,
+        loading,
+        error,
+        totalCount,
         filters,
         fetchPurchaseOrders,
-        updateFilters 
+        updateFilters
     } = usePurchaseOrders();
 
-    // Update filters and fetch when auth is ready
     useEffect(() => {
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            
+
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData,EnableView]);
+
+    useEffect(() => {
+        //  if (timeLineData) return;
+        PurchaseOrderTimeline({
+            "givenDate": selectedDate
+        }).then(response => {
+
+            setTimelineData(response?.data);
+            // getStatusCardValues();
+
+        });
+
+
+
         if (!isAuthLoading && userId) {
             const newFilters = {
                 status: 'active',
@@ -59,7 +120,7 @@ export default function Home() {
             };
             fetchPurchaseOrders(newFilters);
         }
-    }, [isAuthLoading, userId]);
+    }, [isAuthLoading, userId, selectedDate]);
 
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: Partial<typeof filters>) => {
@@ -82,36 +143,37 @@ export default function Home() {
     };
 
     // Update status card values based on purchase orders
-    const getStatusCardValues = () => {
-        const goodToGo = purchaseOrders.filter(po => po.status === 'good_to_go').length;
-        const pending = purchaseOrders.filter(po => po.status === 'pending').length;
-        const urgent = purchaseOrders.filter(po => po.status === 'urgent').length;
-
-        return [
-            {
-                value: goodToGo,
-                status: "success" as StatusType,
-                title: "Good To-go",
-                subtitle: "",
-                width: "300px",
-            },
-            {
-                value: pending,
-                status: "warning" as StatusType,
-                title: "Pending",
-                subtitle: "",
-                width: "300px",
-            },
-            {
-                value: urgent,
-                status: "error" as StatusType,
-                title: "Urgent",
-                subtitle: "",
-                additionalInfo: `${urgent} PO's at risk Need Action`,
-                widthError: "520px",
-            },
-        ];
-    };
+    // const getStatusCardValues = () => {
+    //     console.log(timeLineData, "timeLineData")
+    //     const goodToGo = (timeLineData) ? timeLineData[1]['otherCount'] : 0;
+    //     const pending = purchaseOrders.filter(po => po.status === 'pending').length;
+    //     const urgent = (timeLineData) ? timeLineData[1]['group1Count'] : 0;
+    //     setEnableView(true)
+    //     return [
+    //         {
+    //             value: goodToGo,
+    //             status: "success" as StatusType,
+    //             title: "Good To-go1",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: pending,
+    //             status: "warning" as StatusType,
+    //             title: "Pending",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: urgent,
+    //             status: "error" as StatusType,
+    //             title: "Urgent",
+    //             subtitle: "",
+    //             additionalInfo: `${urgent} PO's at risk Need Action`,
+    //             widthError: "520px",
+    //         },
+    //     ];
+    // };
 
     const [dateRange, setDateRange] = useState<[Date | undefined, Date | undefined]>([undefined, undefined])
     const availableDates = Array.from({ length: 30 }, (_, i) => addDays(new Date(), i));
@@ -148,13 +210,13 @@ export default function Home() {
 
                     {/* Metrics Section Placeholder */}
                     <section className="mb-0">
-                        <PoBookingCard />
+                      {(EnableView) ?  <PoBookingCard data={timeLineData} /> : null}
                     </section>
 
                     {/* Tasks Section Placeholder */}
-                    <section className="mb-0">
-                        <StatusCardContainer cards={getStatusCardValues()} />
-                    </section>
+                    {<section className="mb-0">
+                        <StatusCardContainer cards={statusCards} />
+                    </section>}
 
                     <section className="mb-0">
                         <div className="w-full max-w-7xl mx-auto p-4">
@@ -174,9 +236,9 @@ export default function Home() {
                                     <div className="p-4 text-center text-red-500">Error loading purchase orders: {error.message}</div>
                                 ) : (
                                     <>
-                                        <DataChart 
-                                            height="1200px" 
-                                            actionFlag={'active_purchase_order'} 
+                                        <DataChart
+                                            height="1200px"
+                                            actionFlag={'active_purchase_order'}
                                             data={purchaseOrders}
                                         />
                                         <AcceptRejectButton />

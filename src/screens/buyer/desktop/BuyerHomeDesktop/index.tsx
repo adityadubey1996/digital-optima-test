@@ -11,14 +11,76 @@ import Slider from "@/components/ui/slider"
 import { DocumentList } from "@/components/ui/documentList"
 import ProgressChart from "@/components/ui/progressChart"
 import DataChart from "@/components/mobile/DataChartMobile"
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
+import { useState, useEffect, useCallback } from 'react'
+type StatusType = "error" | "success" | "warning";
 
 import CancelledPoList from "./CancelledPoList"
 import { useNavigate } from "react-router-dom"
 import DocumentListPro from '@/components/ui/documentListNew'
 export default function Home() {
+         const [timeLineData, setTimelineData] = useState(null)
+    const { selectedDate, setSelectedDate } = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
     const { theme } = useTheme()
     const navigate = useNavigate()
+useEffect(() => {
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            
 
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData,EnableView]);
+
+    useEffect(() => {
+        //  if (timeLineData) return;
+        PurchaseOrderTimeline({
+            "givenDate": selectedDate
+        }).then(response => {
+
+            setTimelineData(response?.data);
+            // getStatusCardValues();
+
+        });
+
+    }, [selectedDate]);
     return (
         <DashboardLayout headerName={'Vendors Ship-By-Date Overview'}>
             {/* Today's Status Section Placeholder */}
@@ -28,14 +90,15 @@ export default function Home() {
 
             {/* Metrics Section Placeholder */}
             <section className="mb-0" style={{ padding: '0px' }}>
-                <PoBookingCard />
-
+                                     {(EnableView) ?  <PoBookingCard data={timeLineData} /> : null}
+               
             </section>
 
             {/* Tasks Section Placeholder */}
             <section className="mb-0" style={{ padding: '0px' }}>
 
-                <StatusCardContainer />
+                                       <StatusCardContainer cards={statusCards} />
+               
             </section>
 
             {/* Task Card Section Placeholder */}
