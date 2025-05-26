@@ -9,7 +9,7 @@ import { useTheme } from "@/context/ThemeContext"
 import { DocumentList } from "@/components/ui/documentList"
 import { useNavigate } from "react-router-dom"
 import DocumentListPro from '@/components/ui/documentListNew'
-import VendorOptions from '../../../../components/desktop/vendoroptions'
+// import VendorOptions from '@/components/desktop/vendoroptions'
 import Vector from "@/assets/Vector.svg"
 import Hazard from "@/assets/fluent_approvals-app-24-filled.svg"
 import checkbox from "@/assets/ic_twotone-pending-actions.svg"
@@ -125,7 +125,7 @@ export default function Home() {
 
             <section className="mb-8" style={{ paddingBottom: "0px" }}>
                 <div className="w-full max-w-7xl mx-auto p-4" style={{ paddingBottom: '0px' }}>
-                    <VendorOptions defaultSelectedIndex={0} />
+                    {/* <VendorOptions defaultSelectedIndex={0} /> */}
                 </div>
             </section>
 
