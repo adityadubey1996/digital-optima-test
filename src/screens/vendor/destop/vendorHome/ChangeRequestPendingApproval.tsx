@@ -5,13 +5,13 @@ import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import { Check } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
 
-/** Minimal “Change Request” cell: just text. */
+/** Minimal "Change Request" cell: just text. */
 function ChangeRequestCell({ value }: { value: string }) {
     // No explicit font size/weight—allow the table's defaults to apply.
     return <span style={{ color: '#002B75', fontSize: '1.25rem', fontWeight: '750' }}>{value}</span>
 }
 
-/** A pill for “Approved,” “Pending,” or “Rejected.” */
+/** A pill for "Approved," "Pending," or "Rejected." */
 function StatusCell({ value }: { value: string }) {
     // Use simple background colors for the status pill
     let bgColor = "#ccc"
@@ -36,7 +36,7 @@ function StatusCell({ value }: { value: string }) {
     )
 }
 
-/** The Action cell: either “Reminder Sent” with a check icon or a “Send Reminder” button. */
+/** The Action cell: either "Reminder Sent" with a check icon or a "Send Reminder" button. */
 function ActionCell({ value }: { value: string }) {
     if (value === "Reminder Sent") {
         return (
@@ -105,7 +105,7 @@ export default function PurchaseOrderTableExample() {
         },
     ]
 
-    // Define columns, customizing “Change Request,” “Status,” and “Action.”
+    // Define columns, customizing "Change Request," "Status," and "Action."
     const columns = [
         {
             header: "PO#",
@@ -151,10 +151,11 @@ export default function PurchaseOrderTableExample() {
                 columns={columns as any}
                 data={data as any}
                 selectable
-                showActions={false} // we already have a custom “Action” column
+                showActions={false} // we already have a custom "Action" column
                 getRowId={(row) => { return '' }}
                 height="auto"
                 width="100%"
+                fixedColumns={[]}
                 tableStyles={{
                     headerFontSize: `${headerFontSize}px`,
                     headerFontWeight: "600",
@@ -162,7 +163,6 @@ export default function PurchaseOrderTableExample() {
                     rowFontWeight: "400",
                     svgSize: "1.2rem",
                     checkboxSize: "1.1rem",
-
                 }}
             />
         </div>

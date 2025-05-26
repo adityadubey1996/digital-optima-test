@@ -32,74 +32,58 @@ import Bill from '@/assets/bill.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
 import { format } from 'date-fns';
 import { useAuth } from '@/context/AuthContext';
-import { ShipDateProvider,useShipDate } from '@/context/ShipDateContext';
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import { subDays } from 'date-fns';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import ActivePurchaseOrders from "./ActivePurchaseOrders";
+import { useShipByDate } from "@/hooks/useShipByDate";
+import UrgentBookingTable from "./UrgentBookingTable";
+import PendingBookingTable from "./PendingBookingTable";
 import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
 
 type StatusType = "error" | "success" | "warning";
+
+
+
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
     const { userId, isLoading: isAuthLoading } = useAuth()
+
+    const { formatShipByDate, defaultShipByDate, updateShipByDate } = useShipDate()
+    const initialFilters = useMemo(() => {
+        console.log('[Home] Creating initialFilters with userId:', userId);
+        return {
+            vendorId: userId || undefined,
+            limit: 20,
+            ...defaultShipByDate
+        };
+    }, [userId, defaultShipByDate]);
+    
     const { selectedDate,setSelectedDate } = useShipDate()
 
     const { 
-        purchaseOrders, 
+        data: purchaseOrders,
         loading, 
-        error, 
-        totalCount, 
-        filters,
-        fetchPurchaseOrders,
-        updateFilters 
-    } = usePurchaseOrders();
+        error,
+        refresh
+    } = usePurchaseOrders({
+        section: 'active_purchase_orders',
+        initialFilters
+    });
 
-    // Update filters and fetch when auth is ready
-    useEffect(() => {
-        console.log(selectedDate,"`lkdnkwjenfjkwlnjewn")
-        console.log("eysysysysysy")
+  
 
-        if (!isAuthLoading && userId) {
-            const newFilters = {
-                status: 'active',
-                limit: 20,
-                page: 1,
-                vendorId: userId,
-                startDate: format(subDays(new Date(), 21), 'yyyy-MM-dd'),
-                endDate: format(new Date(), 'yyyy-MM-dd'),
-                search: ""
-            };
-            fetchPurchaseOrders(newFilters);
-        }
-    }, [isAuthLoading, userId,selectedDate]);
 
-    // Handle filter changes
-    const handleFilterChange = useCallback((newFilters: Partial<typeof filters>) => {
-        if (!userId) return; // Don't update if no userId
-        fetchPurchaseOrders({ ...filters, ...newFilters });
-    }, [userId, filters, fetchPurchaseOrders]);
 
-    // Handle date range changes
-    const handleDateRangeChange = (range: [Date | undefined, Date | undefined]) => {
-        const [start, end] = range;
-        handleFilterChange({
-            startDate: start ? format(start, 'yyyy-MM-dd') : undefined,
-            endDate: end ? format(end, 'yyyy-MM-dd') : undefined
-        });
-    };
-
-    // Handle search
-    const handleSearch = (searchTerm: string) => {
-        handleFilterChange({ search: searchTerm });
-    };
 
     // Update status card values based on purchase orders
     const getStatusCardValues = () => {
-        const goodToGo = purchaseOrders.filter(po => po.status === 'good_to_go').length;
-        const pending = purchaseOrders.filter(po => po.status === 'pending').length;
-        const urgent = purchaseOrders.filter(po => po.status === 'urgent').length;
+        const goodToGo = purchaseOrders?.filter(po => po.status === 'good_to_go').length;
+        const pending = purchaseOrders?.filter(po => po.status === 'pending').length;
+        const urgent = purchaseOrders?.filter(po => po.status === 'urgent').length;
 
         return [
             {
@@ -107,14 +91,14 @@ export default function Home() {
                 status: "success" as StatusType,
                 title: "Good To-go",
                 subtitle: "",
-                width: "300px",
+                width: "170px",
             },
             {
                 value: pending,
                 status: "warning" as StatusType,
                 title: "Pending",
                 subtitle: "",
-                width: "300px",
+                width: "170px",
             },
             {
                 value: urgent,
@@ -122,7 +106,7 @@ export default function Home() {
                 title: "Urgent",
                 subtitle: "",
                 additionalInfo: `${urgent} PO's at risk Need Action`,
-                widthError: "520px",
+                widthError: "362px",
             },
         ];
     };
@@ -164,13 +148,12 @@ export default function Home() {
                             <DocumentHeader
                                 Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
                                 title="Active Purchase Order for Ship-By-Date: "
-                                date={filters.startDate ? format(new Date(filters.startDate), 'dd MMM yy') : 'All'}
-                                // dateColor='black'
+                                date={formatShipByDate(selectedDate, 'dd MMM yy')}
                                 subtitle="Approve POs Ship-By-Date, Mode and Quantity"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
                             />
-                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                            {/* <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                                 {loading ? (
                                     <FullPageSpinner message="Loading purchase orders..." />
                                 ) : error ? (
@@ -185,7 +168,8 @@ export default function Home() {
                                         <AcceptRejectButton />
                                     </>
                                 )}
-                            </div>
+                            </div> */}
+                            <ActivePurchaseOrders />
                         </div>
                     </section>
                     <section className="mb-2">
@@ -202,8 +186,8 @@ export default function Home() {
                                 />
                             </div>
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
+                                {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
+                                <UrgentBookingTable/>
                             </div>
 
                         </div>
@@ -226,8 +210,8 @@ export default function Home() {
                                 />
                             </div>
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
+                                {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
+                                <PendingBookingTable/>
                             </div>
 
                         </div>
