@@ -134,7 +134,7 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
                 return;
             }
 
-            const response = await getPurchaseOrders(filters);
+            const response:any = await getPurchaseOrders(filters);
             const newData = response?.data || [];
             
             console.log(`[usePurchaseOrders] Received ${newData.length} orders for section: ${section}`);

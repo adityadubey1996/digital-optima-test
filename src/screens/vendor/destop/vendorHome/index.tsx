@@ -189,12 +189,12 @@ export default function Home() {
 
             {/* Metrics Section Placeholder */}
             <section className="mb-0">
-                <PoBookingCard />
+                {(EnableView) ?  <PoBookingCard data={timeLineData} /> : null}
             </section>
 
             {/* Tasks Section Placeholder */}
             <section className="mb-0">
-                <StatusCardContainer cards={getStatusCardValues} />
+                <StatusCardContainer cards={statusCards} />
             </section>
 
             {/* Active Purchase Orders Section */}
