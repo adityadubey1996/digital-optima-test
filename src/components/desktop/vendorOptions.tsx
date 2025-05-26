@@ -19,7 +19,7 @@ interface StepFlowProps {
     onSelect?: (selectedStep: StepItem, index: number) => void
 }
 
-export default function StepFlow({
+export default function vendorOptions({
     defaultSelectedIndex = 0,
     onSelect,
 }: StepFlowProps) {
