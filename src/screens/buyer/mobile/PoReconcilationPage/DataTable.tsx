@@ -30,6 +30,7 @@ export const DataTableForPo = () => {
         handleImportSelected,
         loadMore
     } = usePurchaseOrders({
+        section: 'active_purchase_orders',
         initialFilters: {
             unimportedOnly: true,
             limit: 10

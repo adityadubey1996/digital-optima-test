@@ -18,7 +18,7 @@ const ChangeRequestsTable: React.FC = () => {
         try {
             setLoading(true);
             setError(null);
-            const response = await getChangeRequests(userId);
+            const response:any = await getChangeRequests(userId);
             setPurchaseOrders(response?.data || []);
         } catch (err) {
             console.error('Error fetching change requests:', err);
