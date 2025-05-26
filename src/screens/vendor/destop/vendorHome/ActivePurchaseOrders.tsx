@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DataChart from "@/components/desktop/dataChart"
 import { useAuth } from '@/context/AuthContext';
-import { useShipByDate } from '@/hooks/useShipByDate';
+import { useShipDate } from '@/context/ShipDateContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
 import AcceptRejectButton from './AcceptRejectButton';
 import { getActivePurchaseOrders } from '@/api/purchaseOrders';
@@ -27,7 +27,7 @@ export default function ActivePurchaseOrders() {
     const [currentPO, setCurrentPO] = useState<TransformedPurchaseOrder | null>(null);
     const [isRejectAction, setIsRejectAction] = useState(false);
     const { userId, userRole } = useAuth();
-    const { formatShipByDate } = useShipByDate();
+    const { formatShipByDate } = useShipDate();
 
     const fetchActiveOrders = useCallback(async () => {
         if (!userId) return;

@@ -247,3 +247,12 @@ export const getAllAcceptedOrders = async (vendorId: string, filters?: {
         shipByDate: filters?.shipByDate
     });
 }; 
+
+export const PurchaseOrderTimeline = async (payload: any) => {
+    // TODO: Remove hardcoded tenant ID after testing
+    
+    const response = await axiosInstance.post(`${ENDPOINTS.logistics}`, {
+            ...payload,
+    });
+    return response.data;
+}; 

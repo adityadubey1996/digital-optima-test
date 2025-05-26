@@ -1,5 +1,5 @@
-import { format, parseISO, subDays, addDays, isAfter, isBefore } from 'date-fns';
-import { useMemo, useState } from 'react';
+import React, { createContext, useState, useContext, ReactNode, useMemo } from "react";
+import { format, parseISO, addDays, isBefore } from 'date-fns';
 
 export interface ShipByDateFilters {
     startDate?: string;
@@ -7,7 +7,25 @@ export interface ShipByDateFilters {
     format?: string;
 }
 
-export const useShipByDate = () => {
+type ShipDateContextType = {
+    selectedDate: Date;
+    setSelectedDate: (date: Date) => void;
+    defaultShipByDate: {
+        startDate: string;
+        endDate: string;
+    };
+    updateShipByDate: (newDate: Date) => void;
+    getDateRange: (date?: Date) => {
+        startDate: string;
+        endDate: string;
+    };
+    formatShipByDate: (date: string | Date, formatString?: string) => string;
+    getDateRangeFilter: (filters: ShipByDateFilters) => Record<string, string>;
+};
+
+const ShipDateContext = createContext<ShipDateContextType | undefined>(undefined);
+
+export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
     const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
     const defaultShipByDate = useMemo(() => {
@@ -57,12 +75,27 @@ export const useShipByDate = () => {
         return dateFilter;
     };
 
-    return {
-        formatShipByDate,
-        getDateRangeFilter,
-        defaultShipByDate,
-        selectedDate,
-        updateShipByDate,
-        getDateRange
-    };
-}; 
+    return (
+        <ShipDateContext.Provider 
+            value={{ 
+                selectedDate, 
+                setSelectedDate,
+                defaultShipByDate,
+                updateShipByDate,
+                getDateRange,
+                formatShipByDate,
+                getDateRangeFilter
+            }}
+        >
+            {children}
+        </ShipDateContext.Provider>
+    );
+};
+
+export const useShipDate = () => {
+    const context = useContext(ShipDateContext);
+    if (!context) {
+        throw new Error("useShipDate must be used within a ShipDateProvider");
+    }
+    return context;
+};

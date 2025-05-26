@@ -5,11 +5,17 @@ import Ship from '@assets/Ship.svg';
 import CalendarIcon from '@assets/Calendar.svg';
 import useResponsiveSize from "@/hooks/useResponsiveSize";
 import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { DayPicker } from "react-day-picker";
+import { format } from "date-fns";
+import { useShipDate } from "@/context/ShipDateContext";
+import "react-day-picker/dist/style.css";
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
 
 export default function StatusDashboard({ ImportPoButton = false, showAddPoButton = true, showShipByDate = true, loggedInAstext = "Buyer" }: { ImportPoButton?: boolean, showAddPoButton?: boolean, showShipByDate?: boolean, loggedInAstext?: string }) {
     const { theme } = useTheme()
     const navigate = useNavigate()
+
     // const SHIP_BY_DATE_CARD_WIDTH = "350px";
     // const DAYS_TO_SHIP_CARD_WIDTH = "500px";
     // const PO_CARD_WIDTH = "160px";
@@ -20,6 +26,19 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
     const DAYS_TO_SHIP_CARD_WIDTH = useResponsiveSize(500, 600);   // Days-to-Ship card width scales from 500px to 600px
     const PO_CARD_WIDTH = useResponsiveSize(160, 120);           // PO card width scales from 160px to 180px
     const CARD_HEIGHT = useResponsiveSize(80, 120);            // Card height scales from 180px to 220px
+
+    const [isEditing, setIsEditing] = useState(false);
+    // const [selectedDate, setSelectedDate] = useState(new Date()); // 4 Mar 25
+    const { selectedDate,setSelectedDate } = useShipDate();
+
+    const handleDateSelect =  (date: Date | undefined)=> {
+        if (date) {
+            setSelectedDate(date);
+            setIsEditing(false);
+        }
+    };
+
+
     return (
         <div className="w-full max-w-7xl mx-auto p-4" style={{ background: 'transparent', justifyContent: 'space-between', paddingBottom: '0px', paddingTop: '0px' }}>
             {/* Header Section */}
@@ -62,7 +81,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                         height: `calc(${CARD_HEIGHT} - 10px)`,
                     }}
                 >
-                    <div className="flex justify-between items-center h-full">
+                    <div className="flex justify-between items-center h-full relative">
                         <div>
                             <p
                                 style={{
@@ -74,16 +93,29 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                             >
                                 For Ship-by-Date:
                             </p>
-                            <p
-                                style={{
-                                    color: theme.colors.textPrimary,
-                                    fontSize: theme.fonts.web.buyerHomePage.statusCard.dateFont.size,
-                                    fontWeight: theme.fonts.web.buyerHomePage.statusCard.dateFont.weight,
-                                }}
-                            >
-                                4 Mar 25
-                            </p>
+
+                            {isEditing ? (
+                                <div className="absolute z-10 bg-white shadow-lg p-2 rounded">
+                                    <DayPicker
+                                        mode="single"
+                                        selected={selectedDate ?? undefined}
+                                        onSelect={handleDateSelect}
+                                        defaultMonth={selectedDate ?? undefined}
+                                    />
+                                </div>
+                            ) : (
+                                <p
+                                    style={{
+                                        color: theme.colors.textPrimary,
+                                        fontSize: theme.fonts.web.buyerHomePage.statusCard.dateFont.size,
+                                        fontWeight: theme.fonts.web.buyerHomePage.statusCard.dateFont.weight,
+                                    }}
+                                >
+                                    {selectedDate ? format(selectedDate, "d MMM yy") : "-"}
+                                </p>
+                            )}
                         </div>
+
                         <Edit2
                             style={{
                                 color: theme.colors.textPrimary,
@@ -91,6 +123,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                 width: "20px",
                                 cursor: "pointer",
                             }}
+                            onClick={() => setIsEditing(!isEditing)}
                         />
                     </div>
                 </div>

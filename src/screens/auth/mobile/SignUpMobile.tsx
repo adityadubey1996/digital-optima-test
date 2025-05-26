@@ -188,6 +188,10 @@ export default function SignupPageMobile() {
     return true;
   }
 
+  const hasValidationErrors = () => {
+    return Object.values(validationErrors).some(error => error !== undefined);
+  };
+
   // Mobile-optimized styles
   const pageStyle: React.CSSProperties = {
     minHeight: "100vh",
@@ -513,10 +517,10 @@ export default function SignupPageMobile() {
           type="submit" 
           style={{ 
             ...buttonStyle, 
-            opacity: isLoading || Object.keys(validationErrors).length > 0 ? 0.7 : 1,
-            cursor: isLoading || Object.keys(validationErrors).length > 0 ? 'not-allowed' : 'pointer'
+            opacity: isLoading || hasValidationErrors() ? 0.7 : 1,
+            cursor: isLoading || hasValidationErrors() ? 'not-allowed' : 'pointer'
           }}
-          disabled={isLoading || Object.keys(validationErrors).length > 0}
+          disabled={isLoading || hasValidationErrors()}
         >
           {isLoading ? 'Signing up...' : 'Continue'}
         </button>

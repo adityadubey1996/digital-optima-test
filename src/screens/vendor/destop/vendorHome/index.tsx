@@ -18,14 +18,16 @@ import useResponsiveSize from '@/hooks/useResponsiveSize'
 import NotificationTable from "./NotificationTable"
 import NotificationIcon from '@/assets/NotificationIcon2.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import ChangeRequestsTable from './ChangeRequestsTable'
 import UrgentBookingTable from './UrgentBookingTable'
 import PendingBookingTable from './PendingBookingTable'
 import ActivePurchaseOrders from './ActivePurchaseOrders'
-import { useShipByDate } from '@/hooks/useShipByDate'
+import { useShipDate } from '@/context/ShipDateContext'
 import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
+import { ShipDateProvider } from '@/context/ShipDateContext';
 
 type StatusType = "error" | "success" | "warning";
 
@@ -33,9 +35,14 @@ export default function Home() {
     console.log('[Home] Component rendering');
     
     const { theme } = useTheme()
-    const navigate = useNavigate()
+    const navigate = useNavigate();
+    const [timeLineData, setTimelineData] = useState(null)
+    const { selectedDate, setSelectedDate } = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
+
     const { userId, isLoading: isAuthLoading } = useAuth()
-    const { formatShipByDate, selectedDate, updateShipByDate } = useShipByDate()
+    const { formatShipByDate, updateShipByDate } = useShipDate()
 
     // Memoize the initialFilters object
     const initialFilters = useMemo(() => {
@@ -58,47 +65,102 @@ export default function Home() {
 
     console.log('[Home] Purchase Orders state:', { purchaseOrders, loading, error });
 
-    // Update filters and fetch when auth is ready
     useEffect(() => {
-        console.log('[Home] Auth effect running:', { isAuthLoading, userId });
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            
+
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData,EnableView]);
+
+    useEffect(() => {
+        //  if (timeLineData) return;
+        PurchaseOrderTimeline({
+            "givenDate": selectedDate
+        }).then(response => {
+
+            setTimelineData(response?.data);
+            // getStatusCardValues();
+
+        });
+
+
+
         if (!isAuthLoading && userId) {
             console.log('[Home] Triggering refresh');
             refresh();
         }
-    }, [isAuthLoading, userId, refresh]);
+    }, [isAuthLoading, userId, selectedDate]);
+
+ 
 
     // Update status card values based on purchase orders
-    const getStatusCardValues = useMemo(() => {
-        console.log('[Home] Calculating status card values');
-        const goodToGo = purchaseOrders?.filter(po => po.status === 'good_to_go').length || 0;
-        const pending = purchaseOrders?.filter(po => po.status === 'pending').length || 0;
-        const urgent = purchaseOrders?.filter(po => po.status === 'urgent').length || 0;
-
-        return [
-            {
-                value: goodToGo,
-                status: "success" as StatusType,
-                title: "Good To-go",
-                subtitle: "",
-                width: "300px",
-            },
-            {
-                value: pending,
-                status: "warning" as StatusType,
-                title: "Pending",
-                subtitle: "",
-                width: "300px",
-            },
-            {
-                value: urgent,
-                status: "error" as StatusType,
-                title: "Urgent",
-                subtitle: "",
-                additionalInfo: `${urgent} PO's at risk Need Action`,
-                widthError: "520px",
-            },
-        ];
-    }, [purchaseOrders]);
+    // const getStatusCardValues = () => {
+    //     console.log(timeLineData, "timeLineData")
+    //     const goodToGo = (timeLineData) ? timeLineData[1]['otherCount'] : 0;
+    //     const pending = purchaseOrders.filter(po => po.status === 'pending').length;
+    //     const urgent = (timeLineData) ? timeLineData[1]['group1Count'] : 0;
+    //     setEnableView(true)
+    //     return [
+    //         {
+    //             value: goodToGo,
+    //             status: "success" as StatusType,
+    //             title: "Good To-go1",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: pending,
+    //             status: "warning" as StatusType,
+    //             title: "Pending",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: urgent,
+    //             status: "error" as StatusType,
+    //             title: "Urgent",
+    //             subtitle: "",
+    //             additionalInfo: `${urgent} PO's at risk Need Action`,
+    //             widthError: "520px",
+    //         },
+    //     ];
+    // };
 
     console.log('[Home] Rendering with auth state:', { isAuthLoading, userId });
 

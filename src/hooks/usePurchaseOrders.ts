@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { getPurchaseOrders, importPurchaseOrder } from '@/api/purchaseOrders';
-import { useShipByDate, ShipByDateFilters } from './useShipByDate';
+import { useShipDate, ShipByDateFilters } from '@/context/ShipDateContext';
 import { useAuth } from '@/context/AuthContext';
 
 interface PurchaseOrder {
@@ -74,7 +74,7 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
     const ITEMS_PER_PAGE = initialFilters.limit || 10;
-    const { getDateRangeFilter } = useShipByDate();
+    const { getDateRangeFilter } = useShipDate();
     const { userId } = useAuth();
     const isMounted = useRef(true);
 

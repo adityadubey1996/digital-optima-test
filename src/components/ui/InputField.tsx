@@ -165,7 +165,7 @@ interface GenericInputProps extends React.InputHTMLAttributes<HTMLInputElement> 
     setValue?: (value: string) => void
     icon?: React.ComponentType<any>
     onIconClick?: () => void
-    errorMessage?: string
+    errorMessage?: string | null
     successMessage?: string
     isMobile?: boolean // Add prop to determine mobile/desktop styling
     isForDataTable?: boolean

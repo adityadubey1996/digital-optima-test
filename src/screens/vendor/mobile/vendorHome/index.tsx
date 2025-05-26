@@ -32,6 +32,7 @@ import Bill from '@/assets/bill.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
 import { format } from 'date-fns';
 import { useAuth } from '@/context/AuthContext';
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import { subDays } from 'date-fns';
 import { useEffect, useCallback, useMemo } from 'react';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
@@ -39,6 +40,7 @@ import ActivePurchaseOrders from "./ActivePurchaseOrders";
 import { useShipByDate } from "@/hooks/useShipByDate";
 import UrgentBookingTable from "./UrgentBookingTable";
 import PendingBookingTable from "./PendingBookingTable";
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
 
 type StatusType = "error" | "success" | "warning";
 
@@ -50,7 +52,7 @@ export default function Home() {
     const navigate = useNavigate()
     const { userId, isLoading: isAuthLoading } = useAuth()
 
-    const { formatShipByDate, defaultShipByDate, selectedDate, updateShipByDate } = useShipByDate()
+    const { formatShipByDate, defaultShipByDate, updateShipByDate } = useShipDate()
     const initialFilters = useMemo(() => {
         console.log('[Home] Creating initialFilters with userId:', userId);
         return {
@@ -60,6 +62,8 @@ export default function Home() {
         };
     }, [userId, defaultShipByDate]);
     
+    const { selectedDate,setSelectedDate } = useShipDate()
+
     const { 
         data: purchaseOrders,
         loading, 
@@ -71,6 +75,9 @@ export default function Home() {
     });
 
   
+
+
+
 
     // Update status card values based on purchase orders
     const getStatusCardValues = () => {

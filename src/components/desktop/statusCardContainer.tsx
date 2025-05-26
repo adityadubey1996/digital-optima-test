@@ -6,9 +6,9 @@ import { useIsMobile } from "@/hooks/useMobile"
 
 const defaultCards = [
     {
-        value: 80,
+        value: 90,
         status: "success" as const,
-        title: "Good To-go",
+        title: "Good To-go000",
         subtitle: "",
         width: "300px",
     },

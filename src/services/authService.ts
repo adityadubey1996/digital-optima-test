@@ -120,6 +120,10 @@ class AuthService {
     localStorage.setItem('token', token);
     return user;
   }
+
+  async forgotPassword(email: string): Promise<void> {
+    await axiosInstance.post('/auth/forgot-password', { email });
+  }
 }
 
 export const authService = new AuthService(); 
