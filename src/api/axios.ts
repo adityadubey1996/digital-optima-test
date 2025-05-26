@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-    baseURL: 'http://3.80.100.100:6006/api',
+    baseURL: 'http://3.87.91.166:8069/api',
     headers: {
         'Content-Type': 'application/json'
     },

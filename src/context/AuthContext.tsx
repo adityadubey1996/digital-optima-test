@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { authService } from '@/services/authService';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ROLES } from '@/constants/roles';
@@ -38,11 +38,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isAdmin = state.userRole === ROLES.SUPER_ADMIN || state.userRole === ROLES.TENANT_ADMIN;
+  // Memoize isAdmin to prevent recalculation
+  const isAdmin = useMemo(() => 
+    state.userRole === ROLES.SUPER_ADMIN || state.userRole === ROLES.TENANT_ADMIN,
+    [state.userRole]
+  );
 
-  const checkAuth = useCallback(async () => {
+  const verifySession = useCallback(async (retryCount = 0): Promise<boolean> => {
     try {
-      setState(prev => ({ ...prev, isLoading: true, error: null }));
       const userData = await authService.getCurrentUser();
       setState(prev => ({ 
         ...prev, 
@@ -53,6 +56,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         userRole: userData.role,
         persona: userData.role.toLowerCase()
       }));
+      return true;
+    } catch (error) {
+      if (retryCount < 3) {
+        // Wait for 100ms before retrying
+        await new Promise(resolve => setTimeout(resolve, 100));
+        return verifySession(retryCount + 1);
+      }
+      return false;
+    }
+  }, []);
+
+  const checkAuth = useCallback(async () => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      const isVerified = await verifySession();
+      
+      if (!isVerified) {
+        setState(prev => ({
+          ...prev,
+          isAuthenticated: false,
+          isLoading: false,
+          error: 'Session verification failed',
+          tenantId: null,
+          userRole: '',
+          persona: null
+        }));
+      }
     } catch (error) {
       setState(prev => ({
         ...prev,
@@ -64,54 +94,69 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         persona: null
       }));
     }
-  }, []);
+  }, [verifySession]);
 
-  // Handle initial auth check and redirection
+  // Separate effect for initial auth check
   useEffect(() => {
-    const initializeAuth = async () => {
-      await checkAuth();
-      
-      // Only redirect non-admin users from auth routes
-      if (state.isAuthenticated && location.pathname.startsWith('/auth') && !isAdmin) {
+    checkAuth();
+  }, [checkAuth]);
+
+  // Separate effect for handling redirects
+  useEffect(() => {
+    if (state.isAuthenticated && location.pathname.startsWith('/auth') && !isAdmin) {
+      const redirectPath = (() => {
         switch (state.userRole) {
           case ROLES.BUYER:
-            navigate(ROUTES.BUYER.HOME);
-            break;
+            return ROUTES.BUYER.HOME;
           case ROLES.VENDOR:
-            navigate(ROUTES.SHIPPER.HOME);
-            break;
+            return ROUTES.SHIPPER.HOME;
           case ROLES.CONTROL_TOWER:
-            navigate(ROUTES.CONTROL_TOWER.HOME);
-            break;
+            return ROUTES.CONTROL_TOWER.HOME;
           case ROLES.CONSIGNEE:
-            navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
-            break;
+            return ROUTES.CONSIGNEE.COUNTRY_BY_PORT;
           default:
-            navigate(ROUTES.LOGIN);
+            return ROUTES.LOGIN;
         }
-      }
-    };
-
-    initializeAuth();
-  }, [checkAuth, location.pathname, navigate, state.isAuthenticated, state.userRole, isAdmin]);
+      })();
+      
+      navigate(redirectPath);
+    }
+  }, [state.isAuthenticated, state.userRole, isAdmin, location.pathname, navigate]);
 
   const login = useCallback(async (email: string, password: string) => {
     try {
+      console.log('[Auth] Starting login process for email:', email);
       setState(prev => ({ ...prev, isLoading: true, error: null }));
-      const userData = await authService.login(email, password);
       
-      // Set state first to ensure role is available
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: true,
-        isLoading: false,
-        tenantId: userData.tenantId,
-        userRole: userData.role,
-        persona: userData.role.toLowerCase()
-      }));
+      // 1. Login and get initial user data
+      console.log('[Auth] Attempting to login with authService...');
+      const userData = await authService.login(email, password);
+      console.log('[Auth] Login successful, user data:', { 
+        id: userData.id, 
+        role: userData.role, 
+        tenantId: userData.tenantId 
+      });
+      
+      // 2. Wait for cookies to be set
+      console.log('[Auth] Waiting for cookies to be set...');
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // 3. Verify the session
+      console.log('[Auth] Verifying session...');
+      const isVerified = await verifySession();
+      console.log('[Auth] Session verification result:', isVerified);
+      
+      if (!isVerified) {
+        console.error('[Auth] Session verification failed after login');
+        throw new Error('Session verification failed after login');
+      }
 
-      // Only redirect non-admin users
-      if (!(userData.role === ROLES.SUPER_ADMIN || userData.role === ROLES.TENANT_ADMIN)) {
+      // 4. Only redirect non-admin users
+      const isAdminUser = userData.role === ROLES.SUPER_ADMIN || userData.role === ROLES.TENANT_ADMIN;
+      console.log('[Auth] User role:', userData.role, 'Is admin:', isAdminUser);
+
+      if (!isAdminUser) {
+        console.log('[Auth] Redirecting non-admin user based on role:', userData.role);
         switch (userData.role) {
           case ROLES.BUYER:
             navigate(ROUTES.BUYER.HOME);
@@ -126,12 +171,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
             break;
           default:
+            console.warn('[Auth] Unknown role, redirecting to login:', userData.role);
             navigate(ROUTES.LOGIN);
         }
+      } else {
+        console.log('[Auth] Admin user, no redirect needed');
       }
 
+      console.log('[Auth] Login process completed successfully');
       return true;
     } catch (error) {
+      console.error('[Auth] Login error:', error);
       setState(prev => ({
         ...prev,
         isAuthenticated: false,
@@ -143,7 +193,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }));
       return false;
     }
-  }, [navigate]);
+  }, [navigate, verifySession]);
 
   const logout = useCallback(async () => {
     try {
@@ -197,8 +247,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Memoize the context value to prevent unnecessary re-renders
+  const contextValue = useMemo(() => ({
+    ...state,
+    login,
+    logout,
+    checkAuth,
+    changePassword,
+    forgotPassword,
+    isAdmin
+  }), [state, login, logout, checkAuth, changePassword, forgotPassword, isAdmin]);
+
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, changePassword, forgotPassword, isAdmin }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );
