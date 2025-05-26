@@ -29,7 +29,7 @@ export type PurchaseOrderSection =
 
 interface UsePurchaseOrdersProps {
     section: PurchaseOrderSection;
-    initialFilters?: {
+    initialFilters: {
         unimportedOnly?: boolean;
         limit?: number;
         vendorId?: string;
@@ -47,6 +47,7 @@ interface UsePurchaseOrdersReturn {
     hasMore: boolean;
     isImporting: boolean;
     error: Error | null;
+    
     handleSelectionChange: (selected: TransformedPurchaseOrder[]) => void;
     handleImportSelected: () => Promise<void>;
     loadMore: () => void;

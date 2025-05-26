@@ -33,7 +33,8 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
     const handleDateSelect =  (date: Date | undefined)=> {
         if (date) {
-            setSelectedDate(date);
+            const isoDate = date.toISOString();
+            setSelectedDate(new Date(isoDate));
             setIsEditing(false);
         }
     };
