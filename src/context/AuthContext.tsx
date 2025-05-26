@@ -19,6 +19,7 @@ interface AuthContextType extends AuthState {
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
   isAdmin: boolean;
 }
 
@@ -181,8 +182,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const forgotPassword = useCallback(async (email: string) => {
+    try {
+      setState(prev => ({ ...prev, isLoading: true, error: null }));
+      await authService.forgotPassword(email);
+      setState(prev => ({ ...prev, isLoading: false }));
+    } catch (error) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: error instanceof Error ? error.message : 'Failed to process forgot password request'
+      }));
+      throw error;
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, changePassword, isAdmin }}>
+    <AuthContext.Provider value={{ ...state, login, logout, checkAuth, changePassword, forgotPassword, isAdmin }}>
       {children}
     </AuthContext.Provider>
   );

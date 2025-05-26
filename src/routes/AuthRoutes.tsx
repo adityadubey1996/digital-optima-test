@@ -6,6 +6,8 @@ import SignUpDesktop from '../screens/auth/desktop/SignUpDesktop';
 import SignUpMobile from '@/screens/auth/mobile/SignUpMobile';
 import ChangePasswordDesktop from '../screens/auth/desktop/ChangePassword';
 import ChangePasswordMobile from '../screens/auth/mobile/ChangePasswordMobile';
+import ForgotPasswordDesktop from "@/screens/auth/desktop/ForgotPasswordDesktop"
+import ForgotPasswordMobile from "@/screens/auth/mobile/ForgotPasswordMobile"
 import { useIsMobile } from '@/hooks/useMobile';
 import { useAuth } from '@/context/AuthContext';
 import { ROLES } from '@/constants/roles';
@@ -71,6 +73,14 @@ export function AuthRoutes() {
         element={
           <AuthGuard>
             {isMobile ? <ChangePasswordMobile /> : <ChangePasswordDesktop />}
+          </AuthGuard>
+        }
+      />
+      <Route
+        path="forgot-password"
+        element={
+          <AuthGuard>
+            {isMobile ? <ForgotPasswordMobile /> : <ForgotPasswordDesktop />}
           </AuthGuard>
         }
       />
