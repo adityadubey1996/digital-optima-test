@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { authService } from '@/services/authService';
 
 interface UserProfile {
   name?: string;
@@ -26,27 +27,42 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  // Mock user profile
-  const [profile, setProfile] = useState<UserProfile>({
-    name: "Test User",
-    email: "test@example.com",
-    company: "Test Company",
-    role: "SHIPPER",
-    phone: "1234567890",
-    address: "123 Test St",
-    country: "US",
-    preferences: {
-      language: "en",
-      theme: "light",
-      notifications: true
-    }
-  });
-  const [isLoading, setIsLoading] = useState(false);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Mock updateProfile
+  // Load user profile on mount
+  useEffect(() => {
+    const loadUserProfile = async () => {
+      try {
+        setIsLoading(true);
+        const userData = await authService.getCurrentUser();
+        setProfile(userData);
+      } catch (err) {
+        console.error('Failed to load user profile:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load profile');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadUserProfile();
+  }, []);
+
   const updateProfile = async (updates: Partial<UserProfile>) => {
-    setProfile(prev => ({ ...prev, ...updates }));
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      // Call API to update profile
+      const updatedProfile = await authService.updateProfile(updates);
+      setProfile(prev => prev ? { ...prev, ...updatedProfile } : updatedProfile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update profile');
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const value = {
