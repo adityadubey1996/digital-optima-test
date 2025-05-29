@@ -88,7 +88,7 @@ const generateRandomData = (): ProductData => ({
     weight: Math.floor(Math.random() * 500) + 100,
     price: Math.floor(Math.random() * 100) + 20,
     inStock: Math.random() > 0.3,
-    purchseOrderId: (Math.floor(Math.random() * 1000) + 1).toString(),
+    purchseOrderId: '6832b9f2c3dab88ea871358f',
     lastUpdated: new Date(Date.now() - Math.floor(Math.random() * 10000000000))
         .toISOString()
         .split("T")[0]
@@ -290,8 +290,7 @@ export default function ExampleScrollableTable({
                         },
                         SubmitDocs: (row: any) => {
                             console.log('SubmitDocs', row)
-                            setOpenedRow(row)
-                            setIsDocumentListupload(true)
+                            handleSubmitDocsClick(row)
                         },
                         PrintSSCC: (row: any) => {
                             console.log('PrintSSCC', row)
