@@ -13,7 +13,7 @@ export default function ShipTracking() {
     const [containerCode, setContainerCode] = useState("TRHU4022671");
     const [requestID, setRequestId] = useState<string | null>(null);
     const [shippingLine, setShippingLine] = useState('MSC');
-    const [showInputs, setShowInputs] = useState(false);
+    const [showInputs, setShowInputs] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [shipData, setShipData] = useState([]);
 
@@ -209,12 +209,12 @@ export default function ShipTracking() {
 
                 <div className="flex justify-end gap-2 mb-4">
 
-                    <button
+                    {/* <button
                         className="bg-blue-600 text-white px-4 py-2 rounded-md shadow hover:bg-blue-700"
                         onClick={() => setShowInputs(!showInputs)}
                     >
                         Track Container
-                    </button>
+                    </button> */}
                     <button className="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700" onClick={() => setShowModal(true)}>
                         View Details
                     </button>
