@@ -99,6 +99,15 @@ function getNavItems(content: Partial<NavItem[]>, { activeItem = "home" }: Parti
                     navigate("/shipper/cargo_ready_date")
                 },
             },
+               {
+                icon: ClipboardCheck,
+                label: "Po Tracking",
+                isActive: activeItem === "tasks",
+                onClick: () => {
+                    console.log("testing Tasks")
+                    navigate("/shipper/tracking")
+                },
+            },
             {
                 icon: ListTodo,
                 label: "invisible",

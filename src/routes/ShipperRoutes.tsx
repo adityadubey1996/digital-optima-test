@@ -5,6 +5,8 @@ import VendorHomeMobile from '../screens/vendor/mobile/vendorHome'
 import VendorDetailsDesktop from '../screens/vendor/destop/vendorBooking'
 import VendorDetailsMobile from '../screens/vendor/mobile/vendorBooking'
 import VendorBookingGoodToGoDesktop from '../screens/vendor/destop/DeliverPo'
+import PoTracking from '../screens/vendor/destop/PoTracking'
+
 import VendorBookingGoodToGoMobile from '../screens/vendor/mobile/DeliverPo'
 
 export function ShipperRoutes() {
@@ -16,6 +18,7 @@ export function ShipperRoutes() {
       <Route path="home" element={isMobile ? < VendorHomeMobile /> : <VendorHomeDesktop />} />
       <Route path="cargo_ready_date" element={isMobile ? < VendorDetailsMobile /> : <VendorDetailsDesktop />} />
       <Route path="booking_good_to_go" element={isMobile ? < VendorBookingGoodToGoMobile /> : <VendorBookingGoodToGoDesktop />} />
+      <Route path="po_tracking" element={isMobile ? <PoTracking /> : <PoTracking />} />
 
     </Routes>
   );
