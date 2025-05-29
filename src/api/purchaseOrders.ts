@@ -25,6 +25,7 @@ export type PODocumentType = 'COMMERCIAL_INVOICE' | 'MARKS_AND_NUMBERS' | 'BOOKI
 
 // Document metadata type
 export interface DocumentMetadata {
+    id?: string
     type: string;
     documentId: string;
     documentType: PODocumentType;
@@ -78,14 +79,15 @@ export const uploadPODocument = async (
     return response.data;
 };
 
-// Get a signed URL to download a document
-export const getPODocumentDownloadUrl = async (
+// Get a raw binary data to download a document
+export const getPODocumentDownload = async (
     documentId: string
-): Promise<string> => {
+): Promise<BlobPart> => {
     const response = await axiosInstance.get(
-        ENDPOINTS.files.download.replace(':documentId', documentId)
+        ENDPOINTS.files.download.replace(':documentId', documentId),
+        { responseType: 'blob' }
     );
-    return response.data.url;
+    return response.data;
 };
 
 // Get a signed URL to view a document
@@ -95,7 +97,7 @@ export const getPODocumentViewUrl = async (
     const response = await axiosInstance.get(
         ENDPOINTS.files.view.replace(':documentId', documentId)
     );
-    return response.data.url;
+    return response.data.data.url;
 };
 
 // List all documents for a purchase order
@@ -103,5 +105,5 @@ export const listPODocuments = async (poId: string): Promise<DocumentMetadata[]>
     const response = await axiosInstance.get(
         ENDPOINTS.files.list.replace(':purchaseOrderId', poId)
     );
-    return response.data;
+    return response.data.data;
 }; 

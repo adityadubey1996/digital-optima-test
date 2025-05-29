@@ -16,9 +16,54 @@ import IconButton from "@/components/ui/IconButton"
 import { QuantityTable } from "@/components/mobile/quantityTableMobile"
 import ShipDateGauge from "@/components/mobile/shipDaysGauage"
 import DocumentListPro from '@/components/ui/documentListNew'
+import { usePODocuments } from '@/hooks/usePODocuments'
+import { useEffect } from 'react'
+import { toast } from 'sonner'
+
 export default function Home() {
     const { theme } = useTheme()
+    const poId = "1242342343" // This should come from your route params or props
+    const { 
+        documents, 
+        isLoadingDocuments, 
+        isDownloading, 
+        isGettingViewUrl,
+        downloadDocument, 
+        getViewUrl,
+        refreshDocuments 
+    } = usePODocuments(poId)
 
+    useEffect(() => {
+        refreshDocuments(poId)
+    }, [poId, refreshDocuments])
+
+    const handleDownload = async (documentId: string) => {
+        try {
+            await downloadDocument(documentId)
+        } catch (error) {
+            console.error('Download failed:', error)
+        }
+    }
+
+    const handleView = async (documentId: string) => {
+        try {
+            const viewUrl = await getViewUrl(documentId)
+            window.open(viewUrl, '_blank')
+        } catch (error) {
+            console.error('View failed:', error)
+        }
+    }
+
+    const documentListItems = documents.map(doc => ({
+        title: doc.documentType,
+        submissionDate: new Date(doc.uploadedAt).toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        }),
+        onDownload: () => handleDownload(doc.id || ''),
+        onView: () => handleView(doc.id || ''),
+    }))
 
     return (
         <DashboardLayout title="Buyer">
@@ -27,7 +72,6 @@ export default function Home() {
                 <StatusDashboard />
             </section>
 
-
             <section className="mb-1 p-4" >
                 <div className="w-full max-w-7xl mx-auto p-4" style={{ background: theme.colors.thertiary, borderRadius: '15px' }}>
                     <div style={{
@@ -35,29 +79,10 @@ export default function Home() {
                         fontWeight: '700',
                         padding: '0rem 2rem'
                     }}>
-                        PO#1242342343
+                        PO#{poId}
                     </div>
                     <DocumentListPro
-                        documents={[
-                            {
-                                title: "Commercial Invoice",
-                                submissionDate: "19 Feb 2025",
-                                onDownload: () => console.log("Downloading Commercial Invoice"),
-                                onView: () => console.log("Viewing Commercial Invoice"),
-                            },
-                            {
-                                title: "Marks and Numbers",
-                                submissionDate: "19 Feb 2025",
-                                onDownload: () => console.log("Downloading Marks and Numbers"),
-                                onView: () => console.log("Viewing Marks and Numbers"),
-                            },
-                            {
-                                title: "Booking Confirmations",
-                                submissionDate: "19 Feb 2025",
-                                onDownload: () => console.log("Downloading Booking Confirmations"),
-                                onView: () => console.log("Viewing Booking Confirmations"),
-                            },
-                        ]}
+                        documents={documentListItems}
                         showIcons={true}
                         showSubmittedText={true}
                         styles={{
@@ -228,9 +253,6 @@ export default function Home() {
                     />
                 </div>
             </section>
-
-
-
         </DashboardLayout>
     )
 }

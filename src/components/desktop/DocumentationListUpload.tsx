@@ -1,14 +1,16 @@
 "use client"
 
-import React from "react"
+import React, { useState } from "react"
 import { useTheme } from "@/context/ThemeContext"
 import Paper from "@/assets/paper.svg"
 import { useIsMobile } from "@/hooks/useMobile"
 import { toast } from "sonner" // Using Sonner from Shadcn
 import { Button } from '@/components/ui/button'
 import useResponsiveSize from "@/hooks/useResponsiveSize"
+import { Loader2 } from "lucide-react" // Import the spinner icon
 
 interface DocumentItem {
+    id?: string
     title: string
     submissionDate: string
     onDownload?: () => void
@@ -69,6 +71,8 @@ interface DocumentListProps {
     showIcons?: boolean
     showSubmittedText?: boolean
     showDownloadButton?: boolean
+    isUploading?: boolean
+    isDownloading?: boolean
 }
 
 const defaultStyles = {
@@ -92,19 +96,22 @@ const defaultStyles = {
 
 export default function DocumentList({
     documents = [
-        { title: "Commercial Invoice", submissionDate: "19 Feb 2025", count: 95 },
-        { title: "Marks and Numbers", submissionDate: "19 Feb 2025", count: 95 },
-        { title: "Booking Confirmations", submissionDate: "19 Feb 2025", count: 95 },
+        { id:'1',title: "Commercial Invoice", submissionDate: "19 Feb 2025", count: 95 },
+        { id:'2',title: "Marks and Numbers", submissionDate: "19 Feb 2025", count: 95 },
+        { id:'3',title: "Booking Confirmations", submissionDate: "19 Feb 2025", count: 95 },
     ],
     maxHeight = "400px",
     styles = {},
     // We won't use showIcons in this new version
     showIcons = false,
     showSubmittedText = true,
-    showDownloadButton = false,
+    showDownloadButton = true,
+    isUploading = false,
+    isDownloading = false
 }: DocumentListProps) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
+    const [loadingStates, setLoadingStates] = useState<{ [key: string]: { upload?: boolean, download?: boolean } }>({})
 
     // Merge the custom styles
     const mergedStyles = {
@@ -187,8 +194,8 @@ export default function DocumentList({
             return;
         }
 
-        // Show uploading toast
-        toast.loading('Uploading document...');
+        // Set loading state for this document
+        setLoadingStates(prev => ({ ...prev, [doc.title]: { ...prev[doc.title], upload: true } }));
 
         try {
             if (doc.onUpload) {
@@ -198,6 +205,26 @@ export default function DocumentList({
         } catch (error) {
             toast.error('Failed to upload document');
             console.error('Upload error:', error);
+        } finally {
+            // Clear loading state
+            setLoadingStates(prev => ({ ...prev, [doc.title]: { ...prev[doc.title], upload: false } }));
+        }
+    }
+
+    // Handle download with loading state
+    const handleDownload = async (doc: DocumentItem) => {
+        if (!doc.onDownload) return;
+
+        setLoadingStates(prev => ({ ...prev, [doc.title]: { ...prev[doc.title], download: true } }));
+
+        try {
+            await doc.onDownload();
+            toast.success('Document downloaded successfully');
+        } catch (error) {
+            toast.error('Failed to download document');
+            console.error('Download error:', error);
+        } finally {
+            setLoadingStates(prev => ({ ...prev, [doc.title]: { ...prev[doc.title], download: false } }));
         }
     }
 
@@ -261,17 +288,31 @@ export default function DocumentList({
                     </div>
 
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        {doc.exists && showDownloadButton && doc.onDownload && (
+                        {doc.exists && showDownloadButton && (
                             <Button
                                 variant="primary"
                                 size="desktop"
-                                onClick={doc.onDownload}
+                                onClick={() => handleDownload(doc)}
                                 style={{
                                     backgroundColor: mergedStyles.buttonBackground,
-                                    color: mergedStyles.textColor,
+                                    color: mergedStyles.countColor,
+                                    padding: '4px 40px',
+                                    minWidth: '120px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '0.5rem'
                                 }}
+                                disabled={isUploading || isDownloading || loadingStates[doc.title]?.download}
                             >
-                                Download
+                                {loadingStates[doc.title]?.download ? (
+                                    <>
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                        Downloading...
+                                    </>
+                                ) : (
+                                    'Download'
+                                )}
                             </Button>
                         )}
                         {!doc.exists && doc.onUpload && (
@@ -282,17 +323,32 @@ export default function DocumentList({
                                     style={{ display: 'none' }}
                                     accept=".pdf"
                                     onChange={(e) => handleFileChange(index, e.target.files)}
+                                    disabled={loadingStates[doc.title]?.upload}
                                 />
                                 <Button
                                     variant="primary"
                                     size="desktop"
                                     onClick={() => handleUploadClick(index)}
+                                    disabled={loadingStates[doc.title]?.upload || isUploading || isDownloading}
                                     style={{
                                         backgroundColor: mergedStyles.buttonBackground,
-                                        color: mergedStyles.textColor,
+                                        color: mergedStyles.countColor,
+                                        padding: '4px 50px',
+                                        minWidth: '120px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '0.5rem'
                                     }}
                                 >
-                                    Upload
+                                    {loadingStates[doc.title]?.upload ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            Uploading...
+                                        </>
+                                    ) : (
+                                        'Upload'
+                                    )}
                                 </Button>
                             </>
                         )}

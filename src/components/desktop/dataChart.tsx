@@ -19,6 +19,7 @@ import { UploadPackingListModal } from "./UploadPackinstListModal"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import { usePODocuments } from '@/hooks/usePODocuments'
 import { toast } from 'react-hot-toast'
+import { PODocumentType } from "@/api/purchaseOrders"
 
 interface ProductData {
     id: number
@@ -34,6 +35,7 @@ interface ProductData {
     price: number
     inStock: boolean
     lastUpdated: string
+    purchseOrderId?: string
     onApprove?: (data: any) => void
     onReject?: (data: any) => void
 }
@@ -84,6 +86,7 @@ const generateRandomData = (): ProductData => ({
     weight: Math.floor(Math.random() * 500) + 100,
     price: Math.floor(Math.random() * 100) + 20,
     inStock: Math.random() > 0.3,
+    purchseOrderId: (Math.floor(Math.random() * 1000) + 1).toString(),
     lastUpdated: new Date(Date.now() - Math.floor(Math.random() * 10000000000))
         .toISOString()
         .split("T")[0]
@@ -106,7 +109,7 @@ export default function ExampleScrollableTable({ showActions = true,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
-    const { uploadDocument, downloadDocument, documents, loading: documentsLoading } = usePODocuments('')
+    const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: documentsLoading, isUploading, isDownloading, } = usePODocuments('')
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -132,6 +135,12 @@ export default function ExampleScrollableTable({ showActions = true,
         const transformedData = data && data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
         setTableData(transformedData);
     }, [data, columns]);
+
+    useEffect(() => {
+        if(!isDocumentListupload) {
+            document.body.removeAttribute("style");
+        }
+      }, [isDocumentListupload]);
 
     const handleRowChange = (updatedRow: any) => {
         setTableData((prevData) =>
@@ -178,26 +187,35 @@ export default function ExampleScrollableTable({ showActions = true,
         new Date(2025, 1, 28),
     ];
 
-    const handleDocumentUpload = async (file: File, documentType: string) => {
+    const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
         if (!selectedPoId) return;
         try {
-            await uploadDocument(file, documentType);
+            await uploadDocument(selectedPoId, file, documentType);
             toast.success('Document uploaded successfully');
-            setIsDocumentListupload(false);
+            // setIsDocumentListupload(false);
+            await refreshDocuments(selectedPoId);
         } catch (error) {
             toast.error('Failed to upload document');
             console.error('Upload error:', error);
         }
     };
 
-    const handleDocumentDownload = async (documentType: string) => {
+    const handleDocumentDownload = async (documentId: string) => {
         if (!selectedPoId) return;
         try {
-            await downloadDocument(selectedPoId);
+            await downloadDocument(documentId);
         } catch (error) {
             toast.error('Failed to download document');
             console.error('Download error:', error);
         }
+    };
+
+    const handleSubmitDocsClick = async (row: any) => {
+        const { purchseOrderId } = row;
+        setOpenedRow(row)
+        setIsDocumentListupload(true)
+        setSelectedPoId(purchseOrderId)
+        refreshDocuments(purchseOrderId);
     };
 
     if (isLoading) {
@@ -245,8 +263,7 @@ export default function ExampleScrollableTable({ showActions = true,
                         },
                         SubmitDocs: (row: any) => {
                             console.log('SubmitDocs', row)
-                            setOpenedRow(row)
-                            setIsDocumentListupload(true)
+                            handleSubmitDocsClick(row)
                         },
                         PrintSSCC: (row: any) => {
                             console.log('PrintSSCC', row)
@@ -372,7 +389,7 @@ export default function ExampleScrollableTable({ showActions = true,
                     availableDates={availableDates}
                     blockedDates={blockedDates} />
             )}
-            {selectedPoId && (
+            {isDocumentListupload && (
                 <DocumentsDialogExample 
                     open={isDocumentListupload} 
                     setOpen={setIsDocumentListupload}
@@ -381,6 +398,10 @@ export default function ExampleScrollableTable({ showActions = true,
                     onUpload={handleDocumentUpload}
                     onDownload={handleDocumentDownload}
                     loading={documentsLoading}
+                    setSelectedPoId={(v) => setSelectedPoId(v)}
+                    isUploading={isUploading}
+                    isDownloading={isDownloading}
+                    showDownloadButton={true}
                 />
             )}
 
