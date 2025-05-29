@@ -371,8 +371,11 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                 <DocumentsDialogExample
                     open={isDocumentListupload}
                     setOpen={setIsDocumentListupload}
-                    showDownloadButton={showDownloadButton}
-                />
+                    showDownloadButton={showDownloadButton} poId={""} onUpload={function (file: File, documentType: string): Promise<void> {
+                        throw new Error("Function not implemented.")
+                    } } onDownload={function (documentType: string): Promise<void> {
+                        throw new Error("Function not implemented.")
+                    } }                />
             )}
 
             {/* Create SSCC Label */}

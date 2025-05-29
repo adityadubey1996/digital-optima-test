@@ -17,6 +17,9 @@ import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import { usePODocuments } from '@/hooks/usePODocuments'
+import { toast } from 'react-hot-toast'
+import { PODocumentType } from "@/api/purchaseOrders"
 
 interface ProductData {
     id: number
@@ -32,6 +35,7 @@ interface ProductData {
     price: number
     inStock: boolean
     lastUpdated: string
+    purchseOrderId?: string
     onApprove?: (data: any) => void
     onReject?: (data: any) => void
 }
@@ -84,6 +88,7 @@ const generateRandomData = (): ProductData => ({
     weight: Math.floor(Math.random() * 500) + 100,
     price: Math.floor(Math.random() * 100) + 20,
     inStock: Math.random() > 0.3,
+    purchseOrderId: (Math.floor(Math.random() * 1000) + 1).toString(),
     lastUpdated: new Date(Date.now() - Math.floor(Math.random() * 10000000000))
         .toISOString()
         .split("T")[0]
@@ -109,6 +114,7 @@ export default function ExampleScrollableTable({
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
+    const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: documentsLoading, isUploading, isDownloading, } = usePODocuments('')
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -118,6 +124,7 @@ export default function ExampleScrollableTable({
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
     const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
+    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
     const [isDocumentListupload, setIsDocumentListupload] = useState(false);
     const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
     const [isRequestAir, setIsrequestAir] = useState(false);
@@ -133,6 +140,12 @@ export default function ExampleScrollableTable({
         const transformedData = data && data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
         setTableData(transformedData);
     }, [data, columns]);
+
+    useEffect(() => {
+        if(!isDocumentListupload) {
+            document.body.removeAttribute("style");
+        }
+      }, [isDocumentListupload]);
 
     const handleRowChange = (updatedRow: any) => {
         setTableData((prevData) =>
@@ -200,6 +213,37 @@ export default function ExampleScrollableTable({
         new Date(2025, 1, 28),
     ];
 
+    const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
+        if (!selectedPoId) return;
+        try {
+            await uploadDocument(selectedPoId, file, documentType);
+            toast.success('Document uploaded successfully');
+            // setIsDocumentListupload(false);
+            await refreshDocuments(selectedPoId);
+        } catch (error) {
+            toast.error('Failed to upload document');
+            console.error('Upload error:', error);
+        }
+    };
+
+    const handleDocumentDownload = async (documentId: string) => {
+        if (!selectedPoId) return;
+        try {
+            await downloadDocument(documentId);
+        } catch (error) {
+            toast.error('Failed to download document');
+            console.error('Download error:', error);
+        }
+    };
+
+    const handleSubmitDocsClick = async (row: any) => {
+        const { purchseOrderId } = row;
+        setOpenedRow(row)
+        setIsDocumentListupload(true)
+        setSelectedPoId(purchseOrderId)
+        refreshDocuments(purchseOrderId);
+    };
+
     if (isLoading) {
         return <FullPageSpinner message="Loading data..." />;
     }
@@ -225,47 +269,56 @@ export default function ExampleScrollableTable({
             <ScrollableDataTable
                 columns={columns && columns.length > 0 ? columns : columns as any}
                 data={tableData.map((data: any) => ({
-                    ...data,
-                    onApprove: () => handleApprove(data),
-                    onReject: () => handleReject(data),
-                    View: (row: any) => {
-                        console.log('Viewefdsfsdfsd', row)
-                        setOpenedRow(row)
-                    },
-                    Download: (row: any) => {
-                        console.log('Downloadfsdfsdf', row)
-                        setOpenedRow(row)
-                    },
-                    SubmitDocs: (row: any) => {
-                        console.log('SubmitDocs', row)
-                        setOpenedRow(row)
-                        setIsDocumentListupload(true)
-                    },
-                    PrintSSCC: (row: any) => {
-                        console.log('PrintSSCC', row)
-                        setOpenedRow(row)
-                        setIsCreateLabelModalComponent(true)
-                    },
-                    RequestAirShipment: (row: any) => {
-                        console.log('RequestAirShipment', row)
-                        setOpenedRow(row)
-                        setIsrequestAir(true)
-                    },
-                    UploadPackingList: (row: any) => {
-                        console.log('UploadPackingList', row)
-                        setOpenedRow(row)
-                        setUploadPackinglistModal(true)
-                    },
-                    BookCargo: (row: any) => {
-                        console.log('BookCargo', row)
-                        setOpenedRow(row)
-                        if (selectedRows.length > 1) {
-                            setIsMultiplBookingModalOpen(true)
-                        }
-                        else {
-                            setIsBookCargoModalOpen(true)
-                        }
-                    },
+                    
+                        ...data, onApprove: (row: any) => {
+                            console.log('onApprovedsfsdfsfsdfsdfsdfs', row)
+                            setOpenedRow(row)
+                            setShowAcceptModel(true)
+                        },
+                        onReject: (row: any) => {
+                            console.log('onRejectsdfsdfsdfsdfsdfds', row)
+                            setOpenedRow(row)
+                            setShowRejectModel(true)
+                        },
+                        View: (row: any) => {
+                            console.log('Viewefdsfsdfsd', row)
+                            setOpenedRow(row)
+                        },
+                        Download: (row: any) => {
+                            console.log('Downloadfsdfsdf', row)
+                            setOpenedRow(row)
+                        },
+                        SubmitDocs: (row: any) => {
+                            console.log('SubmitDocs', row)
+                            setOpenedRow(row)
+                            setIsDocumentListupload(true)
+                        },
+                        PrintSSCC: (row: any) => {
+                            console.log('PrintSSCC', row)
+                            setOpenedRow(row)
+                            setIsCreateLabelModalComponent(true)
+                        },
+                        RequestAirShipment: (row: any) => {
+                            console.log('RequestAirShipment', row)
+                            setOpenedRow(row)
+                            setIsrequestAir(true)
+                        },
+                        UploadPackingList: (row: any) => {
+                            console.log('UploadPackingList', row)
+                            setOpenedRow(row)
+                            setUploadPackinglistModal(true)
+                        },
+                        BookCargo: (row: any) => {
+                            console.log('BookCargo', row)
+                            setOpenedRow(row)
+                            if (selectedRows.length > 1) {
+                                setIsMultiplBookingModalOpen(true)
+                            }
+                            else {
+                                setIsBookCargoModalOpen(true)
+                            }
+                        },
+                    
                 }))}
                 height={height}
                 width="100%"
@@ -369,7 +422,19 @@ export default function ExampleScrollableTable({
                     blockedDates={blockedDates} />
             )}
             {isDocumentListupload && (
-                <DocumentsDialogExample open={isDocumentListupload} setOpen={setIsDocumentListupload} showDownloadButton={showDownloadButton} />
+                <DocumentsDialogExample 
+                    open={isDocumentListupload} 
+                    setOpen={setIsDocumentListupload}
+                    poId={selectedPoId}
+                    documents={documents}
+                    onUpload={handleDocumentUpload}
+                    onDownload={handleDocumentDownload}
+                    loading={documentsLoading}
+                    setSelectedPoId={(v) => setSelectedPoId(v)}
+                    isUploading={isUploading}
+                    isDownloading={isDownloading}
+                    showDownloadButton={true}
+                />
             )}
 
             {isCreateLabelModalComponent && (
