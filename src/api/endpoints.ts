@@ -2,7 +2,7 @@ const ENDPOINTS = {
     users: '/users/:tenantid',
     tenants: '/tenants',
     purchaseOrders: '/purchase-orders',
-    logistics: '/logistic/timeline',,
+    logistics: '/logistic/timeline',
     // Document endpoints
     files: {
         upload: '/documents/upload',
