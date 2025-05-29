@@ -47,7 +47,7 @@ export default function vendorOptions({
             subTitle: "Confirm ok to deliver to CFS",
             styleType: "outline",
             route: "/shipper/booking_good_to_go",
-        },
+        }
     ]
 
     // Responsive sizes

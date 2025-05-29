@@ -43,12 +43,20 @@ export default function StepFlow({
             styleType: "outline",
             route: "/shipper/cargo_ready_date",
         },
+       
         {
             icon: CheckSquare,
             title: "Review & Deliver PO",
             subTitle: "Confirm ok to deliver to CFS",
             styleType: "outline",
             route: "/shipper/booking_good_to_go",
+        },
+         {
+            icon: Package,
+            title: "PO Tracking",
+            subTitle: "Po Tracking",
+            styleType: "outline",
+            route: "/shipper/po_tracking"
         },
     ]
 
