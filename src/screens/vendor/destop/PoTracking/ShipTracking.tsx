@@ -19,7 +19,7 @@ export default function ShipTracking() {
 
 
     const handleSubmit = () => {
-
+console.log("Container Code:", containerCode);
         if (!containerCode || !shippingLine) return;
         fetchTracking()
     };
