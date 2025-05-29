@@ -22,23 +22,40 @@ export default function SigninPageMobile() {
   })
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState<string>("")
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+    // Clear error when user starts typing
+    if (error) setError("")
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
+    setError("") // Clear any previous errors
     try {
       const { username: email, password } = formData
-      if (await login(email, password)) {
+      const loginResult = await login(email, password)
+      if (loginResult === true) {
         // Login successful - redirection is handled by useAuth hook
+      } else if (loginResult === false) {
+        setError("Invalid username or password")
       } else {
-        console.log("Invalid credentials")
+        // Handle API/server errors
+        setError("Sorry, something went wrong. Please try again after some time.")
       }
     } catch (error) {
       console.error("Login error:", error)
+      // Check if it's a network error
+      if (error instanceof Error && 
+          (error.message.includes('Network Error') || 
+           error.message.includes('Failed to fetch') ||
+           error.message.includes('timeout'))) {
+        setError("Sorry, unable to connect to the server. Please check your internet connection and try again.")
+      } else {
+        setError("Sorry, something went wrong. Please try again after some time.")
+      }
     } finally {
       setIsLoading(false)
     }
@@ -144,6 +161,13 @@ export default function SigninPageMobile() {
     padding: "0 1rem",
   }
 
+  const errorMessageStyle: React.CSSProperties = {
+    color: theme.colors.error,
+    fontSize: theme.fonts.mobile.authPage.error.size,
+    marginBottom: "1rem",
+    textAlign: "center",
+  }
+
   return (
     <div style={pageStyle}>
       {/* Logo */}
@@ -173,6 +197,7 @@ export default function SigninPageMobile() {
         </h2>
 
         <form onSubmit={handleSubmit} style={formStyle}>
+          {error && <div style={errorMessageStyle}>{error}</div>}
           <GenericInput
             label="User name"
             placeholder="Enter User Name"

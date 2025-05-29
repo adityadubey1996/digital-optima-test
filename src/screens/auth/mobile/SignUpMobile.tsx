@@ -12,6 +12,9 @@ import Digital from '@/assets/Digital.png'
 import { authService } from '@/services/authService'
 import { roleService, type Role } from '@/services/roleService'
 import { getTenants } from '@/services/userService'
+import { ROLES } from '@/constants/roles'
+import { ROUTES } from '@/constants/routes'
+import { useAuth } from '@/context/AuthContext'
 
 interface Tenant {
   id: string;
@@ -20,6 +23,7 @@ interface Tenant {
 
 export default function SignupPageMobile() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const isMobile = useIsMobile()
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
@@ -49,6 +53,7 @@ export default function SignupPageMobile() {
     password?: string;
   }>({});
   const [showTooltip, setShowTooltip] = useState(false);
+  const [showVerificationMessage, setShowVerificationMessage] = useState(false);
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -96,36 +101,49 @@ export default function SignupPageMobile() {
   };
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    setError(null);
+    setFormData(prev => ({ ...prev, [field]: value }))
+    setError(null)
 
     // Validate email
     if (field === "email") {
       if (value && !validateEmail(value)) {
-        setValidationErrors(prev => ({ ...prev, email: "Please enter a valid email address" }));
+        setValidationErrors(prev => ({ ...prev, email: "Please enter a valid email address" }))
       } else {
-        setValidationErrors(prev => ({ ...prev, email: undefined }));
+        setValidationErrors(prev => ({ ...prev, email: undefined }))
       }
     }
 
     // Validate password
     if (field === "password") {
-      const passwordErrors = validatePassword(value);
+      const passwordErrors = validatePassword(value)
       if (passwordErrors.length > 0) {
-        setValidationErrors(prev => ({ ...prev, password: passwordErrors.join(", ") }));
+        setValidationErrors(prev => ({ ...prev, password: passwordErrors.join(", ") }))
       } else {
-        setValidationErrors(prev => ({ ...prev, password: undefined }));
+        setValidationErrors(prev => ({ ...prev, password: undefined }))
+      }
+      // Check password match when password field changes
+      if (formData.confirmPassword) {
+        if (value === formData.confirmPassword) {
+          setPasswordMatch({ success: "Password match!" })
+        } else {
+          setPasswordMatch({ error: "Password doesn't match" })
+        }
       }
     }
 
-    if (field === "confirmPassword" && value) {
-      if (value === formData.password) {
-        setPasswordMatch({ success: "Password match!" });
+    // Check password match when confirm password field changes
+    if (field === "confirmPassword") {
+      if (value) {
+        if (value === formData.password) {
+          setPasswordMatch({ success: "Password match!" })
+        } else {
+          setPasswordMatch({ error: "Password doesn't match" })
+        }
       } else {
-        setPasswordMatch({ error: "Password doesn't match" });
+        setPasswordMatch({}) // Clear match status if confirm password is empty
       }
     }
-  };
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -137,16 +155,57 @@ export default function SignupPageMobile() {
 
     try {
       setIsLoading(true)
-      await authService.signup({
+      // Find the selected role and tenant objects
+      const selectedRole = roles.find(r => r.id === formData.role)
+      const selectedTenant = tenants.find(t => t.id === formData.tenantId)
+
+      if (!selectedRole || !selectedTenant) {
+        setError("Invalid role or tenant selection")
+        return
+      }
+
+      const response = await authService.signup({
         name: formData.name,
         email: formData.email,
-        tenantId: formData.tenantId,
+        tenantId: selectedTenant.id,
         password: formData.password,
-        roleId: formData.role
+        roleId: selectedRole.id
       })
-      setIsSuccess(true)
+
+      // Check if the response indicates verification is required
+      if (response.requiresVerification) {
+        setShowVerificationMessage(true)
+        setIsSuccess(true)
+      } else if (response.user) {
+        // After successful signup, login using the auth context
+        const loginSuccess = await login(formData.email, formData.password)
+        if (!loginSuccess) {
+          setError("Failed to log in after signup. Please try logging in manually.")
+        }
+        // Navigation will be handled by the login function in AuthContext
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed. Please try again.")
+      console.error('Signup error:', err)
+      if (err instanceof Error) {
+        // Check for network errors
+        if (err.message.includes('Network Error') || 
+            err.message.includes('Failed to fetch') ||
+            err.message.includes('timeout')) {
+          setError("Sorry, unable to connect to the server. Please check your internet connection and try again.")
+        }
+        // Check for duplicate email error
+        else if (err.message.includes('Request failed with status code 409')) {
+          setError("This email address is already registered. Please use a different email or try signing in.")
+          // Set validation error for email field
+          setValidationErrors(prev => ({ ...prev, email: "Email already exists" }))
+        }
+        // Other API errors
+        else {
+          setError("Sorry, something went wrong. Please try again after some time.")
+        }
+      } else {
+        setError("Registration failed. Please try again.")
+      }
     } finally {
       setIsLoading(false)
     }

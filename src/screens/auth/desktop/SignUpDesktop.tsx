@@ -13,6 +13,7 @@ import { roleService, type Role } from '@/services/roleService'
 import { getTenants } from '@/services/userService'
 import { ROLES } from '@/constants/roles'
 import { ROUTES } from '@/constants/routes'
+import { useAuth } from '@/context/AuthContext'
 
 interface Tenant {
   id: string;
@@ -32,6 +33,7 @@ interface SignupResponse {
 
 export default function SignupPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const isMobile = useIsMobile()
   const { theme } = useTheme()
   const [formData, setFormData] = useState({
@@ -119,39 +121,40 @@ export default function SignupPage() {
     // Validate email
     if (field === "email") {
       if (value && !validateEmail(value)) {
-        setValidationErrors(prev => {
-          console.log('Setting email validation error:', { ...prev, email: "Please enter a valid email address" });
-          return { ...prev, email: "Please enter a valid email address" };
-        });
+        setValidationErrors(prev => ({ ...prev, email: "Please enter a valid email address" }))
       } else {
-        setValidationErrors(prev => {
-          console.log('Clearing email validation error:', { ...prev, email: undefined });
-          return { ...prev, email: undefined };
-        });
+        setValidationErrors(prev => ({ ...prev, email: undefined }))
       }
     }
 
     // Validate password
     if (field === "password") {
-      const passwordErrors = validatePassword(value);
+      const passwordErrors = validatePassword(value)
       if (passwordErrors.length > 0) {
-        setValidationErrors(prev => {
-          console.log('Setting password validation error:', { ...prev, password: passwordErrors.join(", ") });
-          return { ...prev, password: passwordErrors.join(", ") };
-        });
+        setValidationErrors(prev => ({ ...prev, password: passwordErrors.join(", ") }))
       } else {
-        setValidationErrors(prev => {
-          console.log('Clearing password validation error:', { ...prev, password: undefined });
-          return { ...prev, password: undefined };
-        });
+        setValidationErrors(prev => ({ ...prev, password: undefined }))
+      }
+      // Check password match when password field changes
+      if (formData.confirmPassword) {
+        if (value === formData.confirmPassword) {
+          setPasswordMatch({ success: "Password match!" })
+        } else {
+          setPasswordMatch({ error: "Password doesn't match" })
+        }
       }
     }
 
-    if (field === "confirmPassword" && value) {
-      if (value === formData.password) {
-        setPasswordMatch({ success: "Password match!" })
+    // Check password match when confirm password field changes
+    if (field === "confirmPassword") {
+      if (value) {
+        if (value === formData.password) {
+          setPasswordMatch({ success: "Password match!" })
+        } else {
+          setPasswordMatch({ error: "Password doesn't match" })
+        }
       } else {
-        setPasswordMatch({ error: "Password doesn't match" })
+        setPasswordMatch({}) // Clear match status if confirm password is empty
       }
     }
   }
@@ -214,9 +217,9 @@ export default function SignupPage() {
       const response = await authService.signup({
         name: formData.name,
         email: formData.email,
-        tenantId: selectedTenant.id, // This should be the MongoDB ObjectId
+        tenantId: selectedTenant.id,
         password: formData.password,
-        roleId: selectedRole.id // This should be the MongoDB ObjectId
+        roleId: selectedRole.id
       })
 
       // Check if the response indicates verification is required
@@ -224,27 +227,35 @@ export default function SignupPage() {
         setShowVerificationMessage(true)
         setIsSuccess(true)
       } else if (response.user) {
-        // If user data is returned, redirect based on role
-        const { role } = response.user
-        switch (role) {
-          case ROLES.BUYER:
-            navigate(ROUTES.BUYER.HOME)
-            break
-          case ROLES.VENDOR:
-            navigate(ROUTES.SHIPPER.HOME)
-            break
-          case ROLES.CONTROL_TOWER:
-            navigate(ROUTES.CONTROL_TOWER.HOME)
-            break
-          case ROLES.CONSIGNEE:
-            navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT)
-            break
-          default:
-            navigate('/auth/login')
+        // After successful signup, login using the auth context
+        const loginSuccess = await login(formData.email, formData.password)
+        if (!loginSuccess) {
+          setError("Failed to log in after signup. Please try logging in manually.")
         }
+        // Navigation will be handled by the login function in AuthContext
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed. Please try again.")
+      console.error('Signup error:', err)
+      if (err instanceof Error) {
+        // Check for network errors
+        if (err.message.includes('Network Error') || 
+            err.message.includes('Failed to fetch') ||
+            err.message.includes('timeout')) {
+          setError("Sorry, unable to connect to the server. Please check your internet connection and try again.")
+        }
+        // Check for duplicate email error
+        else if (err.message.includes('Request failed with status code 409')) {
+          setError("This email address is already registered. Please use a different email or try signing in.")
+          // Set validation error for email field
+          setValidationErrors(prev => ({ ...prev, email: "Email already exists" }))
+        }
+        // Other API errors
+        else {
+          setError("Sorry, something went wrong. Please try again after some time.")
+        }
+      } else {
+        setError("Registration failed. Please try again.")
+      }
     } finally {
       setIsLoading(false)
     }
