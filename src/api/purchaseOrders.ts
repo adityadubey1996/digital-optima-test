@@ -1,21 +1,258 @@
 import axiosInstance from './axios';
 import ENDPOINTS from './endpoints';
+import { ActivePurchaseOrder, POActionPayload, POActionResponse, POActionType } from '@/types/purchaseOrder';
 
-export const getPurchaseOrders = async (params = {}) => {
-    const response = await axiosInstance.get(ENDPOINTS.purchaseOrders, { params });
-    return response.data;
+const BASE_URL = ENDPOINTS.purchaseOrders;
+
+// Get all purchase orders
+export const getPurchaseOrders = async (filters?: Record<string, any>): Promise<ActivePurchaseOrder[]> => {
+    try {
+        const response = await axiosInstance.get(BASE_URL, { params: filters });
+        return response?.data?.data || [];
+    } catch (error) {
+        console.error('Error fetching purchase orders:', error);
+        throw new Error('Failed to fetch purchase orders');
+    }
+};
+
+// Get a single purchase order by ID
+export const getPurchaseOrderById = async (id: string): Promise<ActivePurchaseOrder> => {
+    try {
+        const response = await axiosInstance.get(`${BASE_URL}/${id}`);
+        return response.data;
+    } catch (error) {
+        console.error(`Error fetching purchase order ${id}:`, error);
+        throw new Error(`Failed to fetch purchase order ${id}`);
+    }
+};
+
+// Create a new purchase order
+export const createPurchaseOrder = async (data: Partial<ActivePurchaseOrder>): Promise<ActivePurchaseOrder> => {
+    try {
+        const response = await axiosInstance.post(BASE_URL, data);
+        return response.data;
+    } catch (error) {
+        console.error('Error creating purchase order:', error);
+        throw new Error('Failed to create purchase order');
+    }
+};
+
+// Update a purchase order
+export const updatePurchaseOrder = async (id: string, data: Partial<ActivePurchaseOrder>): Promise<ActivePurchaseOrder> => {
+    try {
+        const response = await axiosInstance.put(`${BASE_URL}/${id}`, data);
+        return response.data;
+    } catch (error) {
+        console.error(`Error updating purchase order ${id}:`, error);
+        throw new Error(`Failed to update purchase order ${id}`);
+    }
+};
+
+// Delete a purchase order
+export const deletePurchaseOrder = async (id: string): Promise<void> => {
+    try {
+        await axiosInstance.delete(`${BASE_URL}/${id}`);
+    } catch (error) {
+        console.error(`Error deleting purchase order ${id}:`, error);
+        throw new Error(`Failed to delete purchase order ${id}`);
+    }
+};
+
+// Handle purchase order actions (approve/reject)
+export const handlePurchaseOrderAction = async (
+    poId: string,
+    action: POActionType,
+    payload: POActionPayload
+): Promise<POActionResponse> => {
+    try {
+        const response = await axiosInstance.post(`${BASE_URL}/${poId}/actions`, {
+            action,
+            payload
+        });
+        return {
+            success: true,
+            message: `${action === 'approve' ? 'Approved' : 'Rejected'} purchase order successfully`,
+            data: response.data
+        };
+    } catch (error) {
+        console.error(`Error ${action}ing purchase order:`, error);
+        throw new Error(`Failed to ${action} purchase order: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+};
+
+export const getActivePurchaseOrders = async (vendorId: string) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: 20,
+        section: 'active_purchase_orders'
+    });
+};
+
+export const getChangeRequests = async (vendorId: string) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: 20,
+        section: 'change_requests'
+    });
+};
+
+export const getPendingBookings = async (vendorId: string) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: 20,
+        status: 'pending',
+        section: 'pending_booking'
+    });
+};
+
+export const getUrgentBookings = async (vendorId: string) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: 20,
+        status: 'urgent',
+        section: 'urgent_booking'
+    });
 };
 
 export const importPurchaseOrder = async (poId: string, payload: any) => {
     // TODO: Remove hardcoded tenant ID after testing
     const defaultTenantId = "682d977fac796a994eadabc9"; // Default Tenant ID
     
-    const response = await axiosInstance.post(`${ENDPOINTS.purchaseOrders}/${poId}/actions`, {
+    const response = await axiosInstance.post(`${BASE_URL}/${poId}/actions`, {
         action: "import",
         payload: {
             ...payload,
             tenantId: payload.tenantId || defaultTenantId
         }
+    });
+    return response.data;
+};
+
+// Get imported but not accepted purchase orders
+export const getImportedPurchaseOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+    urgency?: 'urgent' | 'normal';
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'imported',
+        shipByDate: filters?.shipByDate,
+        urgency: filters?.urgency
+    });
+};
+
+// Get accepted but not booked purchase orders
+export const getAcceptedPurchaseOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+    urgency?: 'urgent' | 'normal';
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'accepted',
+        shipByDate: filters?.shipByDate,
+        urgency: filters?.urgency
+    });
+};
+
+// Get urgent purchase orders by ship-by-date (imported but not accepted)
+export const getUrgentShipByDateOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'imported',
+        urgency: 'urgent',
+        shipByDate: filters?.shipByDate
+    });
+};
+
+// Get pending purchase orders by ship-by-date (imported but not accepted)
+export const getPendingShipByDateOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'imported',
+        urgency: 'normal',
+        shipByDate: filters?.shipByDate
+    });
+};
+
+// Get all purchase orders by ship-by-date (imported but not accepted)
+export const getPurchaseOrdersByShipByDate = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'imported',
+        shipByDate: filters?.shipByDate
+    });
+};
+
+// Get urgent accepted but not booked purchase orders
+export const getUrgentAcceptedOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'accepted',
+        urgency: 'urgent',
+        shipByDate: filters?.shipByDate
+    });
+};
+
+// Get pending accepted but not booked purchase orders
+export const getPendingAcceptedOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'accepted',
+        urgency: 'normal',
+        shipByDate: filters?.shipByDate
+    });
+};
+
+// Get all accepted but not booked purchase orders
+export const getAllAcceptedOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'active_purchase_orders',
+        status: 'accepted',
+        shipByDate: filters?.shipByDate
+    });
+}; 
+
+export const PurchaseOrderTimeline = async (payload: any) => {
+    // TODO: Remove hardcoded tenant ID after testing
+    
+    const response = await axiosInstance.post(`${ENDPOINTS.logistics}`, {
+            ...payload,
     });
     return response.data;
 };

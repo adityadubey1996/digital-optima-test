@@ -108,6 +108,7 @@ function getNavItems(
                     isActive: activeItem === "cargo_ready_date",
                     onClick: () => navigate("/shipper/home"),
                 },
+               
                 {
                     icon: TextSearch,
                     label: "Book Cargo Ready Date",
@@ -122,7 +123,13 @@ function getNavItems(
                     isActive: activeItem === "booking_good_to_go",
                     onClick: () => navigate("/shipper/booking_good_to_go"),
                 },
-
+    {
+                    icon: Files,
+                    label: "PO Tracking",
+                    href: "/shipper/po_tracking",
+                    isActive: activeItem === "po_tracking",
+                    onClick: () => navigate("/shipper/po_tracking"),
+                },
                 {
                     icon: ClipboardList,
                     label: "Reports",

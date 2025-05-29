@@ -12,12 +12,13 @@ import { ROLES } from '@/constants/roles';
 import { AuthProvider } from '@/context/AuthContext';
 import { UserProvider } from '@/context/UserContext';
 import { ROUTES } from '@/constants/routes';
-
+import { ShipDateProvider } from "@/context/ShipDateContext";
 export default function AppRoutes() {
   return (
     <HashRouter>
       <AuthProvider>
         <UserProvider>
+          <ShipDateProvider>
           <Routes>
             {/* Auth routes */}
             <Route path="/login" element={<Navigate to={ROUTES.LOGIN} replace />} />
@@ -101,6 +102,7 @@ export default function AppRoutes() {
             {/* Default route - redirect to auth */}
             <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
           </Routes>
+          </ShipDateProvider>
         </UserProvider>
       </AuthProvider>
     </HashRouter>

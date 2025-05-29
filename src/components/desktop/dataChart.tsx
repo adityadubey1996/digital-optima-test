@@ -54,6 +54,8 @@ interface ExampleScrollableTableProps {
     fixedColumns?: string[];
     onSelectionChange?: (selected: any[]) => void;
     isLoading?: boolean;
+    onApprove?: (row: any) => void;
+    onReject?: (row: any) => void;
 }
 
 const columns = [
@@ -93,7 +95,8 @@ const generateRandomData = (): ProductData => ({
 
 })
 
-export default function ExampleScrollableTable({ showActions = true,
+export default function ExampleScrollableTable({ 
+    showActions = true,
     showTotals = true,
     height = "400px",
     customActions = () => null,
@@ -105,7 +108,9 @@ export default function ExampleScrollableTable({ showActions = true,
     columns,
     fixedColumns,
     onSelectionChange,
-    isLoading = false
+    isLoading = false,
+    onApprove,
+    onReject
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -115,7 +120,7 @@ export default function ExampleScrollableTable({ showActions = true,
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
     const [showAcceptModel, setShowAcceptModel] = useState(false);
     const [showRejectModel, setShowRejectModel] = useState(false);
-    const [openedRow, setOpenedRow] = useState(null);
+    const [openedRow, setOpenedRow] = useState<any>(null);
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
     const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
@@ -146,6 +151,27 @@ export default function ExampleScrollableTable({ showActions = true,
         setTableData((prevData) =>
             prevData.map((row) => (row.id === updatedRow.id ? updatedRow : row))
         );
+    };
+
+    const handleApprove = (row: any) => {
+        setOpenedRow(row);
+        setShowAcceptModel(true);
+    };
+
+    const handleReject = (row: any) => {
+        setOpenedRow(row);
+        setShowRejectModel(true);
+    };
+
+    const handleConfirmAction = (comment: string, isReject: boolean) => {
+        if (isReject) {
+            onReject?.({ ...openedRow, comment });
+        } else {
+            onApprove?.({ ...openedRow, comment });
+        }
+        setShowAcceptModel(false);
+        setShowRejectModel(false);
+        setOpenedRow(null);
     };
 
     const rowFontSize = useResponsiveSize(10, 15);
@@ -229,6 +255,7 @@ export default function ExampleScrollableTable({ showActions = true,
     if (data && data.length === 0) {
         return <div>No data available.</div>;
     }
+    console.log('columns',columns)
 
     return (
         <div className="p-6" style={isMobile ? {
@@ -241,8 +268,8 @@ export default function ExampleScrollableTable({ showActions = true,
         }}>
             <ScrollableDataTable
                 columns={columns && columns.length > 0 ? columns : columns as any}
-                data={tableData.map((data: any) => {
-                    return {
+                data={tableData.map((data: any) => ({
+                    
                         ...data, onApprove: (row: any) => {
                             console.log('onApprovedsfsdfsfsdfsdfsdfs', row)
                             setOpenedRow(row)
@@ -263,7 +290,8 @@ export default function ExampleScrollableTable({ showActions = true,
                         },
                         SubmitDocs: (row: any) => {
                             console.log('SubmitDocs', row)
-                            handleSubmitDocsClick(row)
+                            setOpenedRow(row)
+                            setIsDocumentListupload(true)
                         },
                         PrintSSCC: (row: any) => {
                             console.log('PrintSSCC', row)
@@ -290,8 +318,8 @@ export default function ExampleScrollableTable({ showActions = true,
                                 setIsBookCargoModalOpen(true)
                             }
                         },
-                    }
-                })}
+                    
+                }))}
                 height={height}
                 width="100%"
                 showActions={showActions}
@@ -338,11 +366,13 @@ export default function ExampleScrollableTable({ showActions = true,
                 <ConfirmModal
                     showModal={showAcceptModel}
                     title="Are you sure you want to approve this request?"
-                    onClose={() => setShowAcceptModel(false)}
+                    onClose={() => {setShowAcceptModel(false)
+                        setOpenedRow(null);
+                    }}
                     description="This action cannot be undone."
                     confirmLabel="Approve"
                     confirmVariant="approve"
-                    onConfirm={(comment) => console.log("Approved with comment:", comment)}
+                    onConfirm={(comment) => handleConfirmAction(comment, false)}
                     headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
                 />
             )}
@@ -350,13 +380,15 @@ export default function ExampleScrollableTable({ showActions = true,
             {showRejectModel && (
                 <ConfirmModal
                     showModal={showRejectModel}
-                    onClose={() => setShowRejectModel(false)}
+                    onClose={() => {setShowRejectModel(false)
+                        setOpenedRow(null);
+                    }}
                     title="Are you sure you want to reject this request?"
                     description="This action cannot be undone."
                     confirmLabel="Reject"
                     confirmVariant="reject"
                     isReject
-                    onConfirm={(comment) => console.log("Rejected with comment:", comment)}
+                    onConfirm={(comment) => handleConfirmAction(comment, true)}
                     headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
                 />
             )}

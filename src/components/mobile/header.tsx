@@ -70,6 +70,8 @@ export function useMenuLinks() {
                 <div className="flex flex-col">
                     <MenuLink icon={Home} label="Home" onClick={() => navigate("/shipper/home")} />
                     <MenuLink icon={ClipboardCheck} label="Booking Management" onClick={() => navigate("/shipper/booking_good_to_go")} />
+                    <MenuLink icon={Home} label="Po Tracking" onClick={() => navigate("/shipper/po_tracking")} />
+
                     <MenuLink icon={User} label="Profile" onClick={() => navigate("/shipper/profile")} />
                     <MenuLink icon={Settings} label="Settings" onClick={() => navigate("/shipper/settings")} />
                     <MenuLink icon={HelpCircle} label="Help Center" onClick={() => navigate("/shipper/help")} />

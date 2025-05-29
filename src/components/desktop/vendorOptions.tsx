@@ -19,7 +19,7 @@ interface StepFlowProps {
     onSelect?: (selectedStep: StepItem, index: number) => void
 }
 
-export default function StepFlow({
+export default function vendorOptions({
     defaultSelectedIndex = 0,
     onSelect,
 }: StepFlowProps) {
@@ -47,7 +47,7 @@ export default function StepFlow({
             subTitle: "Confirm ok to deliver to CFS",
             styleType: "outline",
             route: "/shipper/booking_good_to_go",
-        },
+        }
     ]
 
     // Responsive sizes

@@ -1,102 +1,256 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { getPurchaseOrders } from '@/api/purchaseOrders';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { getPurchaseOrders, importPurchaseOrder } from '@/api/purchaseOrders';
+import { useShipDate, ShipByDateFilters } from '@/context/ShipDateContext';
+import { useAuth } from '@/context/AuthContext';
 
-interface PurchaseOrderFilters {
-    page?: number;
-    limit?: number;
-    status?: string;
-    vendorId?: string;
-    startDate?: string;
-    endDate?: string;
-    search?: string;
+interface PurchaseOrder {
+    id: string;
+    name: string;
+    vendor: {
+        id: string;
+        name: string;
+    };
+    totalQuantities: {
+        ordered: number;
+    };
+    datePlanned: string;
+    odooId: string;
+    poLines: any[];
+}
+
+// Using any for flexibility in transformed data
+type TransformedPurchaseOrder = any;
+
+export type PurchaseOrderSection = 
+    | 'active_purchase_orders'
+    | 'urgent_booking'
+    | 'pending_booking'
+    | 'change_requests';
+
+interface UsePurchaseOrdersProps {
+    section: PurchaseOrderSection;
+    initialFilters: {
+        unimportedOnly?: boolean;
+        limit?: number;
+        vendorId?: string;
+        status?: 'pending_approval' | 'active' | 'completed';
+        shipByDate?: ShipByDateFilters;
+    };
 }
 
 interface UsePurchaseOrdersReturn {
-    purchaseOrders: any[];
+    data: TransformedPurchaseOrder[];
+    rawData: PurchaseOrder[];
     loading: boolean;
+    isLoadingMore: boolean;
+    selectedRows: TransformedPurchaseOrder[];
+    hasMore: boolean;
+    isImporting: boolean;
     error: Error | null;
-    totalCount: number;
-    filters: PurchaseOrderFilters;
-    fetchPurchaseOrders: (filters?: PurchaseOrderFilters) => Promise<void>;
-    refetch: () => Promise<void>;
-    updateFilters: (newFilters: Partial<PurchaseOrderFilters>) => void;
+    
+    handleSelectionChange: (selected: TransformedPurchaseOrder[]) => void;
+    handleImportSelected: () => Promise<void>;
+    loadMore: () => void;
+    refresh: () => Promise<void>;
 }
 
-export const usePurchaseOrders = (initialFilters: PurchaseOrderFilters = {}): UsePurchaseOrdersReturn => {
-    const [purchaseOrders, setPurchaseOrders] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
+// Cache for section data
+const sectionCache = new Map<string, {
+    data: any[];
+    timestamp: number;
+}>();
+
+const CACHE_DURATION = 30000; // 30 seconds
+
+export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseOrdersProps): UsePurchaseOrdersReturn => {
+    console.log(`[usePurchaseOrders] Hook called with section: ${section}`, { initialFilters });
+
+    const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
-    const [totalCount, setTotalCount] = useState(0);
-    const [filters, setFilters] = useState<PurchaseOrderFilters>({
-        page: 1,
-        limit: 20,
-        status: 'active',
-        ...initialFilters
-    });
+    const [transformedData, setTransformedData] = useState<TransformedPurchaseOrder[]>([]);
+    const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [isImporting, setIsImporting] = useState(false);
+    const ITEMS_PER_PAGE = initialFilters.limit || 10;
+    const { getDateRangeFilter } = useShipDate();
+    const { userId } = useAuth();
+    const isMounted = useRef(true);
 
-    // Use a ref to store the current filters to avoid dependency on filters in fetchPurchaseOrders
-    const filtersRef = useRef(filters);
-    filtersRef.current = filters;
+    // Memoize the filters to prevent unnecessary recreations
+    const filters = useMemo(() => {
+        console.log(`[usePurchaseOrders] Creating filters for section: ${section}`, { initialFilters, userId });
+        const dateFilter = initialFilters.shipByDate 
+            ? getDateRangeFilter(initialFilters.shipByDate)
+            : {};
 
-    const updateFilters = useCallback((newFilters: Partial<PurchaseOrderFilters>) => {
-        setFilters(prev => ({
-            ...prev,
-            ...newFilters,
-            // Reset to page 1 when filters change
-            page: newFilters.page || 1
+        return {
+            ...initialFilters,
+            ...dateFilter,
+            section,
+            vendorId: userId || ''
+        };
+    }, [initialFilters, section, getDateRangeFilter, userId]);
+
+    const transformData = useCallback((data: PurchaseOrder[]) => {
+        if (!Array.isArray(data)) {
+            return [];
+        }
+        return data.map(item => ({
+            id: item?.id,
+            name: item?.name,
+            vendorId: item?.vendor?.id,
+            vendorName: item?.vendor?.name,
+            totalQuantity: item?.totalQuantities?.ordered,
+            shipByDate: item?.datePlanned,
+            odooId: item?.odooId,
+            poLines: item?.poLines,
         }));
     }, []);
 
-    const fetchPurchaseOrders = useCallback(async (newFilters?: PurchaseOrderFilters) => {
-        // Don't fetch if vendorId is not available
-        if (!filtersRef.current.vendorId && !newFilters?.vendorId) {
-            return;
-        }
+    const fetchPurchaseOrders = useCallback(async (pageNum: number, isNewSearch: boolean = false) => {
+        if (!isMounted.current) return;
+
+        console.log(`[usePurchaseOrders] Fetching orders for section: ${section}`, { 
+            pageNum, 
+            isNewSearch, 
+            filters,
+            userId 
+        });
 
         try {
-            setLoading(true);
+            setIsLoadingMore(true);
             setError(null);
 
-            // Merge existing filters with new filters
-            const updatedFilters = {
-                ...filtersRef.current,
-                ...newFilters
-            };
+            // Check cache first
+            const cachedData = sectionCache.get(section);
+            const now = Date.now();
+            if (cachedData && (now - cachedData.timestamp) < CACHE_DURATION) {
+                console.log(`[usePurchaseOrders] Using cached data for section: ${section}`);
+                setPurchaseOrders(cachedData.data);
+                setLoading(false);
+                setIsLoadingMore(false);
+                return;
+            }
 
-            // Convert all filter values to strings for query params
-            const queryParams = Object.entries(updatedFilters).reduce((acc, [key, value]) => {
-                if (value !== undefined && value !== null && value !== '') {
-                    acc[key] = String(value);
-                }
-                return acc;
-            }, {} as Record<string, string>);
-
-            const response = await getPurchaseOrders(queryParams);
+            const response:any = await getPurchaseOrders(filters);
+            const newData = response?.data || [];
             
-            setPurchaseOrders(response.data || []);
-            setTotalCount(response.total || 0);
-            setFilters(updatedFilters); // Update filters after successful fetch
-        } catch (err) {
-            setError(err instanceof Error ? err : new Error('Failed to fetch purchase orders'));
-            setPurchaseOrders([]);
-            setTotalCount(0);
+            console.log(`[usePurchaseOrders] Received ${newData.length} orders for section: ${section}`);
+            
+            if (isNewSearch) {
+                setPurchaseOrders(newData);
+                // Update cache
+                sectionCache.set(section, {
+                    data: newData,
+                    timestamp: now
+                });
+            } else {
+                setPurchaseOrders(prev => [...prev, ...newData]);
+            }
+            
+            setHasMore(newData.length === ITEMS_PER_PAGE);
+        } catch (error) {
+            console.error(`[usePurchaseOrders] Error fetching orders for section: ${section}`, error);
+            setError(error instanceof Error ? error : new Error('Failed to fetch purchase orders'));
         } finally {
-            setLoading(false);
+            if (isMounted.current) {
+                setLoading(false);
+                setIsLoadingMore(false);
+            }
         }
-    }, []); // Remove filters dependency
+    }, [filters, ITEMS_PER_PAGE, section]);
 
-    const refetch = useCallback(() => {
-        return fetchPurchaseOrders();
-    }, [fetchPurchaseOrders]);
+    // Initial fetch
+    useEffect(() => {
+        console.log(`[usePurchaseOrders] Initial fetch effect triggered for section: ${section}`, { userId });
+        if (userId) {
+            fetchPurchaseOrders(1, true);
+        }
+        return () => {
+            isMounted.current = false;
+        };
+    }, [fetchPurchaseOrders, userId]);
+
+    useEffect(() => {
+        setTransformedData(transformData(purchaseOrders));
+    }, [purchaseOrders, transformData]);
+
+    const handleSelectionChange = useCallback((selected: TransformedPurchaseOrder[]) => {
+        console.log('Selected POs:', selected.map(row => row.name));
+        setSelectedRows(selected);
+    }, []);
+
+    const handleImportSelected = useCallback(async () => {
+        if (selectedRows.length === 0) return;
+        
+        setIsImporting(true);
+        try {
+            const importPromises = selectedRows.map(async (row) => {
+                const payload = {
+                    vendorId: row.vendorId || "682d98190da95a60162e282b",
+                    vendorName: row.vendorName || "Default Vendor",
+                    buyerId: row.buyerId || "682d989e1c57008741b653d3",
+                    tenantId: "682d977fac796a994eadabc9",
+                    poLines: row.poLines || [],
+                    notes: "Imported from PO reconciliation",
+                    origin: "PO Reconciliation"
+                };
+                const poId = row.odooId;
+                return importPurchaseOrder(poId, payload);
+            });
+
+            const results = await Promise.all(importPromises);
+            console.log('Import results:', results);
+            
+            // Filter out the imported POs from the current list
+            const importedOdooIds = results.map(result => result.odooId);
+            setPurchaseOrders(prevOrders => 
+                prevOrders.filter(order => !importedOdooIds.includes(order.odooId))
+            );
+            
+            // Reset selection
+            setSelectedRows([]);
+            
+            // Refresh the list to get any new unimported POs
+            fetchPurchaseOrders(1, true);
+            
+        } catch (error) {
+            setError(error instanceof Error ? error : new Error('Failed to import purchase orders'));
+            console.error('Error importing selected POs:', error);
+        } finally {
+            setIsImporting(false);
+        }
+    }, [selectedRows, fetchPurchaseOrders]);
+
+    const loadMore = useCallback(() => {
+        if (!loading && !isLoadingMore && hasMore) {
+            setPage(prev => prev + 1);
+            fetchPurchaseOrders(page + 1);
+        }
+    }, [loading, isLoadingMore, hasMore, page, fetchPurchaseOrders]);
+
+    const refresh = useCallback(async () => {
+        console.log(`[usePurchaseOrders] Refresh called for section: ${section}`);
+        // Clear cache for this section
+        sectionCache.delete(section);
+        return fetchPurchaseOrders(1, true);
+    }, [fetchPurchaseOrders, section]);
 
     return {
-        purchaseOrders,
+        data: transformedData,
+        rawData: purchaseOrders,
         loading,
+        isLoadingMore,
+        selectedRows,
+        hasMore,
+        isImporting,
         error,
-        totalCount,
-        filters,
-        fetchPurchaseOrders,
-        refetch,
-        updateFilters
+        handleSelectionChange,
+        handleImportSelected,
+        loadMore,
+        refresh
     };
 }; 
