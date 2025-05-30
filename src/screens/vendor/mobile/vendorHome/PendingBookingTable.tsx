@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DataChart from "@/components/desktop/dataChart"
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
-import { getPendingBookings } from '@/api/purchaseOrders';
 import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
 import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
@@ -14,35 +13,34 @@ interface ActionData {
     odooId: string;
 }
 
-export default function PendingBookingTable() {
+interface PendingBookingTableProps {
+    timelineData: any;
+}
+
+export default function PendingBookingTable({ timelineData }: PendingBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
     const { userId, userRole } = useAuth();
 
-    const fetchPendingBookings = useCallback(async () => {
-        if (!userId) return;
-
-        try {
-            setLoading(true);
-            setError(null);
-            const response = await getPendingBookings(userId);
-            const transformedOrders = transformPurchaseOrderData(response as TransformedPurchaseOrder[]);
+    useEffect(() => {
+        if (timelineData) {
+            try {
+                // Filter for withinLast16Days and po_status is imported
+                const pendingOrders = timelineData
+                    .find((data: any) => data._id === 'withinLast16Days')
+                    ?.allItems?.[0]?.items
+                    .filter((po: any) => po.po_status === 'imported') || [];
+                
+                const transformedOrders = transformPurchaseOrderData(pendingOrders);
             setPurchaseOrders(transformedOrders);
         } catch (err) {
-            console.error('Error fetching pending bookings:', err);
-            setError(err instanceof Error ? err : new Error('Failed to fetch pending bookings'));
-        } finally {
-            setLoading(false);
+                console.error('Error processing timeline data:', err);
+                setError(err instanceof Error ? err : new Error('Failed to process timeline data'));
+            }
         }
-    }, [userId]);
-
-    useEffect(() => {
-        if (userId) {
-            fetchPendingBookings();
-        }
-    }, [userId, fetchPendingBookings]);
+    }, [timelineData]);
 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
@@ -51,16 +49,14 @@ export default function PendingBookingTable() {
         try {
             setLoading(true);
             const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
-            
             toast.success(response.message);
-            await fetchPendingBookings();
         } catch (err) {
             console.error('Error approving PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to approve purchase order');
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, fetchPendingBookings]);
+    }, [userId, userRole]);
 
     // Handle reject action from DataChart
     const handleReject = useCallback(async (data: ActionData) => {
@@ -69,78 +65,22 @@ export default function PendingBookingTable() {
         try {
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
-            
             toast.success(response.message);
-            await fetchPendingBookings();
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, fetchPendingBookings]);
-
-    // Handle bulk approve
-    const handleBulkApprove = useCallback(async () => {
-        if (!userId || !userRole || selectedRows.length === 0) return;
-
-        try {
-            setLoading(true);
-            // Process each selected row
-            for (const row of selectedRows) {
-                const actionData: ActionData = {
-                    id: row.id,
-                    odooId: row.odooId,
-                    comment: 'Bulk approval'
-                };
-                await approvePurchaseOrder(actionData.id, actionData.comment, userId, userRole);
-            }
-            
-            toast.success('Successfully approved selected purchase orders');
-            await fetchPendingBookings();
-        } catch (err) {
-            console.error('Error bulk approving POs:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to approve purchase orders');
-        } finally {
-            setLoading(false);
-        }
-    }, [userId, userRole, selectedRows, fetchPendingBookings]);
-
-    // Handle bulk reject
-    const handleBulkReject = useCallback(async () => {
-        if (!userId || !userRole || selectedRows.length === 0) return;
-
-        try {
-            setLoading(true);
-            // Process each selected row
-            for (const row of selectedRows) {
-                const actionData: ActionData = {
-                    id: row.id,
-                    odooId: row.odooId,
-                    comment: 'Bulk rejection'
-                };
-                await rejectPurchaseOrder(actionData.id, actionData.comment, userId, userRole);
-            }
-            
-            toast.success('Successfully rejected selected purchase orders');
-            await fetchPendingBookings();
-        } catch (err) {
-            console.error('Error bulk rejecting POs:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to reject purchase orders');
-        } finally {
-            setLoading(false);
-        }
-    }, [userId, userRole, selectedRows, fetchPendingBookings]);
+    }, [userId, userRole]);
 
     // Handle selection change
     const handleSelectionChange = useCallback((selected: TransformedPurchaseOrder[]) => {
-        console.log('Selection changed:', selected);
         setSelectedRows(selected);
     }, []);
 
     // Use useMemo for data transformation to prevent unnecessary recalculations
     const transformedData = useMemo(() => {
-        console.log('Transforming data:', purchaseOrders);
         return purchaseOrders;
     }, [purchaseOrders]);
 
@@ -148,7 +88,7 @@ export default function PendingBookingTable() {
     const columns = useMemo(() => getPurchaseOrderColumns(), []);
 
     if (loading) {
-        return <FullPageSpinner message="Loading pending bookings..." />;
+        return <FullPageSpinner message="Processing..." />;
     }
 
     if (error) {

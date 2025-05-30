@@ -60,7 +60,7 @@ export const getPurchaseOrderColumns = () => [
         accessor: 'status',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
             <span className={`capitalize ${row?.status === 'accepted' ? 'text-green-600' : 'text-yellow-600'}`}>
-                {row?.status || 'N/A'}
+                {row?.po_status || 'N/A'}
             </span>
         )
     },

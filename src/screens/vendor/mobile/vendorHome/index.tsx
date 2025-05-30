@@ -34,7 +34,7 @@ import { format } from 'date-fns';
 import { useAuth } from '@/context/AuthContext';
 import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import { subDays } from 'date-fns';
-import { useEffect, useCallback, useMemo } from 'react';
+import { useEffect, useCallback, useMemo, useState } from 'react';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import ActivePurchaseOrders from "./ActivePurchaseOrders";
 import UrgentBookingTable from "./UrgentBookingTable";
@@ -49,17 +49,16 @@ type StatusType = "error" | "success" | "warning";
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const [timeLineData, setTimelineData] = useState(null)
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
     const { userId, isLoading: isAuthLoading } = useAuth()
 
-    const { formatShipByDate, defaultShipByDate, updateShipByDate } = useShipDate()
-    const initialFilters = useMemo(() => {
-        console.log('[Home] Creating initialFilters with userId:', userId);
-        return {
-            vendorId: userId || undefined,
-            limit: 20,
-            ...defaultShipByDate
-        };
-    }, [userId, defaultShipByDate]);
+    const { formatShipByDate, updateShipByDate } = useShipDate()
+    const initialFilters = useMemo(() => ({
+        vendorId: userId || undefined,
+        limit: 20
+    }), [userId]);
     
     const { selectedDate,setSelectedDate } = useShipDate()
 
@@ -72,6 +71,63 @@ export default function Home() {
         section: 'active_purchase_orders',
         initialFilters
     });
+
+    useEffect(() => {
+        //  if (timeLineData) return;
+        PurchaseOrderTimeline({
+            "givenDate": selectedDate
+        }).then(response => {
+            setTimelineData(response?.data);
+            // getStatusCardValues();
+        });
+
+        if (!isAuthLoading && userId) {
+            refresh();
+        }
+    }, [isAuthLoading, userId, selectedDate]);
+
+    useEffect(() => {
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+
+
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
 
   
 
@@ -130,7 +186,8 @@ export default function Home() {
 
                     {/* Metrics Section Placeholder */}
                     <section className="mb-1 p-4">
-                        <PoBookingCard />
+                        {/* <PoBookingCard /> */}
+                         {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
 
                     </section>
 
@@ -184,10 +241,8 @@ export default function Home() {
                                     colorTheme={theme.colors.redHeaderText}
                                 />
                             </div>
-                            <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
                                 {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
-                                <UrgentBookingTable/>
-                            </div>
+                                <UrgentBookingTable timelineData={timeLineData}/>
 
                         </div>
 

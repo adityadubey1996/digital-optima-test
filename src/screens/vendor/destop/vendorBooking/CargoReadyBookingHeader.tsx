@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
@@ -12,6 +12,8 @@ import { useTheme } from "@/context/ThemeContext"
 import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
 import { format } from 'date-fns'
 import DocumentHeader from "@/components/desktop/sectionHeader"
+import { useShipDate } from "@/context/ShipDateContext"
+import { useBookingWindow } from "@/hooks/useBookingWindow"
 
 interface OrderHeaderProps {
     poNumber: string
@@ -19,6 +21,7 @@ interface OrderHeaderProps {
     brand?: string
     productName: string
     color: string
+    setSelectedDateForParent?: (date: Date) => void
     colors?: string[]
     orderDetails: {
         totalPoQuantity: number
@@ -38,6 +41,8 @@ interface OrderHeaderProps {
         actionButtonTextColor?: string
     },
     ActionButtonText?: string
+    onApproveClickFromCalender?: () => void
+    onRejectClickFromCalender?: () => void
 }
 
 export default function OrderHeader({
@@ -51,35 +56,34 @@ export default function OrderHeader({
     onAction,
     styles = {},
     ActionButtonText,
+    setSelectedDateForParent,
+    onApproveClickFromCalender,
+    onRejectClickFromCalender
 }: OrderHeaderProps) {
     const { theme } = useTheme()
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
-    const availableDates = [
-        new Date(2025, 1, 10),
-        new Date(2025, 1, 11),
-        new Date(2025, 1, 12),
-        new Date(2025, 1, 15),
-        new Date(2025, 1, 16),
-        new Date(2025, 1, 17),
-        new Date(2025, 1, 18),
-        new Date(2025, 1, 21),
-        new Date(2025, 1, 22),
-        new Date(2025, 1, 24),
-        new Date(2025, 1, 25),
-        new Date(2025, 1, 26),
-    ]
+    const { selectedDate } = useShipDate()
+    const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
 
-    const blockedDates = [
-        new Date(2025, 1, 13),
-        new Date(2025, 1, 14),
-        new Date(2025, 1, 19),
-        new Date(2025, 1, 20),
-        new Date(2025, 1, 23),
-        new Date(2025, 1, 27),
-        new Date(2025, 1, 28),
-    ]
+    // Calculate available and blocked dates based on ship-by-date
+    const { availableDates, blockedDates } = useMemo(() => {
+        if (!selectedDate) return { availableDates: [], blockedDates: [] };
+
+        const shipByDate = new Date(selectedDate);
+        return {
+            availableDates: getAvailableDates(shipByDate),
+            blockedDates: getBlockedDates(shipByDate)
+        };
+    }, [selectedDate, getAvailableDates, getBlockedDates]);
+
+    useEffect(() => {
+        if (singleDate) {
+            setSelectedDateForParent?.(singleDate)
+        }
+    }, [singleDate])
+
     const {
         backgroundColor = "#E8EEFF",
         textColor = "#1E1E1E",
@@ -113,10 +117,7 @@ export default function OrderHeader({
                         <span className="text-sm" style={{ fontSize: `${useResponsiveSize(0.85, 1.15)}rem`, fontWeight: 500, color: theme.colors.calendarText }}>Days Available to Book</span>
                     </div>
 
-
-
-                    <div className="p-0" style={{}}>
-
+                    <div className="p-0">
                         <Calendar
                             mode="single"
                             selected={singleDate}
@@ -126,44 +127,39 @@ export default function OrderHeader({
                                 }
                             }}
                             blockedDates={blockedDates}
-                            // Mark a couple of days in the next 1-2 weeks as "available"
                             availableDates={availableDates}
                         />
-
-
-
                     </div>
-
-                    {/* Show the selected date (or range) below the calendar */}
+                    <>
+                    {/* Show the selected date and ship-by-date */}
                     <div className="mt-1 text-center">
-
                         <>
                             <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
-
                                 {singleDate ? format(singleDate, "dd MMM yy") : "None"}
                             </p>
-                            <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
+                            <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>
+                                Your Selected Cargo Ready Date
+                            </p>
+                         
                         </>
-
-
                     </div>
+                 {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
-                        <AcceptRejectButton />
+                        <AcceptRejectButton onApproveClick={onApproveClickFromCalender} onRejectClick={onRejectClickFromCalender} />
                     </div>
-
+                 )}
+                    </>
                 </div>
             </div>
 
             {/* Right Section */}
             <div
                 style={{
-
                     display: "flex",
                     flexDirection: "column",
                     gap: "22px",
                     alignItems: "flex-start",
                     width: '60%',
-
                 }}
             >
                 <StatusDashboard cards={[
@@ -187,15 +183,11 @@ export default function OrderHeader({
                         title: "Urgent",
                         subtitle: "CFS Booking",
                         additionalInfo: '',
-                        // additionalInfo: "20 PO's at risk Need Action",
                         widthError: "300px",
                     },
                 ]} />
-            </div >
-
-        </div >
-
-
+            </div>
+        </div>
     )
 }
 

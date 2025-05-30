@@ -4,11 +4,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useShipDate } from '@/context/ShipDateContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
 import AcceptRejectButton from './AcceptRejectButton';
-import { getActivePurchaseOrders } from '@/api/purchaseOrders';
-import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
+import { getActivePurchaseOrders, getImportedPurchaseOrders } from '@/api/purchaseOrders';
+import { ActivePurchaseOrder, TransformedPurchaseOrder } from '@/types/purchaseOrder';
 import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
+import { format } from 'date-fns';
 
 interface ActionData {
     id: string;
@@ -27,16 +28,22 @@ export default function ActivePurchaseOrders() {
     const [currentPO, setCurrentPO] = useState<TransformedPurchaseOrder | null>(null);
     const [isRejectAction, setIsRejectAction] = useState(false);
     const { userId, userRole } = useAuth();
-    const { formatShipByDate } = useShipDate();
+    const { selectedDate } = useShipDate();
 
     const fetchActiveOrders = useCallback(async () => {
         if (!userId) return;
         
         try {
+            setSelectedRows([]);
             setLoading(true);
             setError(null);
-            const response = await getActivePurchaseOrders(userId);
-            const transformedOrders = transformPurchaseOrderData(response as TransformedPurchaseOrder[]);
+            const shipByDate = format(selectedDate, 'yyyy-MM-dd');
+            const filters = {
+                shipByDate: shipByDate,
+                limit: 20,
+            }
+            const response = await getImportedPurchaseOrders(userId, filters);
+            const transformedOrders = transformPurchaseOrderData(response?.data || []);
             setPurchaseOrders(transformedOrders);
         } catch (err) {
             console.error('[ActivePurchaseOrders] Error fetching orders:', err);
@@ -44,13 +51,13 @@ export default function ActivePurchaseOrders() {
         } finally {
             setLoading(false);
         }
-    }, [userId]);
+    }, [userId, selectedDate]);
 
     useEffect(() => {
         if (userId) {
             fetchActiveOrders();
         }
-    }, [userId, fetchActiveOrders]);
+    }, [userId, fetchActiveOrders, selectedDate]);
 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
@@ -58,7 +65,7 @@ export default function ActivePurchaseOrders() {
 
         try {
             setLoading(true);
-            const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
+            const response = await approvePurchaseOrder(data.id, data.comment, userId, userRole);
             
             toast.success(response.message);
             await fetchActiveOrders();

@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -18,11 +17,12 @@ export function CargoDateModal({
     isOpen,
     onClose,
     onConfirm,
+    onReject,
     poNumber,
     mode,
     availableDates,
     blockedDates,
-}: CargoDateModalProps) {
+}: CargoDateModalProps & { onReject?: () => void }) {
     const { theme } = useTheme()
 
     // Single-date or range selection state
@@ -30,16 +30,23 @@ export function CargoDateModal({
         mode === "single" ? undefined : { from: undefined, to: undefined }
     )
 
-    const handleConfirm = () => {
-        onConfirm(selected)
-        onClose()
-    }
-
+    
     // For a single date:
     const [singleDate, setSingleDate] = React.useState<Date | undefined>()
 
     // For range:
     const [rangeValue, setRangeValue] = React.useState<{ from?: Date; to?: Date }>({})
+
+    const handleConfirm = () => {
+        onConfirm(singleDate)
+        onClose()
+    }
+
+    const handleClose = () => {
+        onReject?.()
+        onClose()
+    }
+
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -53,8 +60,6 @@ export function CargoDateModal({
                 }}
             >
                 <div className="flex flex-col h-full">
-
-
                     {/* Main content: center the PO info, legend, and calendar */}
                     <div className="flex-1 flex flex-col items-center justify-center px-4">
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -64,16 +69,13 @@ export function CargoDateModal({
                             </h2>
                         </div>
 
-                        {/* Legend for “Days Available to Book” */}
+                        {/* Legend for "Days Available to Book" */}
                         <div className="flex items-center gap-2 mb-4">
                             <div className="w-4 h-4 bg-green-300 rounded" style={{ background: theme.colors.calendarAvailable }} />
                             <span className="text-sm" style={{ fontSize: `${useResponsiveSize(0.85, 1.15)}rem`, fontWeight: 500, color: theme.colors.calendarText }}>Days Available to Book</span>
                         </div>
 
-
-
                         <div className="p-4" style={{}}>
-
                             <Calendar
                                 mode="single"
                                 selected={singleDate}
@@ -83,33 +85,27 @@ export function CargoDateModal({
                                     }
                                 }}
                                 blockedDates={blockedDates}
-                                // Mark a couple of days in the next 1-2 weeks as "available"
                                 availableDates={availableDates}
                             />
-
-
-
                         </div>
 
                         {/* Show the selected date (or range) below the calendar */}
                         <div className="mt-1 text-center">
-
                             <>
                                 <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
-
                                     {singleDate ? format(singleDate, "dd MMM yy") : "None"}
-
                                 </p>
                                 <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
                             </>
-
-
                         </div>
                     </div>
 
                     {/* Footer with Confirm/Cancel */}
                     <div className="flex gap-4 p-4 justify-center">
-                        <AcceptRejectButton />
+                        <AcceptRejectButton
+                            onApproveClick={handleConfirm}
+                            onRejectClick={handleClose}
+                        />
                     </div>
                 </div>
             </DialogContent>

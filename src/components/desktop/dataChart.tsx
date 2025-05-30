@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { useState, useEffect } from "react"
 import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import GenericInput from "../ui/InputField"
@@ -20,6 +21,9 @@ import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import { usePODocuments } from '@/hooks/usePODocuments'
 import { toast } from 'react-hot-toast'
 import { PODocumentType } from "@/api/purchaseOrders"
+import { format } from 'date-fns'
+import { useBookingWindow } from '@/hooks/useBookingWindow'
+import { useShipDate } from '@/context/ShipDateContext'
 
 interface ProductData {
     id: number
@@ -56,6 +60,8 @@ interface ExampleScrollableTableProps {
     isLoading?: boolean;
     onApprove?: (row: any) => void;
     onReject?: (row: any) => void;
+    availableDates?: Date[];
+    blockedDates?: Date[];
 }
 
 const columns = [
@@ -110,11 +116,25 @@ export default function ExampleScrollableTable({
     onSelectionChange,
     isLoading = false,
     onApprove,
-    onReject
+    onReject,
+
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
+    const { selectedDate } = useShipDate()
+    const { getAvailableDates, getBlockedDates } = useBookingWindow()
     const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: documentsLoading, isUploading, isDownloading, } = usePODocuments('')
+
+    // Calculate available and blocked dates using the hook
+    const availableDates = React.useMemo(() => {
+      
+        return getAvailableDates(new Date(selectedDate));
+    }, [selectedDate, getAvailableDates]);
+
+    const blockedDates = React.useMemo(() => {
+       
+        return getBlockedDates(new Date(selectedDate));
+    }, [selectedDate, getBlockedDates]);
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -123,13 +143,13 @@ export default function ExampleScrollableTable({
     const [openedRow, setOpenedRow] = useState<any>(null);
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
-    const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
+    const [selectionMode, setSelectionMode] = useState<SelectionMode>("single");
     const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
     const [isDocumentListupload, setIsDocumentListupload] = useState(false);
     const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
     const [isRequestAir, setIsrequestAir] = useState(false);
     const [uploadPackinglistModal, setUploadPackinglistModal] = useState(false);
-
+  
     useEffect(() => {
         if ((data && data.length > 0 && (!columns || columns.length === 0)) || (!data && columns && columns.length > 0)) {
             return;
@@ -188,31 +208,6 @@ export default function ExampleScrollableTable({
         onSelectionChange?.(selected);
     };
 
-    const availableDates = [
-        new Date(2025, 1, 10),
-        new Date(2025, 1, 11),
-        new Date(2025, 1, 12),
-        new Date(2025, 1, 15),
-        new Date(2025, 1, 16),
-        new Date(2025, 1, 17),
-        new Date(2025, 1, 18),
-        new Date(2025, 1, 21),
-        new Date(2025, 1, 22),
-        new Date(2025, 1, 24),
-        new Date(2025, 1, 25),
-        new Date(2025, 1, 26),
-    ];
-
-    const blockedDates = [
-        new Date(2025, 1, 13),
-        new Date(2025, 1, 14),
-        new Date(2025, 1, 19),
-        new Date(2025, 1, 20),
-        new Date(2025, 1, 23),
-        new Date(2025, 1, 27),
-        new Date(2025, 1, 28),
-    ];
-
     const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
         if (!selectedPoId) return;
         try {
@@ -253,7 +248,7 @@ export default function ExampleScrollableTable({
     }
 
     if (data && data.length === 0) {
-        return <div>No data available.</div>;
+        return <div className="bg-white rounded-lg shadow p-6">No data available.</div>;
     }
     console.log('columns',columns)
 
@@ -397,10 +392,24 @@ export default function ExampleScrollableTable({
                     isOpen={isBookCargoModalOpen}
                     onClose={() => setIsBookCargoModalOpen(false)}
                     onConfirm={(date: any) => {
-                        console.log("Selected date:", date)
-                        setIsBookCargoModalOpen(false)
+                        if (openedRow) {
+                            onApprove?.({ 
+                                ...openedRow, 
+                                comment: `Cargo ready date set to ${format(date, 'dd MMM yy')}`,
+                                cargoReadyDate: date
+                            });
+                        }
+                        setIsBookCargoModalOpen(false);
                     }}
-                    poNumber="284639525"
+                    poNumber={openedRow?.name || ""}
+                  
+                    onReject={() => {
+                        onReject?.({
+                            ...openedRow,
+                            comment: 'Cargo booking cancelled'
+                        });
+                        setIsBookCargoModalOpen(false);
+                    }}
                     mode={selectionMode}
                     availableDates={availableDates}
                     blockedDates={blockedDates}
@@ -412,13 +421,34 @@ export default function ExampleScrollableTable({
                     isOpen={isMultiplBookingModalOpen}
                     onClose={() => setIsMultiplBookingModalOpen(false)}
                     onConfirm={(date: any) => {
-                        console.log("Selected date:", date)
-                        setIsMultiplBookingModalOpen(false)
+                        console.log('date from here',date)
+                        if (selectedRows.length > 0) {
+                            selectedRows.forEach(row => {
+                                onApprove?.({
+                                    ...row,
+                                    comment: `Cargo ready date set to ${format(date, 'dd MMM yy')}`,
+                                    cargoReadyDate: date
+                                });
+                            });
+                        }
+                        setIsMultiplBookingModalOpen(false);
                     }}
-                    poNumber="284639525"
+                    onReject={() => {
+                        if (selectedRows.length > 0) {
+                            selectedRows.forEach(row => {
+                                onReject?.({
+                                    ...row,
+                                    comment: 'Cargo booking cancelled'
+                                });
+                            });
+                        }
+                    }}
+                    poNumber={selectedRows.map(row => row.name).join(", ")}
                     mode={selectionMode}
                     availableDates={availableDates}
-                    blockedDates={blockedDates} />
+                    blockedDates={blockedDates}
+                    selectedRows={selectedRows}
+                />
             )}
             {isDocumentListupload && (
                 <DocumentsDialogExample 

@@ -4,11 +4,29 @@ import { ActivePurchaseOrder, POActionPayload, POActionResponse, POActionType } 
 
 const BASE_URL = ENDPOINTS.purchaseOrders;
 
-// Get all purchase orders
-export const getPurchaseOrders = async (filters?: Record<string, any>): Promise<ActivePurchaseOrder[]> => {
+// Get all purchase orders with filters
+export const getPurchaseOrders = async (filters?: {
+    page?: number;
+    limit?: number;
+    vendorId?: string;
+    startDate?: string;
+    endDate?: string;
+    search?: string;
+    section?: string;
+    urgency?: 'urgent' | 'normal';
+    shipByDate?: string;
+}): Promise<{
+    data: ActivePurchaseOrder[];
+    pagination: {
+        totalItems: number;
+        totalPages: number;
+        currentPage: number;
+        limit: number;
+    };
+}> => {
     try {
         const response = await axiosInstance.get(BASE_URL, { params: filters });
-        return response?.data?.data || [];
+        return response?.data || {};
     } catch (error) {
         console.error('Error fetching purchase orders:', error);
         throw new Error('Failed to fetch purchase orders');
@@ -80,13 +98,15 @@ export const handlePurchaseOrderAction = async (
     }
 };
 
-export const getActivePurchaseOrders = async (vendorId: string) => {
+export const getActivePurchaseOrders = async (vendorId: string, shipByDate?: string) => {
     return getPurchaseOrders({
         vendorId,
         limit: 20,
-        section: 'active_purchase_orders'
+        section: 'active_purchase_orders',
+        shipByDate
     });
 };
+
 
 export const getChangeRequests = async (vendorId: string) => {
     return getPurchaseOrders({
@@ -100,17 +120,7 @@ export const getPendingBookings = async (vendorId: string) => {
     return getPurchaseOrders({
         vendorId,
         limit: 20,
-        status: 'pending',
         section: 'pending_booking'
-    });
-};
-
-export const getUrgentBookings = async (vendorId: string) => {
-    return getPurchaseOrders({
-        vendorId,
-        limit: 20,
-        status: 'urgent',
-        section: 'urgent_booking'
     });
 };
 
@@ -132,15 +142,14 @@ export const importPurchaseOrder = async (poId: string, payload: any) => {
 export const getImportedPurchaseOrders = async (vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
-    urgency?: 'urgent' | 'normal';
+    
 }) => {
     return getPurchaseOrders({
         vendorId,
         limit: filters?.limit || 20,
-        section: 'active_purchase_orders',
-        status: 'imported',
+        section: 'imported_purchase_orders',
         shipByDate: filters?.shipByDate,
-        urgency: filters?.urgency
+       
     });
 };
 
@@ -154,13 +163,12 @@ export const getAcceptedPurchaseOrders = async (vendorId: string, filters?: {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'accepted',
         shipByDate: filters?.shipByDate,
         urgency: filters?.urgency
     });
 };
 
-// Get urgent purchase orders by ship-by-date (imported but not accepted)
+// Get urgent purchase orders by ship-by-date
 export const getUrgentShipByDateOrders = async (vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
@@ -169,13 +177,12 @@ export const getUrgentShipByDateOrders = async (vendorId: string, filters?: {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'imported',
         urgency: 'urgent',
         shipByDate: filters?.shipByDate
     });
 };
 
-// Get pending purchase orders by ship-by-date (imported but not accepted)
+// Get pending purchase orders by ship-by-date
 export const getPendingShipByDateOrders = async (vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
@@ -184,13 +191,12 @@ export const getPendingShipByDateOrders = async (vendorId: string, filters?: {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'imported',
         urgency: 'normal',
         shipByDate: filters?.shipByDate
     });
 };
 
-// Get all purchase orders by ship-by-date (imported but not accepted)
+// Get all purchase orders by ship-by-date
 export const getPurchaseOrdersByShipByDate = async (vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
@@ -199,7 +205,6 @@ export const getPurchaseOrdersByShipByDate = async (vendorId: string, filters?: 
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'imported',
         shipByDate: filters?.shipByDate
     });
 };
@@ -213,7 +218,6 @@ export const getUrgentAcceptedOrders = async (vendorId: string, filters?: {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'accepted',
         urgency: 'urgent',
         shipByDate: filters?.shipByDate
     });
@@ -228,7 +232,6 @@ export const getPendingAcceptedOrders = async (vendorId: string, filters?: {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
-        status: 'accepted',
         urgency: 'normal',
         shipByDate: filters?.shipByDate
     });
@@ -242,11 +245,25 @@ export const getAllAcceptedOrders = async (vendorId: string, filters?: {
     return getPurchaseOrders({
         vendorId,
         limit: filters?.limit || 20,
-        section: 'active_purchase_orders',
-        status: 'accepted',
+        section: 'accepted_purchase_orders',
         shipByDate: filters?.shipByDate
     });
 }; 
+
+// Get all accepted but not booked purchase orders
+export const getAllRejectedOrders = async (vendorId: string, filters?: {
+    limit?: number;
+    shipByDate?: string;
+}) => {
+    return getPurchaseOrders({
+        vendorId,
+        limit: filters?.limit || 20,
+        section: 'rejected_purchase_orders',
+       
+    });
+}; 
+
+
 
 export const PurchaseOrderTimeline = async (payload: any) => {
     // TODO: Remove hardcoded tenant ID after testing
