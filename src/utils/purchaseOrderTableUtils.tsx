@@ -2,7 +2,7 @@ import React from 'react';
 import { formatDateToMMDDYYYY } from './dateUtils';
 import { TransformedPurchaseOrder } from '../types/purchaseOrder';
 
-export const transformPurchaseOrderData = (purchaseOrders: TransformedPurchaseOrder[]) => {
+export const transformPurchaseOrderData = (purchaseOrders: any[]) => {
     return purchaseOrders?.map(order => ({
         ...order,
         key: order.id,

@@ -265,7 +265,7 @@ export default function Home() {
                             </div>
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
                                 {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
-                                <PendingBookingTable/>
+                                <PendingBookingTable timelineData={timeLineData}/>
                             </div>
 
                         </div>
