@@ -10,10 +10,6 @@ export interface ShipByDateFilters {
 type ShipDateContextType = {
     selectedDate: Date;
     setSelectedDate: (date: Date) => void;
-    defaultShipByDate: {
-        startDate: string;
-        endDate: string;
-    };
     updateShipByDate: (newDate: Date) => void;
     getDateRange: (date?: Date) => {
         startDate: string;
@@ -26,15 +22,9 @@ type ShipDateContextType = {
 const ShipDateContext = createContext<ShipDateContextType | undefined>(undefined);
 
 export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
-    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 21));
 
-    const defaultShipByDate = useMemo(() => {
-        const today = new Date();
-        return {
-            startDate: format(today, 'yyyy-MM-dd'),
-            endDate: format(addDays(today, 21), 'yyyy-MM-dd')
-        };
-    }, []);
+  
 
     const updateShipByDate = (newDate: Date) => {
         if (isBefore(newDate, new Date())) {
@@ -80,7 +70,7 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
             value={{ 
                 selectedDate, 
                 setSelectedDate,
-                defaultShipByDate,
+          
                 updateShipByDate,
                 getDateRange,
                 formatShipByDate,

@@ -16,10 +16,39 @@ import { useNavigate } from "react-router-dom"
 import DocumentListPro from '@/components/ui/documentListNew'
 import VendorOptions from '@/components/desktop/vendorOptions'
 import { DataTableForPo } from './CargoReadyDateBooking'
-import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
+import { useEffect, useState } from 'react'
+import { useShipDate } from "@/context/ShipDateContext"
+import { useAuth } from "@/context/AuthContext"
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders'
+import { format } from 'date-fns'
+import { UrgentDataTableForPo } from "./UrgentCargoReadyDateBooking"
+import { PendingDataTableForPo } from "./PendingCargoReadyDateBooking"
+
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const { selectedDate } = useShipDate()
+    const { userId } = useAuth()
+    const [timelineData, setTimelineData] = useState<any>(null)
+
+    useEffect(() => {
+        const fetchTimelineData = async () => {
+            try {
+                const response = await PurchaseOrderTimeline({
+                    "givenDate": selectedDate
+                });
+                setTimelineData(response?.data);
+            } catch (error) {
+                console.error('Error fetching timeline data:', error);
+            }
+        };
+
+        if (userId) {
+            fetchTimelineData();
+        }
+    }, [userId, selectedDate]);
+
+    console.log('timelineData', timelineData)
 
     return (
         <DashboardLayout headerName={'Cargo Ready Date Booking'}>
@@ -81,19 +110,14 @@ export default function Home() {
                         subtitle="Book delivery to CFS site"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}
-
                         subTitleTextStyle={{}}
                         containerStyle={{ borderRadius: '25px' }}
                     />
 
                     <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
-
                         <DataTableForPo />
-                        <AcceptRejectButton />
                     </div>
-
                 </div>
-
             </section>
 
             <section className="mb-2">
@@ -108,14 +132,9 @@ export default function Home() {
                         subTitleTextStyle={{}}
                         colorTheme={theme.colors.redHeaderText}
                     />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
-                    </div>
-
+                   
+                    <UrgentDataTableForPo timelineData={timelineData} />
                 </div>
-
-
             </section>
 
             <section className="mb-2">
@@ -129,14 +148,8 @@ export default function Home() {
                         headerTextStyle={{ color: theme.colors.yellowHeaderText }}
                         colorTheme={theme.colors.yellowHeaderText}
                     />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
-
-                    </div>
-
+                    <PendingDataTableForPo timelineData={timelineData} />
                 </div>
-
             </section>
             <section className="mb-2">
                 <div className="w-full max-w-7xl mx-auto p-4"  >
@@ -153,12 +166,8 @@ export default function Home() {
                         <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={false}
 
                         />
-
-
                     </div>
-
                 </div>
-
             </section>
 
             <section className="mb-2">
@@ -166,23 +175,17 @@ export default function Home() {
                     <DocumentHeader
                         Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
                         title="POs booked for cargo ready date:"
-                        date="24 Feb 25"
+                        date={selectedDate ? format(new Date(selectedDate), "dd MMM yy") : ""}
                         subtitle="Select Purchase Order to Print or Amend SSCC Labels"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}
-                    // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                    // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                         <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
 
                         />
-
-
                     </div>
-
                 </div>
-
             </section>
 
             <section className="mb-2">
@@ -194,19 +197,13 @@ export default function Home() {
                         subtitle="Select Purchase Order to Print or Amend SSCC Labels"
                         showSeeMore={false}
                         onSeeMoreClick={() => console.log('See More clicked')}
-                    // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                    // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                         <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
 
                         />
-
-
                     </div>
-
                 </div>
-
             </section>
 
         </DashboardLayout>

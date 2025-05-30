@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { getPurchaseOrders, importPurchaseOrder } from '@/api/purchaseOrders';
-import { useShipDate, ShipByDateFilters } from '@/context/ShipDateContext';
+import { useShipDate } from '@/context/ShipDateContext';
 import { useAuth } from '@/context/AuthContext';
+import { format } from 'date-fns';
 
 interface PurchaseOrder {
     id: string;
@@ -34,7 +35,7 @@ interface UsePurchaseOrdersProps {
         limit?: number;
         vendorId?: string;
         status?: 'pending_approval' | 'active' | 'completed';
-        shipByDate?: ShipByDateFilters;
+        shipByDate?: Date;
     };
 }
 
@@ -75,24 +76,22 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
     const ITEMS_PER_PAGE = initialFilters.limit || 10;
-    const { getDateRangeFilter } = useShipDate();
+    const { selectedDate } = useShipDate();
     const { userId } = useAuth();
     const isMounted = useRef(true);
 
     // Memoize the filters to prevent unnecessary recreations
     const filters = useMemo(() => {
         console.log(`[usePurchaseOrders] Creating filters for section: ${section}`, { initialFilters, userId });
-        const dateFilter = initialFilters.shipByDate 
-            ? getDateRangeFilter(initialFilters.shipByDate)
-            : {};
+        const shipByDate = initialFilters.shipByDate || selectedDate;
 
         return {
             ...initialFilters,
-            ...dateFilter,
             section,
-            vendorId: userId || ''
+            vendorId: userId || '',
+            shipByDate: format(shipByDate, 'yyyy-MM-dd')
         };
-    }, [initialFilters, section, getDateRangeFilter, userId]);
+    }, [initialFilters, section, selectedDate, userId]);
 
     const transformData = useCallback((data: PurchaseOrder[]) => {
         if (!Array.isArray(data)) {

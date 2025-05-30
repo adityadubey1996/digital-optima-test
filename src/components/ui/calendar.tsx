@@ -104,8 +104,7 @@ export function Calendar({
     const now = new Date()
     return isSameDay(day, now)
   }
-  console.log('availableDates', availableDates)
-  console.log('blockedDates', blockedDates)
+ 
 
   // Helper check: is day in blockedDates?
   function isBlocked(day: Date) {
