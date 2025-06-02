@@ -6,6 +6,7 @@ import { useTheme } from "@/context/ThemeContext"
 import { borderRadius, getResponsiveSize } from "@/theme/base"
 import Medal from '@/assets/Medal.svg'
 import axios from 'axios';
+import { date } from "zod"
 
 export default function ShipTracking() {
     const { theme } = useTheme()
@@ -15,11 +16,11 @@ export default function ShipTracking() {
     const [shippingLine, setShippingLine] = useState('MSC');
     const [showInputs, setShowInputs] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [shipData, setShipData] = useState([]);
+    const [shipData, setShipData] = useState<any>([]);
 
 
     const handleSubmit = () => {
-console.log("Container Code:", containerCode);
+        console.log("Container Code:", containerCode);
         if (!containerCode || !shippingLine) return;
         fetchTracking()
     };
@@ -76,12 +77,12 @@ console.log("Container Code:", containerCode);
         // window.addEventListener("message", ShipsgoMessagesListener);
 
 
-       const trackingMapUrl = `https://shipsgo.com/iframe/where-is-my-container/${containerCode}`;
+        const trackingMapUrl = `https://shipsgo.com/iframe/where-is-my-container/${containerCode}`;
 
         setIframeSrc(trackingMapUrl);
 
 
-        if (!requestID) return;
+        // if (!requestID) return;
 
         const fetchVoyageData = async () => {
             try {
@@ -94,15 +95,35 @@ console.log("Container Code:", containerCode);
                 }
 
                 const data = await response.json();
-                console.log("Voyage Data:", data);
-                setShipData(data);
+                console.log("Voyage Data Response:", data);
+                if (data.length > 0) {
+                    console.log("Voyage Data:", data[0]);
+                    let _data = data[0];
+                    let source_load = [{ 'location': _data?.Pol, moves: "Loaded on Board", date: _data?.LoadingDate?.Date, vessel: _data?.Vessel, "IsActual": _data?.LoadingDate?.IsActual }, { 'location': _data?.Pol, moves: "Departed", date: _data?.DepartureDate?.Date, vessel: _data?.Vessel, "IsActual": _data?.DepartureDate?.IsActual }];
+                    _data?.TSPorts?.forEach((port: any) => {
+                        if (port?.ArrivalDate) {
+                            source_load.push({ 'location': port?.Port, moves: "Vessel Arrived", date: port?.ArrivalDate?.Date, vessel: port?.Vessel, "IsActual": port?.ArrivalDate?.IsActual });
+                        }
+                        if (port?.DischargeDate) {
+                            source_load.push({ 'location': port?.Port, moves: "Discharged", date: port?.DischargeDate?.Date, vessel: port?.Vessel, "IsActual": port?.DischargeDate?.IsActual });
+                        }
+                    });
+
+                    source_load.push({ 'location': _data?.Pod, moves: "Vessel Arrival", date: _data?.ArrivalDate?.Date, vessel: _data?.Vessel, "IsActual": _data?.ArrivalDate?.IsActual });
+                    source_load.push({ 'location': _data?.Pod, moves: "Discharged", date: _data?.DischargeDate?.Date, vessel: _data?.Vessel, "IsActual": _data?.DischargeDate?.IsActual });
+                    console.log("Source Load Data:", source_load);
+                    setShipData(source_load);
+                } else {
+                    console.log("Voyage Data:22222", data);
+                    // setShipData(data);
+                }
             } catch (error) {
                 console.error("Error fetching voyage data:", error);
             }
         };
 
         fetchVoyageData();
- 
+
 
 
 
@@ -153,7 +174,7 @@ console.log("Container Code:", containerCode);
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                         <div className="bg-white rounded-lg p-6 w-[90%] max-w-3xl">
                             <div className="flex justify-between items-center mb-4">
-                                <h2 className="text-lg font-bold">Shipment #4976226</h2>
+                                <h2 className="text-lg font-bold">Shipment {containerCode}</h2>
                                 <button onClick={() => setShowModal(false)}>❌</button>
                             </div>
 
@@ -167,35 +188,16 @@ console.log("Container Code:", containerCode);
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {[
-                                        {
-                                            location: 'HONG KONG',
-                                            move: 'Loaded on Board',
-                                            date: '22/03/2025',
-                                            vessel: 'MSC JULIETTE',
-                                        },
-                                        {
-                                            location: 'HONG KONG',
-                                            move: 'Departed',
-                                            date: '22/03/2025',
-                                            vessel: 'MSC JULIETTE',
-                                        },
-                                        {
-                                            location: 'MANZANILLO (MEXICO)',
-                                            move: 'Vessel Arrived',
-                                            date: '24/04/2025',
-                                            vessel: 'MSC JULIETTE',
-                                        },
-                                        {
-                                            location: 'MANZANILLO (MEXICO)',
-                                            move: 'Discharged',
-                                            date: '24/04/2025',
-                                            vessel: 'MSC JULIETTE',
-                                        },
-                                    ].map((row, idx) => (
-                                        <tr key={idx}>
+                                    {shipData.map((row: any, idx: number) =>
+                                    (
+                                        // console.log("Row Data:", row),
+                                        <tr key={idx}
+                                            style={{
+                                                backgroundColor: row.IsActual === true ? "#d4f7dc" : "transparent" 
+                                            }}
+                                        >
                                             <td className="p-2 border">{row.location}</td>
-                                            <td className="p-2 border">{row.move}</td>
+                                            <td className="p-2 border">{row.moves}</td>
                                             <td className="p-2 border">{row.date}</td>
                                             <td className="p-2 border">{row.vessel}</td>
                                         </tr>
