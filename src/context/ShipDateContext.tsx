@@ -22,7 +22,9 @@ type ShipDateContextType = {
 const ShipDateContext = createContext<ShipDateContextType | undefined>(undefined);
 
 export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
-    const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 21));
+    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    // const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 21));
+
 
   
 
