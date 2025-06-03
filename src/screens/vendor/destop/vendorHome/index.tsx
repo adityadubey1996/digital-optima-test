@@ -103,6 +103,7 @@ export default function Home() {
     }, [timeLineData, EnableView]);
 
     useEffect(() => {
+        setEnableView(false)
         //  if (timeLineData) return;
         PurchaseOrderTimeline({
             "givenDate": selectedDate
