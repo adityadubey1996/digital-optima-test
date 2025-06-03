@@ -33,6 +33,14 @@ export const ROUTES = {
     SHIPPING: '/consignee/shipping',
   },
 
+  // CFS routes
+  CFS: {
+    COUNTRY_BY_PORT: '/cfs/countryByPort',
+    HOME: '/cfs/home',
+    SCAN: '/cfs/scan',
+    SHIPPING_INFORMATION: '/cfs/shippingInformation',
+  },
+
   // Admin routes
   ADMIN: {
     DASHBOARD: '/admin/dashboard',

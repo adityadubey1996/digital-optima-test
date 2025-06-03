@@ -174,6 +174,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           case ROLES.CONSIGNEE:
             navigate(ROUTES.CONSIGNEE.COUNTRY_BY_PORT);
             break;
+          case ROLES.CFS:
+            navigate(ROUTES.CFS.HOME);
+            break;
           default:
             console.warn('[Auth] Unknown role, redirecting to login:', userData.role);
             navigate(ROUTES.LOGIN);

@@ -4,5 +4,6 @@ export const ROLES = {
     BUYER: "BUYER",
     VENDOR: "VENDOR",
     CONTROL_TOWER: "CONTROL_TOWER",
-    CONSIGNEE: "CONSIGNEE"
+    CONSIGNEE: "CONSIGNEE",
+    CFS: "CFS"
   };

@@ -23,15 +23,44 @@ export default function SigninPageMobile() {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string>("")
+  const [validationErrors, setValidationErrors] = useState<{
+    username?: string;
+    password?: string;
+  }>({})
+
+  const validateForm = () => {
+    const errors: { username?: string; password?: string } = {};
+    
+    if (!formData.username.trim()) {
+      errors.username = "Username is required";
+    }
+    if (!formData.password) {
+      errors.password = "Password is required";
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  }
+
+  const hasValidationErrors = () => {
+    return Object.values(validationErrors).some(error => error !== undefined);
+  };
 
   const handleInputChange = (field: keyof typeof formData) => (value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     // Clear error when user starts typing
     if (error) setError("")
+    // Clear validation error for the field being changed
+    if (validationErrors[field]) {
+      setValidationErrors(prev => ({ ...prev, [field]: undefined }))
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!validateForm()) {
+      return;
+    }
     setIsLoading(true)
     setError("") // Clear any previous errors
     try {
@@ -203,6 +232,8 @@ export default function SigninPageMobile() {
             placeholder="Enter User Name"
             value={formData.username}
             setValue={handleInputChange("username")}
+            errorMessage={validationErrors.username}
+            required
           />
 
           <GenericInput
@@ -213,6 +244,8 @@ export default function SigninPageMobile() {
             setValue={handleInputChange("password")}
             icon={showPassword ? EyeOff : Eye}
             onIconClick={() => setShowPassword(!showPassword)}
+            errorMessage={validationErrors.password}
+            required
           />
 
           {/* Forgot Username/Password Links */}
@@ -238,10 +271,10 @@ export default function SigninPageMobile() {
             type="submit" 
             style={{ 
               ...buttonStyle, 
-              opacity: isLoading ? 0.7 : 1,
-              cursor: isLoading ? 'not-allowed' : 'pointer'
+              opacity: isLoading || hasValidationErrors() ? 0.7 : 1,
+              cursor: isLoading || hasValidationErrors() ? 'not-allowed' : 'pointer'
             }}
-            disabled={isLoading}
+            disabled={isLoading || hasValidationErrors()}
           >
             {isLoading ? 'Signing in...' : 'Continue'}
           </button>
