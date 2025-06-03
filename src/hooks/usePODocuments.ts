@@ -1,0 +1,163 @@
+import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
+import {
+    PODocumentType,
+    uploadPODocument,
+    getPODocumentViewUrl,
+    listPODocuments,
+    DocumentMetadata,
+    getPODocumentDownload
+} from '@/api/purchaseOrders';
+import axiosInstance from '@/api/axios';
+import ENDPOINTS from '@/api/endpoints';
+
+interface UsePODocumentsReturn {
+    // Document list state
+    documents: DocumentMetadata[];
+    isLoadingDocuments: boolean;
+    isUploading: boolean;
+    isDownloading: boolean;
+    isGettingViewUrl: boolean;
+    error: Error | null;
+
+    // Document operations
+    uploadDocument: (purchaseOrderid: string, file: File, docType: PODocumentType) => Promise<void>;
+    downloadDocument: (documentId: string) => Promise<void>;
+    getViewUrl: (documentId: string) => Promise<string>;
+    refreshDocuments: (purchaseOrderid: string) => Promise<void>;
+}
+
+// Maximum file size in bytes (25MB as per backend)
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+
+export const usePODocuments = (poId: string): UsePODocumentsReturn => {
+    const [documents, setDocuments] = useState<DocumentMetadata[]>([]);
+    const [isLoadingDocuments, setIsLoadingDocuments] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+    const [isDownloading, setIsDownloading] = useState(false);
+    const [isGettingViewUrl, setIsGettingViewUrl] = useState(false);
+    const [error, setError] = useState<Error | null>(null);
+
+    // Validate file before upload
+    const validateFile = (file: File): void => {
+        if (file.type !== 'application/pdf') {
+            throw new Error('Only PDF files are allowed');
+        }
+        if (file.size > MAX_FILE_SIZE) {
+            throw new Error('File size must be less than 25MB');
+        }
+    };
+
+    // Fetch documents for the purchase order
+    const fetchDocuments = useCallback(async (purchaseOrderid: string) => {
+        try {
+            setIsLoadingDocuments(true);
+            setError(null);
+            const docs = await listPODocuments(purchaseOrderid || poId);
+            setDocuments(docs);
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('Failed to fetch documents'));
+            toast.error('Failed to fetch documents');
+        } finally {
+            setIsLoadingDocuments(false);
+        }
+    }, [poId]);
+
+    // Upload a document
+    const uploadDocument = useCallback(async (purchaseOrderid: string, file: File, docType: PODocumentType) => {
+        try {
+            validateFile(file);
+            setIsUploading(true);
+            setError(null);
+            
+            const uploadToast = toast.loading('Uploading PDF document...');
+            
+            await uploadPODocument(purchaseOrderid, docType, file);
+            
+            toast.success('PDF document uploaded successfully', {
+                id: uploadToast
+            });
+            
+            //await fetchDocuments(poId);
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Failed to upload document';
+            setError(err instanceof Error ? err : new Error(errorMessage));
+            
+            if (errorMessage.includes('Only PDF files are allowed')) {
+                toast.error('Please select a PDF file');
+            } else if (errorMessage.includes('File size must be less than 25MB')) {
+                toast.error('File size must be less than 25MB');
+            } else {
+                toast.error('Failed to upload document');
+            }
+        } finally {
+            setIsUploading(false);
+        }
+    }, [poId, fetchDocuments]);
+
+    // Download a document
+    const downloadDocument = useCallback(async (documentId: string) => {
+        try {
+            setIsDownloading(true);
+            setError(null);
+            
+            // Get the document metadata first to get the filename
+            const doc = documents.find(d => d.id === documentId);
+            if (!doc) {
+                throw new Error('Document not found');
+            }
+            
+            const response = await getPODocumentDownload(documentId);
+            
+            // Create a blob from the response data
+            const blob = new Blob([response], { type: 'application/pdf' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank';
+            // Set the filename for download
+            link.download = doc.fileName || `document-${documentId}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Clean up the object URL
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('Failed to download PDF document'));
+            toast.error('Failed to download PDF document');
+        } finally {
+            setIsDownloading(false);
+        }
+    }, [documents]);
+
+    // Get a view URL for a document
+    const getViewUrl = useCallback(async (documentId: string): Promise<string> => {
+        try {
+            setIsGettingViewUrl(true);
+            setError(null);
+            const viewUrl = await getPODocumentViewUrl(documentId);
+            return viewUrl;
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('Failed to get PDF document view URL'));
+            toast.error('Failed to get PDF document view URL');
+            throw err;
+        } finally {
+            setIsGettingViewUrl(false);
+        }
+    }, []);
+
+    return {
+        documents,
+        isLoadingDocuments,
+        isUploading,
+        isDownloading,
+        isGettingViewUrl,
+        error,
+        uploadDocument,
+        downloadDocument,
+        getViewUrl,
+        refreshDocuments: fetchDocuments
+    };
+}; 

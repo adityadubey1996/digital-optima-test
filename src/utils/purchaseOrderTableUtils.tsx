@@ -2,7 +2,7 @@ import React from 'react';
 import { formatDateToMMDDYYYY } from './dateUtils';
 import { TransformedPurchaseOrder } from '../types/purchaseOrder';
 
-export const transformPurchaseOrderData = (purchaseOrders: TransformedPurchaseOrder[]) => {
+export const transformPurchaseOrderData = (purchaseOrders: any[]) => {
     return purchaseOrders?.map(order => ({
         ...order,
         key: order.id,
@@ -60,7 +60,7 @@ export const getPurchaseOrderColumns = () => [
         accessor: 'status',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
             <span className={`capitalize ${row?.status === 'accepted' ? 'text-green-600' : 'text-yellow-600'}`}>
-                {row?.status || 'N/A'}
+                {row?.po_status || 'N/A'}
             </span>
         )
     },

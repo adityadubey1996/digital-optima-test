@@ -1,7 +1,7 @@
 "use client"
 
 import { useTheme } from "@/context/ThemeContext"
-import { Download, Eye } from "lucide-react"
+import { Download, Eye, Loader2 } from "lucide-react"
 import Paper from "@/assets/paper.svg"
 import { useIsMobile } from "@/hooks/useMobile"
 
@@ -16,6 +16,7 @@ interface DocumentItem {
 interface DocumentListProps {
     documents?: DocumentItem[]
     maxHeight?: string
+    isLoading?: boolean
     styles?: {
         backgroundColor?: string
         textColor?: string
@@ -60,6 +61,7 @@ interface DocumentListProps {
             container?: string
             iconContainer?: string
         }
+        disabledOpacity?: string
     }
     showIcons?: boolean
     showSubmittedText?: boolean
@@ -109,6 +111,7 @@ const defaultStyles = {
         container: "1rem",
         iconContainer: "0.625rem",
     },
+    disabledOpacity: "0.6",
 }
 
 export default function DocumentList({
@@ -121,6 +124,7 @@ export default function DocumentList({
     styles = {},
     showIcons = false,
     showSubmittedText = true,
+    isLoading = false,
 }: DocumentListProps) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -161,9 +165,16 @@ export default function DocumentList({
                 maxHeight,
                 overflow: "auto",
                 fontFamily: theme.fonts.family,
+                opacity: isLoading ? mergedStyles.disabledOpacity : "1",
+                pointerEvents: isLoading ? "none" : "auto",
             }}
             className="scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent"
         >
+            {isLoading && (
+                <div className="flex justify-center items-center py-4">
+                    <Loader2 className="animate-spin" size={24} color={mergedStyles.iconColor} />
+                </div>
+            )}
             <div className="flex flex-col">
                 {documents.map((doc, index) => (
                     <div
@@ -172,6 +183,7 @@ export default function DocumentList({
                         style={{
                             padding: mergedStyles.padding.item,
                             borderBottom: index !== documents.length - 1 ? `1px solid ${mergedStyles.borderColor}` : "none",
+                            cursor: isLoading ? "not-allowed" : "default",
                         }}
                     >
                         {/* Left section with icon and text */}
@@ -210,28 +222,36 @@ export default function DocumentList({
                             {showIcons ? (
                                 <>
                                     <div
-                                        onClick={doc.onDownload}
+                                        onClick={isLoading ? undefined : doc.onDownload}
                                         style={{
                                             backgroundColor: mergedStyles.buttonBackground,
                                             padding: mergedStyles.padding.iconContainer,
                                             borderRadius: mergedStyles.borderRadius.iconContainer,
-                                            cursor: "pointer",
+                                            cursor: isLoading ? "not-allowed" : "pointer",
                                         }}
                                         className="hover:opacity-80 transition-opacity"
                                     >
-                                        <Download size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        {isLoading ? (
+                                            <Loader2 className="animate-spin" size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        ) : (
+                                            <Download size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        )}
                                     </div>
                                     <div
-                                        onClick={doc.onView}
+                                        onClick={isLoading ? undefined : doc.onView}
                                         style={{
                                             backgroundColor: mergedStyles.buttonBackground,
                                             padding: mergedStyles.padding.iconContainer,
                                             borderRadius: mergedStyles.borderRadius.iconContainer,
-                                            cursor: "pointer",
+                                            cursor: isLoading ? "not-allowed" : "pointer",
                                         }}
                                         className="hover:opacity-80 transition-opacity"
                                     >
-                                        <Eye size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        {isLoading ? (
+                                            <Loader2 className="animate-spin" size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        ) : (
+                                            <Eye size={isMobile ? 18 : 20} color={mergedStyles.iconColor} />
+                                        )}
                                     </div>
                                 </>
                             ) : (

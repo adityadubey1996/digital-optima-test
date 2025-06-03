@@ -19,7 +19,10 @@ const AuthGuard = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
 
   // If user is authenticated, redirect to appropriate home page
-  if (isAuthenticated) {
+  // But only if we're not in the middle of signup/login process
+  if (isAuthenticated && 
+      !location.pathname.includes('/signup') && 
+      !location.pathname.includes('/login')) {
     // For SUPER_ADMIN and TENANT_ADMIN, allow access to all pages except auth pages
     if (userRole === ROLES.SUPER_ADMIN || userRole === ROLES.TENANT_ADMIN) {
       // Allow access to all other pages

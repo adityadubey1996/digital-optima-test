@@ -3,6 +3,13 @@ const ENDPOINTS = {
     tenants: '/tenants',
     purchaseOrders: '/purchase-orders',
     logistics: '/logistic/timeline',
+    // Document endpoints
+    files: {
+        upload: '/documents/upload',
+        list: '/documents/purchase-order/:purchaseOrderId',
+        download: '/documents/download/:documentId',
+        view: '/documents/url/:documentId'
+    }
 }
 
 export default ENDPOINTS;

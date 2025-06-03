@@ -103,7 +103,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Separate effect for handling redirects
   useEffect(() => {
-    if (state.isAuthenticated && location.pathname.startsWith('/auth') && !isAdmin) {
+    // Only redirect if we're on an auth route AND not on the signup success page
+    if (state.isAuthenticated && 
+        location.pathname.startsWith('/auth') && 
+        !isAdmin && 
+        !location.pathname.includes('/signup/success')) {
       const redirectPath = (() => {
         switch (state.userRole) {
           case ROLES.BUYER:

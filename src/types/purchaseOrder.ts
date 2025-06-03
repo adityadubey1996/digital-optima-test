@@ -75,6 +75,8 @@ export interface POActionPayload {
     notes: string;
     vendorId?: string;
     buyerId?: string;
+    shipByDate?: string;
+    dateBooked?: string;
 }
 
 export interface POActionResponse {
@@ -83,4 +85,4 @@ export interface POActionResponse {
     data?: any;
 }
 
-export type POActionType = 'approve' | 'reject'; 
+export type POActionType = 'approve' | 'reject' | 'book_cargo' | 'book'; 

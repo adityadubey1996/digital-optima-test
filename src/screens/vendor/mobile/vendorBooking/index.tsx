@@ -21,12 +21,41 @@ import VendorOptions from '@/components/mobile/VendorOptionsMobile'
 import ExampleScrollableTable from '@/components/desktop/DataChartForShipper'
 import { DataTableForPo } from './CargoReadyDateBooking'
 import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
+import { UrgentDataTableForPo } from "./UrgentCargoReadyDateBooking"
+import { useEffect } from "react"
+import { useState } from "react"
+import { PurchaseOrderTimeline } from "@/api/purchaseOrders"
+import { useAuth } from "@/context/AuthContext"
+import { useShipDate } from "@/context/ShipDateContext"
+import { PendingDataTableForPo } from "./PendingCargoReadyDateBooking"
 
 
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const { selectedDate } = useShipDate()
+    const { userId } = useAuth()
+    const [timelineData, setTimelineData] = useState<any>(null)
+
+    useEffect(() => {
+        const fetchTimelineData = async () => {
+            try {
+                const response = await PurchaseOrderTimeline({
+                    "givenDate": selectedDate
+                });
+                setTimelineData(response?.data);
+            } catch (error) {
+                console.error('Error fetching timeline data:', error);
+            }
+        };
+
+        if (userId) {
+            fetchTimelineData();
+        }
+    }, [userId, selectedDate]);
+
+    console.log('timelineData', timelineData)
 
     return (
         <DashboardLayout subtitle="Cargo Ready Date Booking" title="Vendor">
@@ -92,9 +121,7 @@ export default function Home() {
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
                         <DataTableForPo />
-                        <div style={{ display: 'flex', justifyContent: "center" }}>
-                            <AcceptRejectButton />
-                        </div>
+                       
                     </div>
 
                 </div>
@@ -115,10 +142,7 @@ export default function Home() {
                             colorTheme={theme.colors.redHeaderText}
                         />
                     </div>
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
-                    </div>
+                   <UrgentDataTableForPo timelineData={timelineData} />
 
                 </div>
 
@@ -138,11 +162,7 @@ export default function Home() {
                             colorTheme={theme.colors.yellowHeaderText}
                         />
                     </div>
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
-
-                    </div>
+                   <PendingDataTableForPo timelineData={timelineData} />
 
                 </div>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { useState, useEffect } from "react"
 import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import GenericInput from "../ui/InputField"
@@ -17,6 +18,12 @@ import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
+import { usePODocuments } from '@/hooks/usePODocuments'
+import { toast } from 'react-hot-toast'
+import { PODocumentType } from "@/api/purchaseOrders"
+import { format } from 'date-fns'
+import { useBookingWindow } from '@/hooks/useBookingWindow'
+import { useShipDate } from '@/context/ShipDateContext'
 
 interface ProductData {
     id: number
@@ -32,6 +39,7 @@ interface ProductData {
     price: number
     inStock: boolean
     lastUpdated: string
+    purchseOrderId?: string
     onApprove?: (data: any) => void
     onReject?: (data: any) => void
 }
@@ -52,6 +60,8 @@ interface ExampleScrollableTableProps {
     isLoading?: boolean;
     onApprove?: (row: any) => void;
     onReject?: (row: any) => void;
+    availableDates?: Date[];
+    blockedDates?: Date[];
 }
 
 const columns = [
@@ -84,6 +94,7 @@ const generateRandomData = (): ProductData => ({
     weight: Math.floor(Math.random() * 500) + 100,
     price: Math.floor(Math.random() * 100) + 20,
     inStock: Math.random() > 0.3,
+    purchseOrderId: '6832b9f2c3dab88ea871358f',
     lastUpdated: new Date(Date.now() - Math.floor(Math.random() * 10000000000))
         .toISOString()
         .split("T")[0]
@@ -105,10 +116,25 @@ export default function ExampleScrollableTable({
     onSelectionChange,
     isLoading = false,
     onApprove,
-    onReject
+    onReject,
+
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
+    const { selectedDate } = useShipDate()
+    const { getAvailableDates, getBlockedDates } = useBookingWindow()
+    const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: documentsLoading, isUploading, isDownloading, } = usePODocuments('')
+
+    // Calculate available and blocked dates using the hook
+    const availableDates = React.useMemo(() => {
+      
+        return getAvailableDates(new Date(selectedDate));
+    }, [selectedDate, getAvailableDates]);
+
+    const blockedDates = React.useMemo(() => {
+       
+        return getBlockedDates(new Date(selectedDate));
+    }, [selectedDate, getBlockedDates]);
 
     const [tableData, setTableData] = useState<any[]>([]);
     const [selectedRows, setSelectedRows] = useState<any[]>([]);
@@ -117,12 +143,13 @@ export default function ExampleScrollableTable({
     const [openedRow, setOpenedRow] = useState<any>(null);
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
-    const [selectionMode, setSelectionMode] = useState<SelectionMode>("range");
+    const [selectionMode, setSelectionMode] = useState<SelectionMode>("single");
+    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
     const [isDocumentListupload, setIsDocumentListupload] = useState(false);
     const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
     const [isRequestAir, setIsrequestAir] = useState(false);
     const [uploadPackinglistModal, setUploadPackinglistModal] = useState(false);
-
+  
     useEffect(() => {
         if ((data && data.length > 0 && (!columns || columns.length === 0)) || (!data && columns && columns.length > 0)) {
             return;
@@ -133,6 +160,12 @@ export default function ExampleScrollableTable({
         const transformedData = data && data.length > 0 ? data : Array(20).fill(null).map(generateRandomData);
         setTableData(transformedData);
     }, [data, columns]);
+
+    useEffect(() => {
+        if(!isDocumentListupload) {
+            document.body.removeAttribute("style");
+        }
+      }, [isDocumentListupload]);
 
     const handleRowChange = (updatedRow: any) => {
         setTableData((prevData) =>
@@ -175,30 +208,36 @@ export default function ExampleScrollableTable({
         onSelectionChange?.(selected);
     };
 
-    const availableDates = [
-        new Date(2025, 1, 10),
-        new Date(2025, 1, 11),
-        new Date(2025, 1, 12),
-        new Date(2025, 1, 15),
-        new Date(2025, 1, 16),
-        new Date(2025, 1, 17),
-        new Date(2025, 1, 18),
-        new Date(2025, 1, 21),
-        new Date(2025, 1, 22),
-        new Date(2025, 1, 24),
-        new Date(2025, 1, 25),
-        new Date(2025, 1, 26),
-    ];
+    const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
+        if (!selectedPoId) return;
+        try {
+            await uploadDocument(selectedPoId, file, documentType);
+            toast.success('Document uploaded successfully');
+            // setIsDocumentListupload(false);
+            await refreshDocuments(selectedPoId);
+        } catch (error) {
+            toast.error('Failed to upload document');
+            console.error('Upload error:', error);
+        }
+    };
 
-    const blockedDates = [
-        new Date(2025, 1, 13),
-        new Date(2025, 1, 14),
-        new Date(2025, 1, 19),
-        new Date(2025, 1, 20),
-        new Date(2025, 1, 23),
-        new Date(2025, 1, 27),
-        new Date(2025, 1, 28),
-    ];
+    const handleDocumentDownload = async (documentId: string) => {
+        if (!selectedPoId) return;
+        try {
+            await downloadDocument(documentId);
+        } catch (error) {
+            toast.error('Failed to download document');
+            console.error('Download error:', error);
+        }
+    };
+
+    const handleSubmitDocsClick = async (row: any) => {
+        const { purchseOrderId } = row;
+        setOpenedRow(row)
+        setIsDocumentListupload(true)
+        setSelectedPoId(purchseOrderId)
+        refreshDocuments(purchseOrderId);
+    };
 
     if (isLoading) {
         return <FullPageSpinner message="Loading data..." />;
@@ -209,7 +248,7 @@ export default function ExampleScrollableTable({
     }
 
     if (data && data.length === 0) {
-        return <div>No data available.</div>;
+        return <div className="bg-white rounded-lg shadow p-6">No data available.</div>;
     }
     console.log('columns',columns)
 
@@ -225,47 +264,55 @@ export default function ExampleScrollableTable({
             <ScrollableDataTable
                 columns={columns && columns.length > 0 ? columns : columns as any}
                 data={tableData.map((data: any) => ({
-                    ...data,
-                    onApprove: () => handleApprove(data),
-                    onReject: () => handleReject(data),
-                    View: (row: any) => {
-                        console.log('Viewefdsfsdfsd', row)
-                        setOpenedRow(row)
-                    },
-                    Download: (row: any) => {
-                        console.log('Downloadfsdfsdf', row)
-                        setOpenedRow(row)
-                    },
-                    SubmitDocs: (row: any) => {
-                        console.log('SubmitDocs', row)
-                        setOpenedRow(row)
-                        setIsDocumentListupload(true)
-                    },
-                    PrintSSCC: (row: any) => {
-                        console.log('PrintSSCC', row)
-                        setOpenedRow(row)
-                        setIsCreateLabelModalComponent(true)
-                    },
-                    RequestAirShipment: (row: any) => {
-                        console.log('RequestAirShipment', row)
-                        setOpenedRow(row)
-                        setIsrequestAir(true)
-                    },
-                    UploadPackingList: (row: any) => {
-                        console.log('UploadPackingList', row)
-                        setOpenedRow(row)
-                        setUploadPackinglistModal(true)
-                    },
-                    BookCargo: (row: any) => {
-                        console.log('BookCargo', row)
-                        setOpenedRow(row)
-                        if (selectedRows.length > 1) {
-                            setIsMultiplBookingModalOpen(true)
-                        }
-                        else {
-                            setIsBookCargoModalOpen(true)
-                        }
-                    },
+                    
+                        ...data, onApprove: (row: any) => {
+                            console.log('onApprovedsfsdfsfsdfsdfsdfs', row)
+                            setOpenedRow(row)
+                            setShowAcceptModel(true)
+                        },
+                        onReject: (row: any) => {
+                            console.log('onRejectsdfsdfsdfsdfsdfds', row)
+                            setOpenedRow(row)
+                            setShowRejectModel(true)
+                        },
+                        View: (row: any) => {
+                            console.log('Viewefdsfsdfsd', row)
+                            setOpenedRow(row)
+                        },
+                        Download: (row: any) => {
+                            console.log('Downloadfsdfsdf', row)
+                            setOpenedRow(row)
+                        },
+                        SubmitDocs: (row: any) => {
+                            console.log('SubmitDocs', row)
+                            handleSubmitDocsClick(row)
+                        },
+                        PrintSSCC: (row: any) => {
+                            console.log('PrintSSCC', row)
+                            setOpenedRow(row)
+                            setIsCreateLabelModalComponent(true)
+                        },
+                        RequestAirShipment: (row: any) => {
+                            console.log('RequestAirShipment', row)
+                            setOpenedRow(row)
+                            setIsrequestAir(true)
+                        },
+                        UploadPackingList: (row: any) => {
+                            console.log('UploadPackingList', row)
+                            setOpenedRow(row)
+                            setUploadPackinglistModal(true)
+                        },
+                        BookCargo: (row: any) => {
+                            console.log('BookCargo', row)
+                            setOpenedRow(row)
+                            if (selectedRows.length > 1) {
+                                setIsMultiplBookingModalOpen(true)
+                            }
+                            else {
+                                setIsBookCargoModalOpen(true)
+                            }
+                        },
+                    
                 }))}
                 height={height}
                 width="100%"
@@ -345,10 +392,24 @@ export default function ExampleScrollableTable({
                     isOpen={isBookCargoModalOpen}
                     onClose={() => setIsBookCargoModalOpen(false)}
                     onConfirm={(date: any) => {
-                        console.log("Selected date:", date)
-                        setIsBookCargoModalOpen(false)
+                        if (openedRow) {
+                            onApprove?.({ 
+                                ...openedRow, 
+                                comment: `Cargo ready date set to ${format(date, 'dd MMM yy')}`,
+                                cargoReadyDate: date
+                            });
+                        }
+                        setIsBookCargoModalOpen(false);
                     }}
-                    poNumber="284639525"
+                    poNumber={openedRow?.name || ""}
+                  
+                    onReject={() => {
+                        onReject?.({
+                            ...openedRow,
+                            comment: 'Cargo booking cancelled'
+                        });
+                        setIsBookCargoModalOpen(false);
+                    }}
                     mode={selectionMode}
                     availableDates={availableDates}
                     blockedDates={blockedDates}
@@ -360,16 +421,49 @@ export default function ExampleScrollableTable({
                     isOpen={isMultiplBookingModalOpen}
                     onClose={() => setIsMultiplBookingModalOpen(false)}
                     onConfirm={(date: any) => {
-                        console.log("Selected date:", date)
-                        setIsMultiplBookingModalOpen(false)
+                        console.log('date from here',date)
+                        if (selectedRows.length > 0) {
+                            selectedRows.forEach(row => {
+                                onApprove?.({
+                                    ...row,
+                                    comment: `Cargo ready date set to ${format(date, 'dd MMM yy')}`,
+                                    cargoReadyDate: date
+                                });
+                            });
+                        }
+                        setIsMultiplBookingModalOpen(false);
                     }}
-                    poNumber="284639525"
+                    onReject={() => {
+                        if (selectedRows.length > 0) {
+                            selectedRows.forEach(row => {
+                                onReject?.({
+                                    ...row,
+                                    comment: 'Cargo booking cancelled'
+                                });
+                            });
+                        }
+                    }}
+                    poNumber={selectedRows.map(row => row.name).join(", ")}
                     mode={selectionMode}
                     availableDates={availableDates}
-                    blockedDates={blockedDates} />
+                    blockedDates={blockedDates}
+                    selectedRows={selectedRows}
+                />
             )}
             {isDocumentListupload && (
-                <DocumentsDialogExample open={isDocumentListupload} setOpen={setIsDocumentListupload} showDownloadButton={showDownloadButton} />
+                <DocumentsDialogExample 
+                    open={isDocumentListupload} 
+                    setOpen={setIsDocumentListupload}
+                    poId={selectedPoId}
+                    documents={documents}
+                    onUpload={handleDocumentUpload}
+                    onDownload={handleDocumentDownload}
+                    loading={documentsLoading}
+                    setSelectedPoId={(v) => setSelectedPoId(v)}
+                    isUploading={isUploading}
+                    isDownloading={isDownloading}
+                    showDownloadButton={true}
+                />
             )}
 
             {isCreateLabelModalComponent && (

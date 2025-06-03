@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
@@ -11,6 +11,8 @@ import { Calendar } from "@/components/ui/calendar"
 import { useTheme } from "@/context/ThemeContext"
 import AcceptRejectButton from "./AcceptRejectButton"
 import { format } from "date-fns"
+import { useShipDate } from "@/context/ShipDateContext"
+import { useBookingWindow } from "@/hooks/useBookingWindow"
 interface OrderHeaderProps {
     poNumber: string
     buyer?: string
@@ -36,6 +38,9 @@ interface OrderHeaderProps {
         actionButtonTextColor?: string
     },
     ActionButtonText?: string
+    setSelectedDateForParent?: (date: Date) => void
+    onApproveClickFromCalender?: () => void
+    onRejectClickFromCalender?: () => void
 }
 
 export default function OrderHeader({
@@ -49,35 +54,33 @@ export default function OrderHeader({
     onAction,
     styles = {},
     ActionButtonText,
+    setSelectedDateForParent,
+    onApproveClickFromCalender,
+    onRejectClickFromCalender
 }: OrderHeaderProps) {
     const { theme } = useTheme()
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
-    const availableDates = [
-        new Date(2025, 1, 10),
-        new Date(2025, 1, 11),
-        new Date(2025, 1, 12),
-        new Date(2025, 1, 15),
-        new Date(2025, 1, 16),
-        new Date(2025, 1, 17),
-        new Date(2025, 1, 18),
-        new Date(2025, 1, 21),
-        new Date(2025, 1, 22),
-        new Date(2025, 1, 24),
-        new Date(2025, 1, 25),
-        new Date(2025, 1, 26),
-    ]
+    const { selectedDate } = useShipDate()
+    const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
 
-    const blockedDates = [
-        new Date(2025, 1, 13),
-        new Date(2025, 1, 14),
-        new Date(2025, 1, 19),
-        new Date(2025, 1, 20),
-        new Date(2025, 1, 23),
-        new Date(2025, 1, 27),
-        new Date(2025, 1, 28),
-    ]
+    // Calculate available and blocked dates based on ship-by-date
+    const { availableDates, blockedDates } = useMemo(() => {
+        if (!selectedDate) return { availableDates: [], blockedDates: [] };
+
+        const shipByDate = new Date(selectedDate);
+        return {
+            availableDates: getAvailableDates(shipByDate),
+            blockedDates: getBlockedDates(shipByDate)
+        };
+    }, [selectedDate, getAvailableDates, getBlockedDates]);
+
+    useEffect(() => {
+        if (singleDate) {
+            setSelectedDateForParent?.(singleDate)
+        }
+    }, [singleDate])
     const {
         backgroundColor = "#E8EEFF",
         textColor = "#1E1E1E",
@@ -183,10 +186,11 @@ export default function OrderHeader({
 
 
                     </div>
+                    {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
-                        <AcceptRejectButton />
+                        <AcceptRejectButton onApproveClick={onApproveClickFromCalender} onRejectClick={onRejectClickFromCalender} />
                     </div>
-
+                 )}
                 </div>
             </div>
 

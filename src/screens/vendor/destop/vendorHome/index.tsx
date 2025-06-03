@@ -31,6 +31,8 @@ import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import ActivePurchaseOrders from './ActivePurchaseOrders'
+import UrgentBookingTable from './UrgentBookingTable'
+import PendingBookingTable from './PendingBookingTable'
 
 type StatusType = "error" | "success" | "warning";
 
@@ -41,7 +43,7 @@ export default function Home() {
     const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
-  const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { formatShipByDate, updateShipByDate } = useShipDate()
     const { userId, isLoading: isAuthLoading } = useAuth();
     const initialFilters = useMemo(() => ({
         vendorId: userId || undefined,
@@ -232,13 +234,9 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
+                                <UrgentBookingTable timelineData={timeLineData} />
                             </div>
-
                         </div>
-
-
                     </section>
 
                     <section className="mb-2">
@@ -254,13 +252,9 @@ export default function Home() {
                                 colorTheme={theme.colors.yellowHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <DataChart height="400px" actionFlag={"ship_by_date_booking"} />
-
+                                <PendingBookingTable timelineData={timeLineData} />
                             </div>
-
                         </div>
-
-
                     </section>
 
                     <section className="mb-2">

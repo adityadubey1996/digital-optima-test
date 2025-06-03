@@ -1,7 +1,11 @@
 import axiosInstance from '@/api/axios';
 import ENDPOINTS from '@/api/endpoints';
 import { ROLES } from '@/constants/roles';
-import { POActionType, POActionPayload, POActionResponse } from '@/types/purchaseOrder';
+import {  POActionPayload, POActionResponse } from '@/types/purchaseOrder';
+import { format } from 'date-fns';
+
+// Update POActionType to include book_cargo
+export type POActionType = 'approve' | 'reject' | 'book_cargo' | 'book';
 
 // Utility functions
 export const createPOActionPayload = (
@@ -28,7 +32,7 @@ export const handlePOAction = async (
 
         return {
             success: true,
-            message: `${action === 'approve' ? 'Approved' : 'Rejected'} purchase order successfully`,
+            message: `${action === 'approve' ? 'Approved' : action === 'reject' ? 'Rejected' : 'Booked cargo for'} purchase order successfully`,
             data: response.data
         };
     } catch (error) {
@@ -48,6 +52,17 @@ export const approvePurchaseOrder = async (
     return handlePOAction(poOdooId, 'approve', payload);
 };
 
+// Specific action handlers
+export const bookPurchaseOrder = async (
+    poOdooId: string,
+    notes: string,
+    userId: string,
+    userRole: string
+): Promise<POActionResponse> => {
+    const payload = createPOActionPayload(notes, userId, userRole);
+    return handlePOAction(poOdooId, 'book', payload);
+};
+
 export const rejectPurchaseOrder = async (
     poId: string,
     notes: string,
@@ -56,4 +71,25 @@ export const rejectPurchaseOrder = async (
 ): Promise<POActionResponse> => {
     const payload = createPOActionPayload(notes, userId, userRole);
     return handlePOAction(poId, 'reject', payload);
-}; 
+};
+
+interface CargoBookingPayload {
+    shipByDate: string;
+    dateBooked: string;
+    notes?: string;
+}
+
+export const bookCargoPurchaseOrder = async (
+    poOdooId: string,
+    payload: CargoBookingPayload,
+    userId: string,
+    userRole: string
+): Promise<POActionResponse> => {
+    const actionPayload = {
+        ...createPOActionPayload(payload.notes || '', userId, userRole),
+        shipByDate: payload.shipByDate,
+        dateBooked: payload.dateBooked
+    };
+    return handlePOAction(poOdooId, 'book', actionPayload);
+};
+
