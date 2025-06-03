@@ -8,8 +8,10 @@ import { useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
+import moment from 'moment';
 import { useShipDate } from "@/context/ShipDateContext";
 import "react-day-picker/dist/style.css";
+
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
 
 export default function StatusDashboard({ ImportPoButton = false, showAddPoButton = true, showShipByDate = true, loggedInAstext = "Buyer" }: { ImportPoButton?: boolean, showAddPoButton?: boolean, showShipByDate?: boolean, loggedInAstext?: string }) {
@@ -28,12 +30,21 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
     const CARD_HEIGHT = useResponsiveSize(80, 120);            // Card height scales from 180px to 220px
 
     const [isEditing, setIsEditing] = useState(false);
+    const [remainDate, setRemainDate] = useState(0);
+
     // const [selectedDate, setSelectedDate] = useState(new Date()); // 4 Mar 25
     const { selectedDate,setSelectedDate } = useShipDate();
 
     const handleDateSelect =  (date: Date | undefined)=> {
         if (date) {
             const isoDate = date.toISOString();
+
+            const currentDate = moment(); // now
+
+const diffInDays = moment(isoDate).diff(currentDate, 'days');
+console.log(`Difference in days: ${diffInDays}`);
+
+            setRemainDate(diffInDays); // Calculate remaining days
             setSelectedDate(new Date(isoDate));
             setIsEditing(false);
         }
@@ -165,7 +176,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                     fontSize: theme.fonts.web.buyerHomePage.statusCard.calendarDate.size,
                                 }}
                             >
-                                14 days
+                                {remainDate} days
                             </span>{" "}
                             to Ship-by-Date
                         </p>
