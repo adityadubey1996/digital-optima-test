@@ -24,10 +24,10 @@ useEffect(() => {
         );
         const total = findtheOverallCount.otherCount + findtheOverallCount.group1Count;
 
-         let avg = total > 0
+         let avg:any = total > 0
             ? (findtheOverallCount.otherCount / total) * 100
             : 0;
-            setProgressPercentage(avg)
+            setProgressPercentage(avg.toFixed(1))
             // setProgressPercentage(10)
 
         // progressPercentage = 10;
