@@ -37,12 +37,21 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
-            const isoDate = date.toISOString();
 
-            const currentDate = moment(); // now
+            const newDate = new Date(date);
+            newDate.setDate(newDate.getDate() + 1); // Add 1 day
+            newDate.setHours(23, 50, 50, 0);
+
+            // const isoDate = newDate.toISOString();
+            const isoDate = moment.utc(date)
+                .add(1, 'day')
+                .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+                .toISOString();
+            // const selectedMoment = moment(date).startOf('day');
+            const currentDate = moment().startOf('day'); // now
 
             const diffInDays = moment(isoDate).diff(currentDate, 'days');
-            console.log(`asdas in days: ${diffInDays}`,isoDate);
+            console.log(newDate, `asdas in days: ${diffInDays}`, isoDate);
 
             setRemainDate(diffInDays); // Calculate remaining days
             setSelectedDate(new Date(isoDate));
