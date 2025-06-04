@@ -33,16 +33,16 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
     const [remainDate, setRemainDate] = useState(0);
 
     // const [selectedDate, setSelectedDate] = useState(new Date()); // 4 Mar 25
-    const { selectedDate,setSelectedDate } = useShipDate();
+    const { selectedDate, setSelectedDate } = useShipDate();
 
-    const handleDateSelect =  (date: Date | undefined)=> {
+    const handleDateSelect = (date: Date | undefined) => {
         if (date) {
             const isoDate = date.toISOString();
 
             const currentDate = moment(); // now
 
-const diffInDays = moment(isoDate).diff(currentDate, 'days');
-console.log(`Difference in days: ${diffInDays}`);
+            const diffInDays = moment(isoDate).diff(currentDate, 'days');
+            console.log(`asdas in days: ${diffInDays}`,isoDate);
 
             setRemainDate(diffInDays); // Calculate remaining days
             setSelectedDate(new Date(isoDate));
