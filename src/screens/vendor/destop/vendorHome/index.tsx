@@ -33,6 +33,7 @@ import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import ActivePurchaseOrders from './ActivePurchaseOrders'
 import UrgentBookingTable from './UrgentBookingTable'
 import PendingBookingTable from './PendingBookingTable'
+import moment from 'moment';
 
 type StatusType = "error" | "success" | "warning";
 
@@ -105,8 +106,13 @@ export default function Home() {
     useEffect(() => {
         setEnableView(false)
         //  if (timeLineData) return;
+        const isoDate = moment.utc(selectedDate)
+            .add(1, 'day')
+            .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+            .toISOString();
+
         PurchaseOrderTimeline({
-            "givenDate": selectedDate
+            "givenDate": isoDate
         }).then(response => {
             setTimelineData(response?.data);
             // getStatusCardValues();
@@ -116,6 +122,8 @@ export default function Home() {
             refresh();
         }
     }, [isAuthLoading, userId, selectedDate]);
+
+
 
 
 
@@ -131,38 +139,7 @@ export default function Home() {
     // Handle date range changes
 
 
-    // Update status card values based on purchase orders
-    // const getStatusCardValues = () => {
-    //     console.log(timeLineData, "timeLineData")
-    //     const goodToGo = (timeLineData) ? timeLineData[1]['otherCount'] : 0;
-    //     const pending = purchaseOrders.filter(po => po.status === 'pending').length;
-    //     const urgent = (timeLineData) ? timeLineData[1]['group1Count'] : 0;
-    //     setEnableView(true)
-    //     return [
-    //         {
-    //             value: goodToGo,
-    //             status: "success" as StatusType,
-    //             title: "Good To-go1",
-    //             subtitle: "",
-    //             width: "300px",
-    //         },
-    //         {
-    //             value: pending,
-    //             status: "warning" as StatusType,
-    //             title: "Pending",
-    //             subtitle: "",
-    //             width: "300px",
-    //         },
-    //         {
-    //             value: urgent,
-    //             status: "error" as StatusType,
-    //             title: "Urgent",
-    //             subtitle: "",
-    //             additionalInfo: `${urgent} PO's at risk Need Action`,
-    //             widthError: "520px",
-    //         },
-    //     ];
-    // };
+
 
     const [dateRange, setDateRange] = useState<[Date | undefined, Date | undefined]>([undefined, undefined])
     const availableDates = Array.from({ length: 30 }, (_, i) => addDays(new Date(), i));
@@ -206,22 +183,22 @@ export default function Home() {
                     {<section className="mb-0">
                         <StatusCardContainer cards={statusCards} />
                     </section>}
-   <section className="mb-0">
-                <div className="w-full max-w-7xl mx-auto p-4">
-                    <DocumentHeader
-                        Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Active Purchase Order for Ship-By-Date: "
-                        date={formatShipByDate(selectedDate, 'dd MMM yy')}
-                        dateColor='black'
-                        subtitle="Approve POs Ship-By-Date, Mode and Quantity"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => {}}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ActivePurchaseOrders />
-                    </div>
-                </div>
-            </section>
+                    <section className="mb-0">
+                        <div className="w-full max-w-7xl mx-auto p-4">
+                            <DocumentHeader
+                                Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Active Purchase Order for Ship-By-Date: "
+                                date={formatShipByDate(selectedDate, 'dd MMM yy')}
+                                dateColor='black'
+                                subtitle="Approve POs Ship-By-Date, Mode and Quantity"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => { }}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <ActivePurchaseOrders />
+                            </div>
+                        </div>
+                    </section>
 
                     <section className="mb-2">
                         <div className="w-full max-w-7xl mx-auto p-4"  >
@@ -235,7 +212,7 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <UrgentBookingTable timelineData={timeLineData} />
+                                {(EnableView) ? <UrgentBookingTable timelineData={timeLineData} /> : null}
                             </div>
                         </div>
                     </section>

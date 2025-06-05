@@ -38,22 +38,22 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
 
-//            const newDate = new Date(date);
-// newDate.setUTCDate(newDate.getUTCDate() + 1); // Add 1 day (in UTC)
-// newDate.setUTCHours(23, 50, 50, 0); // Set time in UTC
+            //            const newDate = new Date(date);
+            // newDate.setUTCDate(newDate.getUTCDate() + 1); // Add 1 day (in UTC)
+            // newDate.setUTCHours(23, 50, 50, 0); // Set time in UTC
 
-// const _isoDate = newDate.toISOString();
-// console.log(_isoDate,"_isoDate_isoDate");
+            // const _isoDate = newDate.toISOString();
+            // console.log(_isoDate,"_isoDate_isoDate");
 
-            // const isoDate = newDate.toISOString();
-            const isoDate = moment.utc(date)
-                .add(1, 'day')
-                .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
-                .toISOString();
-            // const selectedMoment = moment(date).startOf('day');
+            const isoDate = date.toISOString();
+            // const isoDate = moment.utc(date)
+            //     .add(1, 'day')
+            //     .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+            //     .toISOString();
+
             const currentDate = moment().startOf('day'); // now
 
-            const diffInDays = moment(isoDate).diff(currentDate, 'days');
+            const diffInDays = moment(isoDate).diff(currentDate, 'days')
             console.log(`asdas in days: ${diffInDays}`, isoDate);
 
             setRemainDate(diffInDays); // Calculate remaining days
