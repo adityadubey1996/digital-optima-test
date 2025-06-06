@@ -40,11 +40,13 @@ type StatusType = "error" | "success" | "warning";
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate();
-    const [timeLineData, setTimelineData] = useState(null)
+    // const [timeLineData, setTimelineData] = useState(null)
     const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
     const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { timeLineData, updateTheTimeLineValue } = useShipDate()
+
     const { userId, isLoading: isAuthLoading } = useAuth();
     const initialFilters = useMemo(() => ({
         vendorId: userId || undefined,
@@ -114,7 +116,7 @@ export default function Home() {
         PurchaseOrderTimeline({
             "givenDate": isoDate
         }).then(response => {
-            setTimelineData(response?.data);
+            updateTheTimeLineValue(response?.data);
             // getStatusCardValues();
         });
 
@@ -176,7 +178,7 @@ export default function Home() {
 
                     {/* Metrics Section Placeholder */}
                     <section className="mb-0">
-                        {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
+                        {(EnableView) ? <PoBookingCard data={null} /> : null}
                     </section>
 
                     {/* Tasks Section Placeholder */}
@@ -212,7 +214,7 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                {(EnableView) ? <UrgentBookingTable timelineData={timeLineData} /> : null}
+                                {(EnableView) ? <UrgentBookingTable data={null} /> : null}
                             </div>
                         </div>
                     </section>
