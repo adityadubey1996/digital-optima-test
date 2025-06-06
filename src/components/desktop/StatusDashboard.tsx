@@ -4,12 +4,14 @@ import { useTheme } from "../../context/ThemeContext" // Adjust the import path 
 import Ship from '@assets/Ship.svg';
 import CalendarIcon from '@assets/Calendar.svg';
 import useResponsiveSize from "@/hooks/useResponsiveSize";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import React, { useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import moment from 'moment';
 import { useShipDate } from "@/context/ShipDateContext";
+import { useUser } from "@/context/UserContext";
+import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
 import "react-day-picker/dist/style.css";
 
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
@@ -17,7 +19,8 @@ import "react-day-picker/dist/style.css";
 export default function StatusDashboard({ ImportPoButton = false, showAddPoButton = true, showShipByDate = true, loggedInAstext = "Buyer" }: { ImportPoButton?: boolean, showAddPoButton?: boolean, showShipByDate?: boolean, loggedInAstext?: string }) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-
+    const { profile } = useUser()
+    const location = useLocation()
     // const SHIP_BY_DATE_CARD_WIDTH = "350px";
     // const DAYS_TO_SHIP_CARD_WIDTH = "500px";
     // const PO_CARD_WIDTH = "160px";
@@ -50,6 +53,8 @@ console.log(`Difference in days: ${diffInDays}`);
         }
     };
 
+    console.log('StatusDashboard Debug - User Profile:', profile);
+
 
     return (
         <div className="w-full max-w-7xl mx-auto p-4" style={{ background: 'transparent', justifyContent: 'space-between', paddingBottom: '0px', paddingTop: '0px' }}>
@@ -67,6 +72,8 @@ console.log(`Difference in days: ${diffInDays}`);
                 <div>
 
                 </div>
+                <div>
+                {!isPathMatchingRole(location.pathname, profile?.role || '') && (
                 <p
                     style={{
                         color: theme.colors.textSecondary,
@@ -74,11 +81,25 @@ console.log(`Difference in days: ${diffInDays}`);
                         fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderLight.weight,
                     }}
                 >
-                    You are signed in as <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.size }}>
-                        {loggedInAstext}
 
+                    {"You are signed in as "}
+                    <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.size }}>
+                        {getRoleDisplayText(profile?.role || '')}
+                    </span>
+                </p>)}
+                <p
+                    style={{
+                        color: theme.colors.textSecondary,
+                        fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderLight.size,
+                        fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderLight.weight,
+                    }}
+                >
+                    {!isPathMatchingRole(location.pathname, profile?.role || '') ? "Now Displaying: " : "You are signed in as "}
+                    <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.size }}>
+                        {getRoleDisplayText(loggedInAstext)}
                     </span>
                 </p>
+                </div>
             </div>
 
             <div className="flex flex-row gap-4" style={{ flexWrap: 'wrap' }}>

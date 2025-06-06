@@ -1,11 +1,22 @@
 import axiosInstance from './axios';
 import ENDPOINTS from './endpoints';
 import { ActivePurchaseOrder, POActionPayload, POActionResponse, POActionType } from '@/types/purchaseOrder';
+import { ROLES } from '@/constants/roles';
 
 const BASE_URL = ENDPOINTS.purchaseOrders;
 
+// Helper function to conditionally include vendorId
+const getFiltersWithVendorId = (filters: any, role?: string, vendorId?: string) => {
+    if (role === ROLES.VENDOR && vendorId) {
+        return { ...filters, vendorId };
+    }else{
+        delete filters?.vendorId;
+    }
+    return filters;
+};
+
 // Get all purchase orders with filters
-export const getPurchaseOrders = async (filters?: {
+export const getPurchaseOrders = async (role: string, filters?: {
     page?: number;
     limit?: number;
     vendorId?: string;
@@ -25,7 +36,10 @@ export const getPurchaseOrders = async (filters?: {
     };
 }> => {
     try {
-        const response = await axiosInstance.get(BASE_URL, { params: filters });
+        console.log('role', role);
+        const filteredParams = getFiltersWithVendorId(filters, role, filters?.vendorId);
+        console.log('filteredParams', filteredParams);
+        const response = await axiosInstance.get(BASE_URL, { params: filteredParams });
         return response?.data || {};
     } catch (error) {
         console.error('Error fetching purchase orders:', error);
@@ -98,8 +112,8 @@ export const handlePurchaseOrderAction = async (
     }
 };
 
-export const getActivePurchaseOrders = async (vendorId: string, shipByDate?: string) => {
-    return getPurchaseOrders({
+export const getActivePurchaseOrders = async (role: string, vendorId: string, shipByDate?: string) => {
+    return getPurchaseOrders(role, {
         vendorId,
         limit: 20,
         section: 'active_purchase_orders',
@@ -107,17 +121,16 @@ export const getActivePurchaseOrders = async (vendorId: string, shipByDate?: str
     });
 };
 
-
-export const getChangeRequests = async (vendorId: string) => {
-    return getPurchaseOrders({
+export const getChangeRequests = async (role: string, vendorId: string) => {
+    return getPurchaseOrders(role, {
         vendorId,
         limit: 20,
         section: 'change_requests'
     });
 };
 
-export const getPendingBookings = async (vendorId: string) => {
-    return getPurchaseOrders({
+export const getPendingBookings = async (role: string, vendorId: string) => {
+    return getPurchaseOrders(role, {
         vendorId,
         limit: 20,
         section: 'pending_booking'
@@ -139,27 +152,25 @@ export const importPurchaseOrder = async (poId: string, payload: any) => {
 };
 
 // Get imported but not accepted purchase orders
-export const getImportedPurchaseOrders = async (vendorId: string, filters?: {
+export const getImportedPurchaseOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
-    
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'imported_purchase_orders',
         shipByDate: filters?.shipByDate,
-       
     });
 };
 
 // Get accepted but not booked purchase orders
-export const getAcceptedPurchaseOrders = async (vendorId: string, filters?: {
+export const getAcceptedPurchaseOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
     urgency?: 'urgent' | 'normal';
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -169,11 +180,11 @@ export const getAcceptedPurchaseOrders = async (vendorId: string, filters?: {
 };
 
 // Get urgent purchase orders by ship-by-date
-export const getUrgentShipByDateOrders = async (vendorId: string, filters?: {
+export const getUrgentShipByDateOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -183,11 +194,11 @@ export const getUrgentShipByDateOrders = async (vendorId: string, filters?: {
 };
 
 // Get pending purchase orders by ship-by-date
-export const getPendingShipByDateOrders = async (vendorId: string, filters?: {
+export const getPendingShipByDateOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -197,11 +208,11 @@ export const getPendingShipByDateOrders = async (vendorId: string, filters?: {
 };
 
 // Get all purchase orders by ship-by-date
-export const getPurchaseOrdersByShipByDate = async (vendorId: string, filters?: {
+export const getPurchaseOrdersByShipByDate = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -210,11 +221,11 @@ export const getPurchaseOrdersByShipByDate = async (vendorId: string, filters?: 
 };
 
 // Get urgent accepted but not booked purchase orders
-export const getUrgentAcceptedOrders = async (vendorId: string, filters?: {
+export const getUrgentAcceptedOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -224,11 +235,11 @@ export const getUrgentAcceptedOrders = async (vendorId: string, filters?: {
 };
 
 // Get pending accepted but not booked purchase orders
-export const getPendingAcceptedOrders = async (vendorId: string, filters?: {
+export const getPendingAcceptedOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'active_purchase_orders',
@@ -238,32 +249,29 @@ export const getPendingAcceptedOrders = async (vendorId: string, filters?: {
 };
 
 // Get all accepted but not booked purchase orders
-export const getAllAcceptedOrders = async (vendorId: string, filters?: {
+export const getAllAcceptedOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'accepted_purchase_orders',
         shipByDate: filters?.shipByDate
     });
-}; 
+};
 
-// Get all accepted but not booked purchase orders
-export const getAllRejectedOrders = async (vendorId: string, filters?: {
+// Get all rejected purchase orders
+export const getAllRejectedOrders = async (role: string, vendorId: string, filters?: {
     limit?: number;
     shipByDate?: string;
 }) => {
-    return getPurchaseOrders({
+    return getPurchaseOrders(role, {
         vendorId,
         limit: filters?.limit || 20,
         section: 'rejected_purchase_orders',
-       
     });
-}; 
-
-
+};
 
 export const PurchaseOrderTimeline = async (payload: any) => {
     // TODO: Remove hardcoded tenant ID after testing
@@ -360,4 +368,32 @@ export const listPODocuments = async (poId: string): Promise<DocumentMetadata[]>
         ENDPOINTS.files.list.replace(':purchaseOrderId', poId)
     );
     return response.data.data;
+};
+
+// Get unimported purchase orders
+export const getUnimportedPurchaseOrders = async (filters?: {
+    page?: number;
+    limit?: number;
+    vendorId?: string;
+    startDate?: string;
+    endDate?: string;
+    search?: string;
+    shipByDate?: string;
+}, role?: string): Promise<{
+    data: ActivePurchaseOrder[];
+    pagination: {
+        totalItems: number;
+        totalPages: number;
+        currentPage: number;
+        limit: number;
+    };
+}> => {
+    try {
+        const filteredParams = getFiltersWithVendorId(filters, role, filters?.vendorId);
+        const response = await axiosInstance.get(`${BASE_URL}/import`, { params: filteredParams });
+        return response?.data || {};
+    } catch (error) {
+        console.error('Error fetching unimported purchase orders:', error);
+        throw new Error('Failed to fetch unimported purchase orders');
+    }
 }; 

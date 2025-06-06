@@ -20,16 +20,97 @@ import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import Hazard from "@/assets/fluent_approvals-app-24-filled.svg"
 import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import Building from "@assets/boxes_with_labels.svg"
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import UrgentBookingTable from "./UrgentBookingTable"
+import PendingBookingTable from "./PendingBookingTable"
+import { useShipDate } from "@/context/ShipDateContext"
+import { useAuth } from "@/context/AuthContext"
+import { PurchaseOrderTimeline } from "@/api/purchaseOrders"
+import FullPageSpinner from "@/components/ui/FullPageSpinner"
+type StatusType = "error" | "success" | "warning";
+
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const [timeLineData, setTimelineData] = useState(null)
+    const { selectedDate, setSelectedDate } = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
+    const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { userId, isLoading: isAuthLoading } = useAuth();
 
     useEffect(() => {
         console.log('Home component mounted')
         console.log('Theme:', theme)
     }, [theme])
+
+    useEffect(() => {
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+
+
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
+
+    useEffect(() => {
+        setEnableView(false)
+        //  if (timeLineData) return;
+        PurchaseOrderTimeline({
+            "givenDate": selectedDate
+        }).then(response => {
+            setTimelineData(response?.data);
+            // getStatusCardValues();
+        });
+
+      
+    }, [isAuthLoading, userId, selectedDate]);
+
+
+
+
+    if (isAuthLoading) {
+        return <FullPageSpinner message="Loading authentication..." />;
+    }
+
+    if (!userId) {
+        return <div className="p-4 text-center text-red-500">Authentication required</div>;
+    }
 
     // Add error boundary
     if (!theme) {
@@ -97,7 +178,8 @@ export default function Home() {
                             colorTheme={theme.colors.redHeaderText}
                         />
                         <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                            <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton />
+                            {/* <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton /> */}
+                            <UrgentBookingTable timelineData={timeLineData} />
 
                         </div>
 
@@ -119,7 +201,8 @@ export default function Home() {
                             colorTheme={theme.colors.yellowHeaderText}
                         />
                         <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                            <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton />
+                            {/* <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton /> */}
+                            <PendingBookingTable timelineData={timeLineData} />
 
                         </div>
 

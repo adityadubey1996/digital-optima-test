@@ -44,7 +44,7 @@ export default function Home() {
 
             {/* Today's Status Section Placeholder */}
             <section className="mb-2">
-                <StatusDashboard showAddPoButton={false} showShipByDate={false} loggedInAstext="Control Tower" />
+                <StatusDashboard showAddPoButton={false} showShipByDate={false} loggedInAstext="Command Center" />
             </section>
             <section className="mb-2">
                 <VendorHeader
