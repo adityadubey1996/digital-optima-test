@@ -5,16 +5,20 @@ import { Card } from "@/components/ui/card"
 import { useTheme } from "@/context/ThemeContext"
 import { borderRadius, getResponsiveSize } from "@/theme/base"
 import Medal from '@/assets/Medal.svg'
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
+
 
 export default function PoBookingCard(data: any) {
     const { theme } = useTheme()
     // let progressPercentage = 0;
     const [progressPercentage, setProgressPercentage] = useState(0);
+    const { timeLineData, updateTheTimeLineValue } = useShipDate()
+
 
     useEffect(() => {
         console.log("test")
-        let Data = data?.data || [];
-        console.log(data, "data in PoBookingCard",Data);
+        let Data = timeLineData || [];
+        console.log(timeLineData, "data in PoBookingCard",Data);
 
         const findtheOverallCount = Data.reduce(
             (acc: { otherCount: number; group1Count: number }, item: any) => {
@@ -36,7 +40,9 @@ export default function PoBookingCard(data: any) {
         // progressPercentage = 10;
         console.log("datafilterRangefilterRange", progressPercentage,avg, findtheOverallCount);
 
-    }, [progressPercentage]);
+    }, [timeLineData]);
+
+
 
     return (
         <div className="w-full max-w-7xl mx-auto p-4" style={{ paddingBottom: '0px' }}>

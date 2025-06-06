@@ -9,12 +9,15 @@ export interface ShipByDateFilters {
 
 type ShipDateContextType = {
     selectedDate: Date;
+    timeLineData: any | null;
+
     setSelectedDate: (date: Date) => void;
     updateShipByDate: (newDate: Date) => void;
     getDateRange: (date?: Date) => {
         startDate: string;
         endDate: string;
     };
+    updateTheTimeLineValue: (newDate: any) => void;
     formatShipByDate: (date: string | Date, formatString?: string) => string;
     getDateRangeFilter: (filters: ShipByDateFilters) => Record<string, string>;
 };
@@ -23,10 +26,15 @@ const ShipDateContext = createContext<ShipDateContextType | undefined>(undefined
 
 export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
     const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [timeLineData, setTimelineData] = useState(null);
+
     // const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 21));
 
 
-  
+   const updateTheTimeLineValue = (newDate: any) => {
+
+        setTimelineData(newDate);
+    };
 
     const updateShipByDate = (newDate: Date) => {
         if (isBefore(newDate, new Date())) {
@@ -67,12 +75,15 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
         return dateFilter;
     };
 
+
+
     return (
         <ShipDateContext.Provider 
             value={{ 
                 selectedDate, 
+                timeLineData,
                 setSelectedDate,
-          
+                updateTheTimeLineValue,
                 updateShipByDate,
                 getDateRange,
                 formatShipByDate,
