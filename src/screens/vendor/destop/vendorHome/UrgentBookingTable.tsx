@@ -6,6 +6,7 @@ import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
 import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 
 interface ActionData {
     id: string;
@@ -14,33 +15,38 @@ interface ActionData {
 }
 
 interface UrgentBookingTableProps {
-    timelineData: any;
+    data: any;
 }
 
-export default function UrgentBookingTable({ timelineData }: UrgentBookingTableProps) {
+export default function UrgentBookingTable({ data: any }: UrgentBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
     const { userId, userRole } = useAuth();
+    const { timeLineData, updateTheTimeLineValue } = useShipDate()
 
     useEffect(() => {
-        if (timelineData) {
+        console.log(purchaseOrders, "UrgentBookingTable data", timeLineData);
+        if (timeLineData) {
             try {
                 // Filter for olderThan16Days and po_status is imported
-                const urgentOrders = timelineData
-                    .find((data: any) => data._id === 'olderThan16Days')
-                    ?.allItems?.[0]?.items
-                    .filter((po: any) => po.po_status === 'imported') || [];
-                
+                const urgentOrders = timeLineData
+                    .find((entry: any) => entry._id === 'olderThan16Days')
+                    ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
+                    ?.items || [];
+
+
+                // console.log(urgentOrders, "urgentOrders")
+               
                 const transformedOrders = transformPurchaseOrderData(urgentOrders);
-            setPurchaseOrders(transformedOrders);
-        } catch (err) {
+                setPurchaseOrders(transformedOrders);
+            } catch (err) {
                 console.error('Error processing timeline data:', err);
                 setError(err instanceof Error ? err : new Error('Failed to process timeline data'));
             }
         }
-    }, [timelineData]);
+    }, [timeLineData]);
 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
@@ -80,9 +86,7 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
     }, []);
 
     // Use useMemo for data transformation to prevent unnecessary recalculations
-    const transformedData = useMemo(() => {
-        return purchaseOrders;
-    }, [purchaseOrders]);
+    const transformedData = purchaseOrders;
 
     // Get columns from utility function
     const columns = useMemo(() => getPurchaseOrderColumns(), []);

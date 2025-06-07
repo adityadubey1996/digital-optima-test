@@ -41,11 +41,13 @@ type StatusType = "error" | "success" | "warning";
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate();
-    const [timeLineData, setTimelineData] = useState(null)
+    // const [timeLineData, setTimelineData] = useState(null)
     const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
     const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { timeLineData, updateTheTimeLineValue } = useShipDate()
+
     const { userId, isLoading: isAuthLoading } = useAuth();
     const initialFilters = useMemo(() => ({
         vendorId: userId || undefined,
@@ -108,10 +110,16 @@ export default function Home() {
 
     useEffect(() => {
         setEnableView(false)
+        const isoDate = moment.utc(selectedDate)
+            .add(1, 'day')
+            .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+            .toISOString();
+
         PurchaseOrderTimeline({
-            "givenDate": selectedDate
+            "givenDate": isoDate
         }).then(response => {
-            setTimelineData(response?.data);
+            updateTheTimeLineValue(response?.data);
+            // getStatusCardValues();
         });
 
         if (!isAuthLoading && userId) {
@@ -152,6 +160,11 @@ export default function Home() {
         return <div className="p-4 text-center text-red-500">Authentication required</div>;
     }
 
+    // Handle date range changes
+
+
+
+
     const [dateRange, setDateRange] = useState<[Date | undefined, Date | undefined]>([undefined, undefined])
     const availableDates = Array.from({ length: 30 }, (_, i) => addDays(new Date(), i));
     // Colored dates for highlighting (for example, special events)
@@ -187,29 +200,29 @@ export default function Home() {
 
                     {/* Metrics Section Placeholder */}
                     <section className="mb-0">
-                        {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
+                        {(EnableView) ? <PoBookingCard data={null} /> : null}
                     </section>
 
                     {/* Tasks Section Placeholder */}
                     {<section className="mb-0">
                         <StatusCardContainer cards={statusCards} />
                     </section>}
-                    <section className="mb-0">
-                <div className="w-full max-w-7xl mx-auto p-4">
-                    <DocumentHeader
-                        Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                        title="Active Purchase Order for Ship-By-Date: "
-                        date={formatShipByDate(selectedDate, 'dd MMM yy')}
-                        dateColor='black'
-                        subtitle="Approve POs Ship-By-Date, Mode and Quantity"
-                        showSeeMore={false}
-                        onSeeMoreClick={() => {}}
-                    />
-                    <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ActivePurchaseOrders />
-                    </div>
-                </div>
-            </section>
+                                     <section className="mb-0">
+                        <div className="w-full max-w-7xl mx-auto p-4">
+                            <DocumentHeader
+                                Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Active Purchase Order for Ship-By-Date: "
+                                date={formatShipByDate(selectedDate, 'dd MMM yy')}
+                                dateColor='black'
+                                subtitle="Approve POs Ship-By-Date, Mode and Quantity"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => { }}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <ActivePurchaseOrders />
+                            </div>
+                        </div>
+                    </section>
 
                     <section className="mb-2">
                         <div className="w-full max-w-7xl mx-auto p-4"  >
@@ -223,7 +236,7 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <UrgentBookingTable timelineData={timeLineData} />
+                                {(EnableView) ? <UrgentBookingTable data={null} /> : null}
                             </div>
                         </div>
                     </section>

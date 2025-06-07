@@ -6,6 +6,7 @@ import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
 import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
+import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 
 interface ActionData {
     id: string;
@@ -14,24 +15,27 @@ interface ActionData {
 }
 
 interface PendingBookingTableProps {
-    timelineData: any;
+    data: any;
 }
 
-export default function PendingBookingTable({ timelineData }: PendingBookingTableProps) {
+export default function PendingBookingTable({ data }: PendingBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
     const { userId, userRole } = useAuth();
+        const { timeLineData, updateTheTimeLineValue } = useShipDate()
+    
 
     useEffect(() => {
-        if (timelineData) {
+        if (timeLineData) {
             try {
                 // Filter for withinLast16Days and po_status is imported
-                const pendingOrders = timelineData
-                    .find((data: any) => data._id === 'withinLast16Days')
-                    ?.allItems?.[0]?.items
-                    .filter((po: any) => po.po_status === 'imported') || [];
+                const pendingOrders = timeLineData
+                    .find((entry: any) => entry._id === 'withinLast16Days')
+                    ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
+                    ?.items || [];
+                    
                 
                 const transformedOrders = transformPurchaseOrderData(pendingOrders);
             setPurchaseOrders(transformedOrders);
@@ -40,7 +44,7 @@ export default function PendingBookingTable({ timelineData }: PendingBookingTabl
                 setError(err instanceof Error ? err : new Error('Failed to process timeline data'));
             }
         }
-    }, [timelineData]);
+    }, [timeLineData]);
 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
