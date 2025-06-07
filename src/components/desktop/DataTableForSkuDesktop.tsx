@@ -4,7 +4,7 @@ import OrderHeader from "@/components/desktop/DataTableInfoSectionDetailPackingL
 import { useTheme } from "@/context/ThemeContext"
 
 
-export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
     const { theme } = useTheme()
 
     const orderDetails = {
@@ -16,6 +16,8 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
         cartonMeasurement: 20,
     }
 
+    const { packed_quantity, material_quantity } = totalData
+
 
 
     return (
@@ -23,6 +25,8 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             {showDetailedPackingList ? <ShippingDetailsHeader
                 buyer="Sample Buyer"
                 brand="Sample Brand"
+                packedQuantity={packed_quantity}
+                cartonQuantity={material_quantity}
 
 
 
@@ -52,7 +56,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
                     }}
                 />
             }
-            <DataChart />
+            <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns} />
         </div>
     )
 }

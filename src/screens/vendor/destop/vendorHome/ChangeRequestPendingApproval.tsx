@@ -4,6 +4,7 @@ import React from "react"
 import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import { Check } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
+import FullPageSpinner from "@/components/ui/FullPageSpinner"
 
 /** Minimal "Change Request" cell: just text. */
 function ChangeRequestCell({ value }: { value: string }) {
@@ -69,42 +70,16 @@ function ActionCell({ value }: { value: string }) {
     return <span>{value}</span>
 }
 
+interface PurchaseOrderTableExampleProps {
+    data: any[];
+    isLoading: boolean;
+}
+
 /** 
  * A parent component demonstrating usage of ScrollableDataTable 
  * for PO#, Brand, Ship-by-Date, Change Request, Status, Action.
  */
-export default function PurchaseOrderTableExample() {
-    // Example data
-    const data = [
-        {
-            id: 1,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Quantity Pending Approval",
-            status: "Approved",
-            action: "Send Reminder",
-        },
-        {
-            id: 2,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Ship-by-Date Pending Approval",
-            status: "Pending",
-            action: "Send Reminder",
-        },
-        {
-            id: 3,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Ship-by-Date Pending Approval",
-            status: "Rejected",
-            action: "Send Reminder",
-        },
-    ]
-
+export default function PurchaseOrderTableExample({ data, isLoading }: PurchaseOrderTableExampleProps) {
     // Define columns, customizing "Change Request," "Status," and "Action."
     const columns = [
         {
@@ -144,6 +119,10 @@ export default function PurchaseOrderTableExample() {
 
     const rowFontSize = useResponsiveSize(10, 15)
     const headerFontSize = useResponsiveSize(10, 16)
+
+    if (isLoading) {
+        return <FullPageSpinner message="Loading purchase orders..." />;
+    }
 
     return (
         <div style={{ padding: "1rem" }}>

@@ -36,6 +36,11 @@ import { useTheme } from "@/context/ThemeContext"
 import { useIsMobile } from "@/hooks/useMobile"
 
 interface AcceptRejectButtonProps {
+    approveText?: string,
+    approveTextBgColor?: string;
+    rejectText?: string,
+    enableReject?: boolean,
+    enableApprove?: boolean,
     onApproveClick?: () => void
     onRejectClick?: () => void
 }
@@ -45,6 +50,11 @@ interface AcceptRejectButtonProps {
  * The parent can pass callbacks to handle each action.
  */
 export default function AcceptRejectButton({
+    approveText = 'Approve',
+    approveTextBgColor,
+    rejectText = 'Reject',
+    enableApprove = true,
+    enableReject = true,
     onApproveClick,
     onRejectClick,
 }: AcceptRejectButtonProps) {
@@ -67,24 +77,24 @@ export default function AcceptRejectButton({
 
         }}
     >
-        <div style={{ paddingBottom: "0.5rem", width: "100%" }}>
+        {enableApprove && <div style={{ paddingBottom: "0.5rem", width: "100%" }}>
             <Button
                 size="desktop"
                 style={{
                     fontSize: `${baseFontSize}px`,
                     width: "100%",
                     fontWeight: "600",
-                    backgroundColor: theme.colors.success,
+                    backgroundColor: approveTextBgColor || theme.colors.success,
                     color: "white",
                     padding: "0.5rem 2rem",
                 }}
                 onClick={onApproveClick}
             >
-                Approve
+                {approveText}
             </Button>
-        </div>
+        </div>}
 
-        <div style={{ paddingBottom: "0.5rem", width: "100%" }}>
+        {enableReject && <div style={{ paddingBottom: "0.5rem", width: "100%" }}>
             <Button
                 size="desktop"
                 style={{
@@ -97,9 +107,9 @@ export default function AcceptRejectButton({
                 }}
                 onClick={onRejectClick}
             >
-                Reject
+                {rejectText}
             </Button>
-        </div>
+        </div>}
     </div> :
         <div
             style={{
@@ -113,7 +123,7 @@ export default function AcceptRejectButton({
                 width: "80%",
             }}
         >
-            <div style={{ paddingBottom: "1rem", width: "40%" }}>
+            {enableApprove && <div style={{ paddingBottom: "1rem", width: "40%" }}>
                 <Button
                     size="desktop"
                     style={{
@@ -126,11 +136,11 @@ export default function AcceptRejectButton({
                     }}
                     onClick={onApproveClick}
                 >
-                    Approve
+                    {approveText}
                 </Button>
-            </div>
+            </div>}
 
-            <div style={{ paddingBottom: "1rem", width: "40%" }}>
+            {enableReject && <div style={{ paddingBottom: "1rem", width: "40%" }}>
                 <Button
                     size="desktop"
                     style={{
@@ -143,9 +153,9 @@ export default function AcceptRejectButton({
                     }}
                     onClick={onRejectClick}
                 >
-                    Reject
+                    {rejectText}
                 </Button>
-            </div>
+            </div>}
         </div>
 
 }

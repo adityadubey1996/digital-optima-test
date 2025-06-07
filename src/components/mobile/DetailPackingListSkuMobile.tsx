@@ -27,6 +27,7 @@ interface PackingListHeaderProps {
         textColor?: string
         inputBackground?: string
     }
+    enableDropDown?: boolean
 }
 
 export default function PackingListHeader({
@@ -46,6 +47,7 @@ export default function PackingListHeader({
     incoterms = "FOB",
     onValueChange,
     styles = {},
+    enableDropDown = false
 }: PackingListHeaderProps) {
     const { theme } = useTheme()
     const fontSize = 13
@@ -137,27 +139,27 @@ export default function PackingListHeader({
                 <div className="space-y-4">
                     <div className="flex items-center gap-4">
                         {renderLabel("Buyer")}
-                        {renderInput("buyer", values.buyer)}
+                        {renderValue(buyer)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Brand")}
-                        {renderInput("brand", values.brand)}
+                        {renderValue(brand)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Description")}
-                        {renderInput("description", values.description, "300px")}
+                        {renderValue(description)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Packed Quantity")}
-                        {renderInput("packedQuantity", values.packedQuantity)}
+                        {renderValue(packedQuantity)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Carton Quantity")}
-                        {renderInput("cartonQuantity", values.cartonQuantity)}
+                        {renderValue(cartonQuantity)}
                     </div>
 
                     <div className="flex items-center gap-4">
@@ -178,7 +180,7 @@ export default function PackingListHeader({
 
 
             </div>
-            <div>
+            {enableDropDown && <>
                 <label className="text-sm font-medium" style={{ color: textColor, fontSize: '12px' }}>
                     Select Color
                 </label>
@@ -210,7 +212,7 @@ export default function PackingListHeader({
                         ))}
                     </SelectContent>
                 </Select>
-            </div>
+            </>}
         </div>
     )
 }
