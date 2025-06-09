@@ -37,7 +37,7 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout subtitle="Shipping Information PO#343434" title="Control Tower">
+        <DashboardLayout subtitle="Shipping Information PO#343434" title="Command Center">
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />
             </section>

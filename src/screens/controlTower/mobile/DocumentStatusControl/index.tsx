@@ -56,7 +56,7 @@ export default function Home() {
         },
     ]
     return (
-        <DashboardLayout subtitle="Documnet Overview" title="Control Tower">
+        <DashboardLayout subtitle="Documnet Overview" title="Command Center">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />

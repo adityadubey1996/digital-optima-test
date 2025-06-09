@@ -42,7 +42,8 @@ export default function ActivePurchaseOrders() {
                 shipByDate: shipByDate,
                 limit: 20,
             }
-            const response = await getImportedPurchaseOrders(userId, filters);
+            
+            const response = await getImportedPurchaseOrders(userRole || '', userId, filters);
             const transformedOrders = transformPurchaseOrderData(response?.data || []);
             setPurchaseOrders(transformedOrders);
         } catch (err) {
@@ -51,7 +52,7 @@ export default function ActivePurchaseOrders() {
         } finally {
             setLoading(false);
         }
-    }, [userId, selectedDate]);
+    }, [userId, selectedDate, userRole]);
 
     useEffect(() => {
         if (userId) {
