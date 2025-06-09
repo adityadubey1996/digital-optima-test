@@ -62,22 +62,22 @@ interface ExampleScrollableTableProps {
     onReject?: (row: any) => void;
     availableDates?: Date[];
     blockedDates?: Date[];
+    selectable?:boolean;
+    handleChange?: (row: any) => void;
+    totalData?: any[];
 }
 
 const columns = [
-    { header: "ID", accessor: "id", width: "80px", fixed: true },
-    { header: "Size", accessor: "size", width: "80px", fixed: true, editable: true, type: 'text' },
-    { header: "PO Quantity", accessor: "poQuantity", width: "120px", editable: true, type: 'number' },
-    { header: "Vendor Quantity", accessor: "vendorQuantity", width: "150px", editable: true, type: 'number' },
-    { header: "Variation", accessor: "variation", width: "100px" },
-    { header: "SKU", accessor: "sku", width: "150px", editable: true, type: 'text' },
-    { header: "Color", accessor: "color", width: "100px", editable: true, type: 'text' },
-    { header: "Material", accessor: "material", width: "120px", editable: true, type: 'text' },
-    { header: "Weight (g)", accessor: "weight", width: "120px", editable: true, type: 'number' },
-    { header: "Price ($)", accessor: "price", width: "100px", editable: true, type: 'number' },
-    { header: "In Stock", accessor: "inStock", width: "100px", editable: true, type: 'boolean' },
-    { header: "In Stock", accessor: "inStock", width: "100px", editable: true, type: 'boolean' },
-    { header: "Last Updated", accessor: "lastUpdated", width: "150px", editable: true, type: 'text' },
+    { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
+    { header: "SKU Description", accessor: "sku_description", width: "80px", fixed: true, editable: true, type: 'text' },
+    { header: "SKU Attributes", accessor: "sku_attributes", width: "120px", editable: true, type: 'number' },
+    { header: "Unit of Measure", accessor: "unit_of_measure", width: "150px", editable: true, type: 'number' },
+    { header: "Packaging Type", accessor: "package_type", width: "100px" },
+    { header: "PO Quantity", accessor: "quantity_available", width: "150px", editable: true, type: 'text' },
+    { header: "Packed Quantity", accessor: "packed_quantity", width: "100px", editable: true, type: 'text' },
+    { header: "Quantity Variation", accessor: "quantity_variation", width: "120px", editable: true, type: 'text' },
+    { header: "UOM per Carton", accessor: "uom_per_package", width: "120px", editable: true, type: 'number' },
+    { header: "Carton Quantity", accessor: "price", width: "100px", editable: true, type: 'number' },
 ]
 
 // Function to generate random product data
@@ -117,7 +117,9 @@ export default function ExampleScrollableTable({
     isLoading = false,
     onApprove,
     onReject,
-
+    selectable = true,
+    handleChange,
+    totalData
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -168,9 +170,13 @@ export default function ExampleScrollableTable({
       }, [isDocumentListupload]);
 
     const handleRowChange = (updatedRow: any) => {
-        setTableData((prevData) =>
-            prevData.map((row) => (row.id === updatedRow.id ? updatedRow : row))
-        );
+        if (handleChange) {
+            handleChange(updatedRow);
+        } else {
+            setTableData((prevData) =>
+                prevData.map((row) => (row.id === updatedRow.id ? updatedRow : row))
+            );
+        }
     };
 
     const handleApprove = (row: any) => {
@@ -316,9 +322,10 @@ export default function ExampleScrollableTable({
                 }))}
                 height={height}
                 width="100%"
+                selectable={selectable}
                 showActions={showActions}
                 showTotals={showTotals}
-                totalsData={totals}
+                totalsData={totalData || totals}
                 onSelectionChange={handleSelectionChange}
                 tableStyles={{
                     headerFontSize: `${headerFontSize}px`,
@@ -475,7 +482,7 @@ export default function ExampleScrollableTable({
             )}
 
             {uploadPackinglistModal && (
-                <UploadPackingListModal open={uploadPackinglistModal} setOpen={setUploadPackinglistModal} />
+                <UploadPackingListModal poId={selectedPoId} open={uploadPackinglistModal} setOpen={setUploadPackinglistModal} />
             )}
         </div>
     )

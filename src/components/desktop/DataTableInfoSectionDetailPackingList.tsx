@@ -30,7 +30,8 @@ interface OrderHeaderProps {
         actionButtonColor?: string
         actionButtonTextColor?: string
     },
-    ActionButtonText?: string
+    ActionButtonText?: string,
+    enableDropDown?: boolean
 }
 
 export default function OrderHeader({
@@ -44,6 +45,7 @@ export default function OrderHeader({
     onAction,
     styles = {},
     ActionButtonText,
+    enableDropDown = false
 }: OrderHeaderProps) {
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
@@ -79,7 +81,7 @@ export default function OrderHeader({
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <h2 style={{ fontSize: "20px", fontWeight: "600" }}>{productName}</h2>
-                    <Select value={selectedColor} onValueChange={setSelectedColor}>
+                    {enableDropDown && <Select value={selectedColor} onValueChange={setSelectedColor}>
                         <SelectTrigger
                             style={{
                                 width: "100%",
@@ -106,7 +108,7 @@ export default function OrderHeader({
                                 </SelectItem>
                             ))}
                         </SelectContent>
-                    </Select>
+                    </Select>}
                 </div>
             </div>
 

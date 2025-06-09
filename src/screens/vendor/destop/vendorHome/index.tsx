@@ -33,7 +33,8 @@ import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import ActivePurchaseOrders from './ActivePurchaseOrders'
 import UrgentBookingTable from './UrgentBookingTable'
 import PendingBookingTable from './PendingBookingTable'
-import moment from 'moment';
+import { usePackingList } from '@/hooks/usePackingList'
+import moment from 'moment'
 
 type StatusType = "error" | "success" | "warning";
 
@@ -62,9 +63,11 @@ export default function Home() {
         initialFilters
     });
 
+    const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
+    const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
+
     useEffect(() => {
         if (timeLineData) {
-            // console.log(timeLineData)
             let Data: any = timeLineData;
             let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
             let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
@@ -107,7 +110,6 @@ export default function Home() {
 
     useEffect(() => {
         setEnableView(false)
-        //  if (timeLineData) return;
         const isoDate = moment.utc(selectedDate)
             .add(1, 'day')
             .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
@@ -122,13 +124,33 @@ export default function Home() {
 
         if (!isAuthLoading && userId) {
             refresh();
+            getPurchaseOrdersByStatus(userId, "pending_approval")
+                .then(data => {
+                    // Assuming the data returned by getPoByStatus is in the format expected by PurchaseOrderTableExample
+                    setPendingApprovalPOs(transformPoByStatusData(data));
+                })
+                .catch(err => {
+                    console.error("Failed to fetch pending approval POs:", err);
+                });
         }
-    }, [isAuthLoading, userId, selectedDate]);
+    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-
-
-
-
+    const transformPoByStatusData = (data) => {
+        const POSTATUS = {
+            pending_approval: 'Pending',
+            rejected: 'Rejected',
+            approved: 'Approved'
+        }
+        return data?.map((item: any) => ({
+            id: item.id,
+            poNumber: "2846395275",
+            brand: item.brand || "Brand",
+            shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
+            changeRequest: item.description || "Quantity Pending Approval",
+            status: POSTATUS[item.po_status] || 'Pending',
+            action: "Send Reminder",
+        }))
+    }
 
     if (isAuthLoading) {
         return <FullPageSpinner message="Loading authentication..." />;
@@ -185,7 +207,7 @@ export default function Home() {
                     {<section className="mb-0">
                         <StatusCardContainer cards={statusCards} />
                     </section>}
-                    <section className="mb-0">
+                                     <section className="mb-0">
                         <div className="w-full max-w-7xl mx-auto p-4">
                             <DocumentHeader
                                 Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
@@ -223,16 +245,13 @@ export default function Home() {
                         <div className="w-full max-w-7xl mx-auto p-4"  >
                             <DocumentHeader
                                 Icon={<img src={checkbox} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                                title="Ship-By-Date Pending Booking"
-                                subtitle="POs to book cargo"
+                                title="Change Request Pending Approval"
+                                subtitle="POs which requires your approval for changes"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
-                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                                subTitleTextStyle={{}}
-                                colorTheme={theme.colors.yellowHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <PendingBookingTable data={null} />
+                                <PurchaseOrderTableExample data={pendingApprovalPOs} isLoading={isLoadingPoByStatus} />
                             </div>
                         </div>
                     </section>
@@ -240,82 +259,15 @@ export default function Home() {
                     <section className="mb-2">
                         <div className="w-full max-w-7xl mx-auto p-4"  >
                             <DocumentHeader
-                                Icon={<img src={Hazard} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                                title="PO Change Requests Pending Approval"
-                                subtitle="Send reminders to the stakeholders for pending actions"
+                                Icon={<img src={NotificationIcon} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="Notifications"
+                                subtitle="See all notifications"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
-                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                                colorTheme={theme.colors.yellowHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <PurchaseOrderTableExample />
-
-
+                                <NotificationTable />
                             </div>
-
-                        </div>
-
-                    </section>
-                    <section className="mb-2"  >
-                        <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
-                            <DocumentHeader
-                                Icon={<img
-                                    src={NotificationIcon}
-                                    alt="Ship illustration"
-                                    className="w-20 h-20 object-contain" />}
-                                title="Updates"
-                                // subtitle="Ship mode as approved"
-                                showSeeMore={false}
-                                onSeeMoreClick={() => console.log('See More clicked')}
-                            />
-                            <NotificationTable
-                                data={[
-                                    { date: "13.02.2025", notification: "PO Updated to AIR", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
-
-                                ]}
-                                headerLabels={{
-                                    date: "Date",
-                                    notification: "Notification",
-                                    user: "User",
-                                }}
-                                styles={{
-                                    containerBackground: "white",
-                                    rowBackground: "white",
-                                    alternateRowBackground: "white",
-                                    separatorColor: "#E5E7EB",
-                                    fontSize: {
-                                        header: "1rem",
-                                        cell: "1rem",
-                                    },
-                                    fontWeight: {
-                                        header: "600",
-                                        cell: "400",
-                                    },
-                                    textColor: {
-                                        header: "#1E1E1E",
-                                        cell: "#1E1E1E",
-                                    },
-                                    padding: {
-                                        container: "0",
-                                        header: "1rem 1rem",
-                                        cell: "1rem 1rem",
-                                    },
-                                    borderRadius: "25px",
-                                    showSeparators: true,
-                                    columnWidths: {
-                                        date: "25%",
-                                        notification: "50%",
-                                        user: "25%",
-                                    },
-                                }}
-                            />
                         </div>
                     </section>
                 </>

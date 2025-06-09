@@ -56,7 +56,8 @@ interface Column<T> {
     align?: "left" | "center" | "right"
     renderCell?: (value: any, row: T) => React.ReactNode
     editable?: boolean
-    type?: "text" | "number" | "boolean"
+    type?: "text" | "number" | "boolean",
+    renderInTotal?: boolean,
 }
 
 interface ScrollableDataTableProps<
@@ -1112,9 +1113,10 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                             fontSize: styles.rowFontSize,
                                             fontWeight: styles.rowFontWeight,
                                             color: theme.colors.textPrimary,
+                                            textAlign: 'center'
                                         }}
                                     >
-                                        {cellValue}
+                                        {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
                                     </td>
                                 )
                             })}
@@ -1144,9 +1146,10 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                 fontSize: styles.rowFontSize,
                                                 fontWeight: styles.rowFontWeight,
                                                 color: theme.colors.textPrimary,
+                                                textAlign: 'center'
                                             }}
                                         >
-                                            {cellValue}
+                                            {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
                                         </td>
                                     )
                                 })}
@@ -1183,9 +1186,10 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         fontSize: styles.rowFontSize,
                                                         fontWeight: styles.rowFontWeight,
                                                         color: theme.colors.textPrimary,
+                                                        textAlign: 'center'
                                                     }}
                                                 >
-                                                    {cellValue}
+                                                    {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
                                                 </td>
                                             )
                                         })}
@@ -1253,9 +1257,10 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         fontSize: styles.rowFontSize,
                                                         fontWeight: styles.rowFontWeight,
                                                         color: theme.colors.textPrimary,
+                                                        textAlign: 'center'
                                                     }}
                                                 >
-                                                    {cellValue}
+                                                    {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
                                                 </td>
                                             )
                                         })}

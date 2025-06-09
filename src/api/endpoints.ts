@@ -9,6 +9,12 @@ const ENDPOINTS = {
         list: '/documents/purchase-order/:purchaseOrderId',
         download: '/documents/download/:documentId',
         view: '/documents/url/:documentId'
+    },
+    // Packing list endpoints
+    packingList: {
+        get: '/purchaseData',
+        update: '/updatePos',
+        getPoByStatus: '/getPoByStatus'
     }
 }
 
