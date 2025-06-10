@@ -36,7 +36,7 @@ export const updatePackingListItem = async (
 // Approve a packing list item
 export const approvePackingListItem = async (
     poId: string | number,
-    itemId: string
+    itemId: string | number,
 ): Promise<PackingListItem> => {
     const response = await axiosInstance.post(ENDPOINTS.packingList.update, {
         purchaseOrderId: poId,
@@ -50,8 +50,8 @@ export const approvePackingListItem = async (
 // Reject a packing list item
 export const rejectPackingListItem = async (
     poId: string | number,
-    itemId: string,
-    comment: string
+    itemId: string | number,
+    comment?: string
 ): Promise<PackingListItem> => {
     const response = await axiosInstance.post(ENDPOINTS.packingList.update, {
         purchaseOrderId: poId,

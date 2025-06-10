@@ -106,7 +106,7 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
         try {
             setIsApproving(true);
             setError(null);
-            await approvePackingListItem(poId, id, comment);
+            await approvePackingListItem(poId, id);
             setItems(prevItems => 
                 prevItems.map(item => 
                     item.id === id ? { ...item, status: 'approved' } : item
