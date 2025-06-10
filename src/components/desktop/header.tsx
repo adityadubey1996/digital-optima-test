@@ -8,7 +8,7 @@ import { useTheme } from "@/context/ThemeContext";
 import Digital from '@/assets/Digital.png';
 import SelectUser from '@/assets/select_user.svg';
 import VendorIcon from '@/assets/vendor.svg';
-import CFSReceiver from '@/assets/cfs_receiver.svg';
+import CFSReceiver from '@/assets/CFS_receiver.svg';
 import Consignee from '@/assets/consignee.svg';
 import BuyerIcon from '@/assets/buyer_icon.svg';
 import {
