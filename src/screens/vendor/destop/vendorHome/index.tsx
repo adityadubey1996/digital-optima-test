@@ -38,6 +38,16 @@ import moment from 'moment'
 
 type StatusType = "error" | "success" | "warning";
 
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
+
+interface POStatusItem {
+    id: string;
+    po_status: POStatusType;
+    brand?: string;
+    ship_by_date?: string;
+    description?: string;
+}
+
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate();
@@ -135,13 +145,13 @@ export default function Home() {
         }
     }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    const transformPoByStatusData = (data) => {
-        const POSTATUS = {
+    const transformPoByStatusData = (data: POStatusItem[] | undefined) => {
+        const POSTATUS: Record<POStatusType, string> = {
             pending_approval: 'Pending',
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item: any) => ({
+        return data?.map((item) => ({
             id: item.id,
             poNumber: "2846395275",
             brand: item.brand || "Brand",
