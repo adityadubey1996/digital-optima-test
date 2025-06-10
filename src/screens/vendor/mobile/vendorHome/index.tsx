@@ -45,8 +45,15 @@ import moment from 'moment'
 
 type StatusType = "error" | "success" | "warning";
 
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
 
-
+interface POStatusItem {
+    id: string;
+    po_status: POStatusType;
+    brand?: string;
+    ship_by_date?: string;
+    description?: string;
+}
 
 export default function Home() {
     const { theme } = useTheme()
@@ -98,8 +105,8 @@ export default function Home() {
         }
     }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    const transformPoByStatusData = (data) => {
-        const POSTATUS = {
+    const transformPoByStatusData = (data: any) => {
+        const POSTATUS: Record<POStatusType, string> = {
             pending_approval: 'Pending',
             rejected: 'Rejected',
             approved: 'Approved'
@@ -110,7 +117,7 @@ export default function Home() {
             brand: item.brand || "Brand",
             shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
             changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status] || 'Pending',
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
             action: "Send Reminder",
         }))
     }
