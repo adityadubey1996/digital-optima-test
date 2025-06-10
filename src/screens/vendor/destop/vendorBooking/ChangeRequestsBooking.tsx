@@ -38,7 +38,7 @@ export const ChangeRequestsDataTableForPo = ({ showDetailedPackingList = false }
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const response = await getChangeRequests(userId)
+                const response = await getChangeRequests(userRole, userId)
                 console.log('response from here', response)
                 // Transform the data to include required fields
                 const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
@@ -109,7 +109,7 @@ export const ChangeRequestsDataTableForPo = ({ showDetailedPackingList = false }
             
             toast.success('Successfully approved selected purchase orders');
             // Refresh the list
-            const response = await getChangeRequests(userId)
+            const response = await getChangeRequests(userRole, userId)
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
@@ -143,7 +143,7 @@ export const ChangeRequestsDataTableForPo = ({ showDetailedPackingList = false }
             
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
-            const response = await getChangeRequests(userId)
+            const response = await getChangeRequests(userRole, userId)
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,

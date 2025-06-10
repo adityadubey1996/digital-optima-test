@@ -41,7 +41,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const response = await getAllAcceptedOrders(userId, {
+                const response = await getAllAcceptedOrders(userRole, userId, {
                     shipByDate: formattedDate
                 })
                 
@@ -87,7 +87,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             
             // Refresh the list after successful booking
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
             console.log('ordersResponse from here', ordersResponse)
@@ -153,7 +153,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully booked cargo for selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
             const orders = ordersResponse?.data || []
@@ -195,7 +195,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
             const orders = ordersResponse?.data || []
@@ -243,7 +243,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully booked cargo for selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
             const orders = ordersResponse?.data || []
@@ -282,7 +282,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const response = await getAllAcceptedOrders(userId, {
+            const response = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({

@@ -157,7 +157,7 @@ export default function Home() {
             brand: item.brand || "Brand",
             shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
             changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status] || 'Pending',
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
             action: "Send Reminder",
         }))
     }
