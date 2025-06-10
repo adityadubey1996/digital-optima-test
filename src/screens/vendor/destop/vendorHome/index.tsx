@@ -135,7 +135,7 @@ export default function Home() {
         }
     }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    const transformPoByStatusData = (data) => {
+    const transformPoByStatusData = (data: any) => {
         const POSTATUS = {
             pending_approval: 'Pending',
             rejected: 'Rejected',
@@ -147,7 +147,7 @@ export default function Home() {
             brand: item.brand || "Brand",
             shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
             changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status] || 'Pending',
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
             action: "Send Reminder",
         }))
     }

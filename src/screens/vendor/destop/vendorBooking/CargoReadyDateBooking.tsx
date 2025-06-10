@@ -40,9 +40,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const response = await getAllAcceptedOrders(userId, {
+                const response = await getAllAcceptedOrders(userRole, userId, {
                     shipByDate: formattedDate
-                })
+                } as any)
                
                 // Transform the data to include required fields
                 const transformedOrders = (response?.data || [])?.map((order: ActivePurchaseOrder) => ({
@@ -86,9 +86,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             
             // Refresh the list after successful booking
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
-            })
+            } as any)
             console.log('ordersResponse from here', ordersResponse)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
@@ -154,7 +154,7 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
             const ordersResponse = await getAllAcceptedOrders(userId, {
                 shipByDate: formattedDate
-            })
+            } as any)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
                 ...order,
@@ -194,9 +194,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
-            })
+            } as any)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
                 ...order,
@@ -242,9 +242,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully booked cargo for selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
+            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
-            })
+            } as any)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders.map((order: ActivePurchaseOrder) => ({
                 ...order,
@@ -281,9 +281,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const response = await getAllAcceptedOrders(userId, {
+            const response = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
-            })
+            } as any    )
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,

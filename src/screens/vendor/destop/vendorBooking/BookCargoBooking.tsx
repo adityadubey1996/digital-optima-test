@@ -88,9 +88,9 @@ export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDeta
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const { data: orders } = await getAllAcceptedOrders(userId, {
+                const { data: orders } = await getAllAcceptedOrders(userRole, userId, {
                     shipByDate: formattedDate
-                })
+                } as any)
                 // Transform the data to include required fields
                 const transformedOrders = orders.map((order: ActivePurchaseOrder) => ({
                     ...order,
@@ -132,9 +132,9 @@ export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDeta
             toast.success(approveResponse.message);
             
             // Refresh the list after successful approval
-            const { data: orders } = await getAllAcceptedOrders(userId, {
+            const { data: orders } = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedShipDate
-            })
+            } as any)
             const transformedOrders = orders.map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
@@ -191,9 +191,9 @@ export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDeta
             
             toast.success('Successfully booked cargo for selected purchase orders');
             // Refresh the list
-            const { data: orders } = await getAllAcceptedOrders(userId, {
+            const { data: orders } = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedShipDate
-            })
+            } as any)
             const transformedOrders = orders.map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
@@ -228,9 +228,9 @@ export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDeta
             toast.success('Successfully rejected cargo booking for selected purchase orders');
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const { data: orders } = await getAllAcceptedOrders(userId, {
+            const { data: orders } = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
-            })
+            } as any)
             const transformedOrders = orders.map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
