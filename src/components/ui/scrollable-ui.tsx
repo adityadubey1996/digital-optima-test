@@ -57,7 +57,7 @@ interface Column<T> {
     renderCell?: (value: any, row: T) => React.ReactNode
     editable?: boolean
     type?: "text" | "number" | "boolean",
-    renderCellInTotal?: (value: any, row: T) => React.ReactNode
+    renderCellInTotal?: (value: any) => React.ReactNode
     editOnClick?: boolean
 }
 
@@ -1149,7 +1149,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                             textAlign: 'center'
                                         }}
                                     >
-                                        {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
+                                        {column.renderCellInTotal ? column.renderCellInTotal(cellValue)  : cellValue}
                                     </td>
                                 )
                             })}
@@ -1182,7 +1182,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                 textAlign: 'center'
                                             }}
                                         >
-                                            {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
+                                            {column.renderCellInTotal ? column.renderCellInTotal(cellValue)  : cellValue}
                                         </td>
                                     )
                                 })}
@@ -1222,7 +1222,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         textAlign: 'center'
                                                     }}
                                                 >
-                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
+                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue)  : cellValue}
                                                 </td>
                                             )
                                         })}
@@ -1293,7 +1293,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         textAlign: 'center'
                                                     }}
                                                 >
-                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
+                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue)  : cellValue}
                                                 </td>
                                             )
                                         })}
