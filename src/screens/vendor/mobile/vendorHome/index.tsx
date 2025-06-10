@@ -105,19 +105,19 @@ export default function Home() {
         }
     }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    const transformPoByStatusData = (data: POStatusItem[] | undefined) => {
+    const transformPoByStatusData = (data: any) => {
         const POSTATUS: Record<POStatusType, string> = {
             pending_approval: 'Pending',
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item) => ({
+        return data?.map((item: any) => ({
             id: item.id,
             poNumber: "2846395275",
             brand: item.brand || "Brand",
             shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
             changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status] || 'Pending',
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
             action: "Send Reminder",
         }))
     }

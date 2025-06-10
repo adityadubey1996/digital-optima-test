@@ -145,13 +145,13 @@ export default function Home() {
         }
     }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    const transformPoByStatusData = (data: POStatusItem[] | undefined) => {
+    const transformPoByStatusData = (data: any) => {
         const POSTATUS: Record<POStatusType, string> = {
             pending_approval: 'Pending',
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item) => ({
+        return data?.map((item: any) => ({
             id: item.id,
             poNumber: "2846395275",
             brand: item.brand || "Brand",
