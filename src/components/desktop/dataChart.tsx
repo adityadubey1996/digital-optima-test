@@ -347,7 +347,6 @@ export default function ExampleScrollableTable({
                         return (
                             <div className="flex items-center space-x-2">
                                 <GenericInput
-                                    autoFocus
                                     value={editVal}
                                     onChange={(e) => setEditVal(e.target.value)}
                                     onBlur={() => onSave(editVal)}
