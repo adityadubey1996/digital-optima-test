@@ -38,12 +38,12 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const response = await getPurchaseOrders({
+                const response = await getPurchaseOrders(userRole, {
                     vendorId: userId,
                     limit: 20,
                     section: 'approved_booking',
                     shipByDate: formattedDate
-                })
+                } as any)
                 console.log('response from here', response)
                 // Transform the data to include required fields
                 const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
@@ -114,12 +114,12 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
             
             toast.success('Successfully approved selected purchase orders');
             // Refresh the list
-            const response = await getPurchaseOrders({
+            const response = await getPurchaseOrders(userRole, {
                 vendorId: userId,
                 limit: 20,
                 section: 'approved_booking',
                 shipByDate: format(new Date(selectedDate), 'yyyy-MM-dd')
-            })
+            } as any)
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
@@ -153,12 +153,12 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
             
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
-            const response = await getPurchaseOrders({
+            const response = await getPurchaseOrders(userRole, {
                 vendorId: userId,
                 limit: 20,
                 section: 'approved_booking',
                 shipByDate: format(new Date(selectedDate), 'yyyy-MM-dd')
-            })
+            } as any)
             const transformedOrders = (response.data || []).map((order: ActivePurchaseOrder) => ({
                 ...order,
                 key: order.id,
