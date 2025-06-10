@@ -57,7 +57,8 @@ interface Column<T> {
     renderCell?: (value: any, row: T) => React.ReactNode
     editable?: boolean
     type?: "text" | "number" | "boolean",
-    renderInTotal?: boolean,
+    renderCellInTotal?: (value: any, row: T) => React.ReactNode
+    editOnClick?: boolean
 }
 
 interface ScrollableDataTableProps<
@@ -487,7 +488,56 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
 
         // If editable
         if (column.editable) {
-            if (editingCell && editingCell.rowId === rowId && editingCell.accessor === column.accessor) {
+            if (column.editOnClick) {
+                if (editingCell && editingCell.rowId === rowId && editingCell.accessor === column.accessor) {
+                    const onSave = (newValue: any) => {
+                        const updatedRow = { ...row, [column.accessor as keyof T]: newValue }
+                        onRowChange?.(updatedRow)
+                        setEditingCell(null)
+                    }
+                    const onCancel = () => setEditingCell(null)
+
+                    if (customEditComponent) {
+                        return customEditComponent(value, row, column, onSave, onCancel)
+                    }
+
+                    // fallback input
+                    return (
+                        <input
+                            autoFocus
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onBlur={() => onSave(editValue)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") onSave(editValue)
+                                if (e.key === "Escape") onCancel()
+                            }}
+                            style={{
+                                fontSize: styles.rowFontSize,
+                                fontWeight: styles.rowFontWeight,
+                                width: "100%",
+                            }}
+                        />
+                    )
+                } else {
+                    // not in edit mode
+                    return (
+                        <div
+                            onClick={() => {
+                                setEditingCell({ rowId, accessor: column.accessor as keyof T })
+                                setEditValue(String(value))
+                            }}
+                            style={{
+                                cursor: "pointer",
+                                fontSize: styles.rowFontSize,
+                                fontWeight: styles.rowFontWeight,
+                            }}
+                        >
+                            {value as React.ReactNode}
+                        </div>
+                    )
+                }
+            } else {
                 const onSave = (newValue: any) => {
                     const updatedRow = { ...row, [column.accessor as keyof T]: newValue }
                     onRowChange?.(updatedRow)
@@ -516,23 +566,6 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                             width: "100%",
                         }}
                     />
-                )
-            } else {
-                // not in edit mode
-                return (
-                    <div
-                        onClick={() => {
-                            setEditingCell({ rowId, accessor: column.accessor as keyof T })
-                            setEditValue(String(value))
-                        }}
-                        style={{
-                            cursor: "pointer",
-                            fontSize: styles.rowFontSize,
-                            fontWeight: styles.rowFontWeight,
-                        }}
-                    >
-                        {value as React.ReactNode}
-                    </div>
                 )
             }
         }
@@ -1116,7 +1149,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                             textAlign: 'center'
                                         }}
                                     >
-                                        {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
+                                        {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
                                     </td>
                                 )
                             })}
@@ -1149,7 +1182,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                 textAlign: 'center'
                                             }}
                                         >
-                                            {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
+                                            {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
                                         </td>
                                     )
                                 })}
@@ -1189,7 +1222,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         textAlign: 'center'
                                                     }}
                                                 >
-                                                    {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
+                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
                                                 </td>
                                             )
                                         })}
@@ -1260,7 +1293,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                         textAlign: 'center'
                                                     }}
                                                 >
-                                                    {column?.renderInTotal && column.renderCell ? column.renderCell(cellValue, colIndex)  : cellValue}
+                                                    {column.renderCellInTotal ? column.renderCellInTotal(cellValue, colIndex)  : cellValue}
                                                 </td>
                                             )
                                         })}

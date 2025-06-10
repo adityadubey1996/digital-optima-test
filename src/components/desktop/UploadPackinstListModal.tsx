@@ -33,7 +33,7 @@ import { Loader2, CheckCircle } from "lucide-react";
 interface DocumentsDialogExampleProps {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  poId: string | number | null;
+  poId?: string | number | null;
   setSelectedPoId?: (value: string) => void;
 }
 
@@ -50,7 +50,7 @@ export function UploadPackingListModal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [data, setData] = useState<any[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [totalData, setTotalData] = useState<any>({ "package_type": "Total"});
+  const [totalData, setTotalData] = useState<any>({ package_type: "Total" });
 
   // Use the packing list hook
   const { items, isLoadingItems, isUpdating, error, updateItem, refreshItems } =
@@ -59,15 +59,16 @@ export function UploadPackingListModal({
   // Sync items with data state
   useEffect(() => {
     if (items.length > 0) {
-        let quantity_available = 0, packed_quantity = 0, material_quantity = 0, quantity_variation = 0;
+      let quantity_available = 0,
+        packed_quantity = 0,
+        material_quantity = 0,
+        quantity_variation = 0;
       const transformedData = items.map((item) => {
         quantity_available += item.quantity_available;
-        packed_quantity += item.packed_quantity;
-        material_quantity += item.material_quantity;
+        packed_quantity += parseInt(item.packed_quantity);
+        material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
-        return {...item,
-        status: "-",
-        }
+        return { ...item, status: "-" };
       });
       setData(transformedData);
       setTotalData({
@@ -75,8 +76,8 @@ export function UploadPackingListModal({
         quantity_available,
         packed_quantity,
         material_quantity,
-        quantity_variation
-      })
+        quantity_variation,
+      });
     }
   }, [items]);
 
@@ -109,64 +110,77 @@ export function UploadPackingListModal({
   };
 
   const handleQuantityChange = (updatedRow: any) => {
+    // Calculate percentage variation
     const per =
       (((updatedRow.packed_quantity || 0) - updatedRow.quantity_available) /
         updatedRow.quantity_available) *
       100;
-      let quantity_available = updatedRow.quantity_available || 0, packed_quantity = updatedRow.packed_quantity || 0, material_quantity = updatedRow.material_quantity || 0, quantity_variation = per || 0;
+
+    // Calculate new totals and update data in a single pass
+    let quantity_available = 0;
+    let packed_quantity = 0;
+    let material_quantity = 0;
+    let quantity_variation = 0;
+
     const updatedData = data.map((row) => {
-        if (row.id === updatedRow.id) {
-          return {
+      const isUpdatedRow = row.id === updatedRow.id;
+      const currentRow = isUpdatedRow
+        ? {
             ...updatedRow,
-            quantity_available: updatedRow.quantity_available || 0,
             packed_quantity: updatedRow.packed_quantity || 0,
             material_quantity: updatedRow.material_quantity || 0,
             quantity_variation: per,
             status: Math.abs(per) > 5 ? "Approval Required" : "Updating",
-          };
-        }
-        quantity_available += row.quantity_available;
-        packed_quantity += row.packed_quantity;
-        material_quantity += row.material_quantity;
-        quantity_variation += row.quantity_variation;
-        return row;
-      })
-    // Update local state first for immediate feedback
-    setData(updatedData)
+          }
+        : row;
 
-    setTotalData({
+      // Accumulate totals
+      quantity_available += currentRow.quantity_available || 0;
+      packed_quantity += parseInt(currentRow.packed_quantity) || 0;
+      material_quantity += parseInt(currentRow.material_quantity) || 0;
+      quantity_variation += currentRow.quantity_variation || 0;
+
+      return currentRow;
+    });
+
+    // Update both states in a single batch
+    const needsApproval = Math.abs(per) > 5;
+    setEnableApprovalReq(needsApproval);
+
+    if (!needsApproval) {
+      // If no approval needed, update the status to "OK" and trigger the update
+      const finalData = updatedData.map((row) =>
+        row.id === updatedRow.id ? { ...row, status: "OK" } : row
+      );
+
+      // Update both states and trigger the API call
+      setData(finalData);
+      setTotalData({
         ...totalData,
         quantity_available,
         packed_quantity,
         material_quantity,
-        quantity_variation
-    })
+        quantity_variation,
+      });
 
-    // Check if approval is needed
-    if (Math.abs(per) > 5) {
-      setEnableApprovalReq(true);
+      // Call updateQuantity with the final data
+      updateQuantity(finalData, false);
     } else {
-      setEnableApprovalReq(false);
-      updateQuantity(updatedData, false);
-      // Update local state first for immediate feedback
-      setData((prevData) =>
-        prevData.map((row) => {
-          if (row.id === updatedRow.id) {
-            return {
-              ...updatedRow,
-              quantity_variation: per,
-              status: Math.abs(per) > 5 ? "Approval Required" : "OK",
-            };
-          }
-          return row;
-        })
-      );
+      // If approval needed, just update the states
+      setData(updatedData);
+      setTotalData({
+        ...totalData,
+        quantity_available,
+        packed_quantity,
+        material_quantity,
+        quantity_variation,
+      });
     }
   };
 
   const updateQuantity = async (updatedRow: any, enableSuccess: boolean) => {
     if (!poId) return;
-    const description = enableSuccess ? 'Quantity Pending Approval' : ''
+    const description = enableSuccess ? "Quantity Pending Approval" : "";
     try {
       await updateItem(updatedRow[0].odooId, enableSuccess, description, data);
       if (enableSuccess) setIsSuccess(enableSuccess);
@@ -198,19 +212,17 @@ export function UploadPackingListModal({
     checkboxSize: "1rem",
   };
 
-  const EditableCell = (value: any) => {
+  const BoldContent = ({value}: {value: any}) => {
     return (
-      <input
-        type="text"
-        autoFocus
-        value={value}
-        onBlur={(e) => onSave(e.target.value)}
+      <span
         style={{
+          color: "#000",
           fontSize: defaultStyles.rowFontSize,
-          fontWeight: defaultStyles.rowFontWeight,
-          width: "100%",
+          fontWeight: "bold",
         }}
-      />
+      >
+        {value}
+      </span>
     );
   };
 
@@ -245,7 +257,13 @@ export function UploadPackingListModal({
     );
   }
 
-  function VarianceCell({ value }: { value: number }) {
+  function VarianceCell({
+    value,
+    fontWeight,
+  }: {
+    value: number;
+    fontWeight?: string;
+  }) {
     // Use simple background colors for the status pill
     let textColor = "#ccc";
     if (value <= 5) textColor = "#00C851"; // green
@@ -256,7 +274,7 @@ export function UploadPackingListModal({
         style={{
           color: textColor,
           fontSize: defaultStyles.rowFontSize,
-          fontWeight: defaultStyles.rowFontWeight,
+          fontWeight: fontWeight || defaultStyles.rowFontWeight,
         }}
       >
         {value as React.ReactNode}%
@@ -279,25 +297,34 @@ export function UploadPackingListModal({
       fixed: true,
     },
     { header: "Unit of Measure", accessor: "uom", width: "150px", fixed: true },
-    { header: "Packaging Type", accessor: "package_type", width: "100px" },
+    {
+      header: "Packaging Type",
+      accessor: "package_type",
+      width: "100px",
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
+    },
     {
       header: "PO Quantity",
       accessor: "quantity_available",
       width: "150px",
       fixed: true,
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
     },
     {
       header: "Packed Quantity",
       accessor: "packed_quantity",
       width: "100px",
       fixed: true,
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
     },
     {
       header: "Quantity Variation",
       accessor: "quantity_variation",
       width: "120px",
       fixed: true,
-      renderInTotal: true,
+      renderCellInTotal: (value: any) => (
+        <VarianceCell value={value} fontWeight="bold" />
+      ),
       renderCell: (value: any) => <VarianceCell value={value} />,
     },
     {
@@ -318,6 +345,7 @@ export function UploadPackingListModal({
       accessor: "material_quantity",
       width: "100px",
       fixed: true,
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
     },
   ];
 
@@ -336,12 +364,13 @@ export function UploadPackingListModal({
       fixed: true,
     },
     { header: "Unit of Measure", accessor: "uom", width: "150px", fixed: true },
-    { header: "Packaging Type", accessor: "package_type", width: "100px" },
+    { header: "Packaging Type", accessor: "package_type", width: "100px", renderCellInTotal: (value: any) => <BoldContent value={value} />, },
     {
       header: "PO Quantity",
       accessor: "quantity_available",
       width: "150px",
       fixed: true,
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
     },
     {
       header: "Packed Quantity",
@@ -349,6 +378,7 @@ export function UploadPackingListModal({
       width: "100px",
       editable: true,
       type: "number",
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
       //   fixed: true,
       //   renderCell: (value: any) => <EditableCell value={value} />,
     },
@@ -359,6 +389,7 @@ export function UploadPackingListModal({
       fixed: true,
       renderInTotal: true,
       renderCell: (value: any) => <VarianceCell value={value} />,
+      renderCellInTotal: (value: any) => <VarianceCell value={value} fontWeight="bold" />,
     },
     {
       header: "Status",
@@ -379,6 +410,7 @@ export function UploadPackingListModal({
       width: "100px",
       editable: true,
       type: "number",
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
       //   fixed: true,
       //   renderCell: (value: any) => <EditableCell value={value} />,
     },
@@ -405,51 +437,52 @@ export function UploadPackingListModal({
             <div className="flex-1 flex flex-col items-center justify-center px-4">
               {!enablePreview && !isSuccess && (
                 <>
-              <section className="mb-8" style={{ width: "85vw" }}>
-                <DOcumentHeaderMobile
-                  Icon={
-                    <img
-                      src={Box}
-                      alt="Ship illustration"
-                      className="w-10 h-10 object-contain"
-                      style={{ height: "3.5rem", width: "3.5rem" }}
+                  <section className="mb-8" style={{ width: "85vw" }}>
+                    <DOcumentHeaderMobile
+                      Icon={
+                        <img
+                          src={Box}
+                          alt="Ship illustration"
+                          className="w-10 h-10 object-contain"
+                          style={{ height: "3.5rem", width: "3.5rem" }}
+                        />
+                      }
+                      title="SKU Packing List"
+                      subtitle="Packing list as uploaded by the vendor"
+                      showSeeMore={false}
+                      onSeeMoreClick={() => console.log("See More clicked")}
+                      containerStyle={{ borderRadius: "35px" }}
                     />
-                  }
-                  title="SKU Packing List"
-                  subtitle="Packing list as uploaded by the vendor"
-                  showSeeMore={false}
-                  onSeeMoreClick={() => console.log("See More clicked")}
-                  containerStyle={{ borderRadius: "35px" }}
-                />
-                <DataTableForPoMobile
-                  totalData={totalData}
-                  showTotals={true}
-                  showActions={false}
-                  selectable={false}
-                  data={data}
-                  columns={columns}
-                  handleChange={handleQuantityChange}
-                  isLoading={isUpdating}
-                  height="auto"
-                />
-              </section>
-              <div
-                className="flex gap-4 p-4 justify-center"
-                style={{ width: "100%" }}
-              >
-                {enableApprovalReq && (
-                  <AcceptRejectButton
-                    approveText="Submit for Approval"
-                    approveTextBgColor={theme.colors.primary}
-                    enableApprove={true}
-                    enableReject={false}
-                    onApproveClick={() => setEnablePreview(true)}
-                  />
-                )}
-              </div>
-              </>)}
+                    <DataTableForPoMobile
+                      totalData={totalData}
+                      showTotals={true}
+                      showActions={false}
+                      selectable={false}
+                      data={data}
+                      columns={columns}
+                      handleChange={handleQuantityChange}
+                      isLoading={isUpdating}
+                      height="auto"
+                    />
+                  </section>
+                  <div
+                    className="flex gap-4 p-4 justify-center"
+                    style={{ width: "100%" }}
+                  >
+                    {enableApprovalReq && (
+                      <AcceptRejectButton
+                        approveText="Submit for Approval"
+                        approveTextBgColor={theme.colors.primary}
+                        enableApprove={true}
+                        enableReject={false}
+                        onApproveClick={() => setEnablePreview(true)}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
 
-                {enablePreview && !isSuccess && (
+              {enablePreview && !isSuccess && (
                 <>
                   <section className="mb-8" style={{ width: "80%" }}>
                     <DataTableForPoMobile
