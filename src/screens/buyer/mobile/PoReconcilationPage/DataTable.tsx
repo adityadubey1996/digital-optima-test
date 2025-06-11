@@ -185,7 +185,7 @@ export const DataTableForPo = ({
             const emailData = selected.map(row => ({
                 email: row.vendorEmail || '', // You might need to add this to your data
                 vendor: row.vendorName || '',
-                poNumber: row.name || ''
+                poNumber: row.odooId || ''
             }));
 
             await approvePoViaEmail(emailData);
