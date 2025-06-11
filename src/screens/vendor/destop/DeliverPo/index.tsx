@@ -85,12 +85,8 @@ export default function Home() {
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                         <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
-
                         />
-
-
                     </div>
-
                 </div>
 
             </section>
@@ -109,12 +105,8 @@ export default function Home() {
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                         <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
-
                         />
-
-
                     </div>
-
                 </div>
 
             </section>

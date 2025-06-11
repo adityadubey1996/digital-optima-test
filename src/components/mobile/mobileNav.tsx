@@ -67,7 +67,7 @@ function getNavItems(content: Partial<NavItem[]>, { activeItem = "home" }: Parti
                 isActive: activeItem === "settings",
                 onClick: () => {
                     console.log("testing Settings")
-                    navigate("buyer/settings")
+                    navigate("/buyer/settings")
                 },
             },
             {

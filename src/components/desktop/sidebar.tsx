@@ -34,7 +34,7 @@ const navItems = [
     { icon: Home, label: 'Dashboard', href: '/buyer/home' },
     { icon: LayoutList, label: 'View All Urgent Tasks', href: '/buyer/urgentTask' },
     { icon: File, label: 'Documentation Vault', href: '/buyer/documentList' },
-    { icon: ClipboardList, label: 'Reports', href: '/reports' },
+    { icon: ClipboardList, label: 'Reports', href: '/buyer/reports' },
     { icon: Settings, label: 'Settings', href: '/settings' },
 ]
 function getNavItems(
@@ -133,9 +133,9 @@ function getNavItems(
                 {
                     icon: ClipboardList,
                     label: "Reports",
-                    href: "/buyer/reports",
+                    href: "/shipper/reports",
                     isActive: activeItem === "reports",
-                    onClick: () => navigate("/buyer/reports"),
+                    onClick: () => navigate("/shipper/reports"),
                 },
                 {
                     icon: Settings,
