@@ -10,6 +10,7 @@ import { format, parseISO } from 'date-fns'
 import PackingListSummary from "@/components/mobile/requestByAirOrderHeader"
 import { Button } from "@/components/ui/button"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
+import { useEmailApprove } from '@/hooks/useEmailApprove'
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -36,6 +37,7 @@ export const DataTableForPo = ({
 
     const containerRef = useRef<HTMLDivElement>(null)
     const { userId, userRole } = useAuth()
+    const { approvePoViaEmail, isLoading: isApprovingEmails, error: emailError } = useEmailApprove()
 
     /* ───────────── state ───────────────────────────────────── */
     const [rows, setRows] = useState<any[]>([]);
@@ -52,12 +54,13 @@ export const DataTableForPo = ({
         data.map(d => ({
             id: d.id,
             name: d.name,
-            vendorId: d.vendor?.id,
-            vendorName: d.vendor?.name,
+            vendorId: d.vendorId,
+            vendorName: d.vendorName,
             totalQuantity: d.totalQuantities?.ordered,
             shipByDate: d.datePlanned ? format(parseISO(d.datePlanned), 'MM-dd-yyyy') : '',
             odooId: d.odooId,
-            poLines: d.poLines
+            poLines: d.poLines,
+            vendorEmail: d.vendorEmail
         }));
 
     const fetchPOs = useCallback(
@@ -175,6 +178,29 @@ export const DataTableForPo = ({
         }
       }, [selected, userId]);
 
+      const handleEmailApprove = useCallback(async () => {
+        if (!selected.length) return;
+        
+        try {
+            const emailData = selected.map(row => ({
+                email: row.vendorEmail || '', // You might need to add this to your data
+                vendor: row.vendorName || '',
+                poNumber: row.name || ''
+            }));
+
+            await approvePoViaEmail(emailData);
+            toast.success('Emails approved successfully');
+            
+            // Optionally remove the approved rows from the table
+            setRows(prev => prev.filter(r => !selected.some(s => s.id === r.id)));
+            setSelected([]);
+        } catch (err) {
+            console.error('Email approval failed:', err);
+            toast.error('Failed to approve emails');
+        }
+    }, [selected, approvePoViaEmail]);
+
+
     const orderDetails = {
         totalPoQuantity: 1545,
         totalPackedQuantity: 1545,
@@ -242,7 +268,7 @@ export const DataTableForPo = ({
                 />
                 {loadingMore && <FullPageSpinner message="Loading more purchase orders..." />}
             </div>
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'center', flexDirection: 'column', alignItems: 'center' }}>
                 <div style={{ width: '80%', display: 'flex', justifyContent: 'center', paddingBottom: '1rem' }}>
                     <Button 
                         className="w-fit mt-2" 
@@ -259,6 +285,22 @@ export const DataTableForPo = ({
                     >
                         {importing ? 'Importing...' : 'Import Selected PO\'s'}
                     </Button>
+                </div>
+                <div style={{ width: '80%', display: 'flex', justifyContent: 'center', paddingBottom: '1rem' }}>
+                    <Button
+                    onClick={handleEmailApprove}
+                    disabled={!selected.length || isApprovingEmails}
+                    style={{
+                        backgroundColor: theme.colors.primary,
+                        color: "white",
+                        fontSize: "0.8rem",
+                        fontWeight: theme.fonts.mobile.body.weight,
+                        padding: "8px 24px",
+                        width: '100%'
+                    }}
+                >
+                    {isApprovingEmails ? 'Approving...' : 'Approve Via Email'}
+                </Button>
                 </div>
             </div>
         </div>

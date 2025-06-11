@@ -4,7 +4,6 @@ import * as React from "react"
 import { useState, useEffect } from "react"
 import { ScrollableDataTable } from "@/components/ui/scrollable-ui"
 import GenericInput from "../ui/InputField"
-import { Button } from "../ui/button"
 import { useTheme } from "@/context/ThemeContext"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
 import { ConfirmModal } from "../shared/ConfirmRejectModal"
@@ -18,9 +17,6 @@ import { CreateLabelModalComponent } from "./CreateLabalComponentDesktop"
 import { RequestByAir } from './RequestByAirComponent'
 import { UploadPackingListModal } from "./UploadPackinstListModal"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
-import { usePODocuments } from '@/hooks/usePODocuments'
-import { toast } from 'react-hot-toast'
-import { PODocumentType } from "@/api/purchaseOrders"
 import { format } from 'date-fns'
 import { useBookingWindow } from '@/hooks/useBookingWindow'
 import { useShipDate } from '@/context/ShipDateContext'
@@ -125,7 +121,6 @@ export default function ExampleScrollableTable({
     const isMobile = useIsMobile()
     const { selectedDate } = useShipDate()
     const { getAvailableDates, getBlockedDates } = useBookingWindow()
-    const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: documentsLoading, isUploading, isDownloading, } = usePODocuments('')
 
     // Calculate available and blocked dates using the hook
     const availableDates = React.useMemo(() => {
@@ -214,35 +209,11 @@ export default function ExampleScrollableTable({
         onSelectionChange?.(selected);
     };
 
-    const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
-        if (!selectedPoId) return;
-        try {
-            await uploadDocument(selectedPoId, file, documentType);
-            toast.success('Document uploaded successfully');
-            // setIsDocumentListupload(false);
-            await refreshDocuments(selectedPoId);
-        } catch (error) {
-            toast.error('Failed to upload document');
-            console.error('Upload error:', error);
-        }
-    };
-
-    const handleDocumentDownload = async (documentId: string) => {
-        if (!selectedPoId) return;
-        try {
-            await downloadDocument(documentId);
-        } catch (error) {
-            toast.error('Failed to download document');
-            console.error('Download error:', error);
-        }
-    };
-
     const handleSubmitDocsClick = async (row: any) => {
         const { purchseOrderId } = row;
         setOpenedRow(row)
         setIsDocumentListupload(true)
         setSelectedPoId(purchseOrderId)
-        refreshDocuments(purchseOrderId);
     };
 
     if (isLoading) {
@@ -461,13 +432,7 @@ export default function ExampleScrollableTable({
                     open={isDocumentListupload} 
                     setOpen={setIsDocumentListupload}
                     poId={selectedPoId}
-                    documents={documents}
-                    onUpload={handleDocumentUpload}
-                    onDownload={handleDocumentDownload}
-                    loading={documentsLoading}
                     setSelectedPoId={(v) => setSelectedPoId(v)}
-                    isUploading={isUploading}
-                    isDownloading={isDownloading}
                     showDownloadButton={true}
                 />
             )}

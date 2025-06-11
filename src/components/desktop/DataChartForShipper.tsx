@@ -128,6 +128,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
     const [showAcceptModel, setShowAcceptModel] = useState(false)
     const [showRejectModel, setShowRejectModel] = useState(false)
     const [openedRow, setOpenedRow] = useState<any>(null)
+    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
 
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false)
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false)
@@ -200,6 +201,13 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
     const onSelectionChange = (selected: POData[]) => {
         setSelectedRows(selected)
     }
+
+    const handleSubmitDocsClick = async (row: any) => {
+        const { purchseOrderId } = row;
+        setOpenedRow(row)
+        setIsDocumentListupload(true)
+        setSelectedPoId(purchseOrderId)
+    };
 
     return (
         <div className="p-6" style={{ borderRadius: "15px" }}>
@@ -371,11 +379,9 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                 <DocumentsDialogExample
                     open={isDocumentListupload}
                     setOpen={setIsDocumentListupload}
-                    showDownloadButton={showDownloadButton} poId={""} onUpload={function (file: File, documentType: string): Promise<void> {
-                        throw new Error("Function not implemented.")
-                    } } onDownload={function (documentType: string): Promise<void> {
-                        throw new Error("Function not implemented.")
-                    } }                />
+                    showDownloadButton={showDownloadButton} 
+                    poId={openedRow.purchseOrderId}
+                />
             )}
 
             {/* Create SSCC Label */}

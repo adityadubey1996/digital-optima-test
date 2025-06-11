@@ -15,6 +15,10 @@ const ENDPOINTS = {
         get: '/purchaseData',
         update: '/updatePos',
         getPoByStatus: '/getPoByStatus'
+    },
+    // Email approval endpoints
+    emailApproval: {
+        approve: '/emailApprove'
     }
 }
 

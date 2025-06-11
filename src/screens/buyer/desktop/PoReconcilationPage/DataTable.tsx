@@ -8,6 +8,8 @@ import { getPurchaseOrders, importPurchaseOrder, getUnimportedPurchaseOrders } f
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
+import { useEmailApprove } from '@/hooks/useEmailApprove'
+import { Button } from "@/components/ui/button"
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -32,6 +34,7 @@ export const DataTableForPo = ({
     const { theme } = useTheme()
     const containerRef = useRef<HTMLDivElement>(null)
     const { userId } = useAuth()
+    const { approvePoViaEmail, isLoading: isApprovingEmails, error: emailError } = useEmailApprove()
 
     /* ───────────── state ───────────────────────────────────── */
     const [rows, setRows] = useState<any[]>([]);
@@ -48,12 +51,13 @@ export const DataTableForPo = ({
         data.map(d => ({
             id: d.id,
             name: d.name,
-            vendorId: d.vendor?.id,
-            vendorName: d.vendor?.name,
+            vendorId: d.vendorId,
+            vendorName: d.vendorName,
             totalQuantity: d.totalQuantities?.ordered,
             shipByDate: d.datePlanned ? format(parseISO(d.datePlanned), 'MM-dd-yyyy') : '',
             odooId: d.odooId,
-            poLines: d.poLines
+            poLines: d.poLines,
+            vendorEmail: d.vendorEmail
         }));
 
     const fetchPOs = useCallback(
@@ -169,6 +173,28 @@ export const DataTableForPo = ({
         }
       }, [selected, userId]);
 
+    const handleEmailApprove = useCallback(async () => {
+        if (!selected.length) return;
+        
+        try {
+            const emailData = selected.map(row => ({
+                email: row.vendorEmail || '', // You might need to add this to your data
+                vendor: row.vendorName || '',
+                poNumber: row.name || ''
+            }));
+
+            await approvePoViaEmail(emailData);
+            toast.success('Emails approved successfully');
+            
+            // Optionally remove the approved rows from the table
+            setRows(prev => prev.filter(r => !selected.some(s => s.id === r.id)));
+            setSelected([]);
+        } catch (err) {
+            console.error('Email approval failed:', err);
+            toast.error('Failed to approve emails');
+        }
+    }, [selected, approvePoViaEmail]);
+
     const orderDetails = {
         totalPoQuantity: 1545,
         totalPackedQuantity: 1545,
@@ -186,7 +212,6 @@ export const DataTableForPo = ({
     return (
         <div ref={containerRef} style={{ height: 'calc(100vh - 200px)', overflow: 'auto' }}>
             <OrderHeader
-
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
                     textColor: "#1E1E1E",
@@ -194,7 +219,9 @@ export const DataTableForPo = ({
                     fontWeight: "400",
                     actionButtonColor: "#FFE5E5",
                     actionButtonTextColor: "#1E1E1E",
-                }} color={""}            />
+                }} 
+                color={""} 
+            />
             <div style={{ paddingBottom: '2rem' }}>
                 <DataChart
                     showTotals={showTotal}
@@ -205,10 +232,25 @@ export const DataTableForPo = ({
                 />
                 {loadingMore && <FullPageSpinner message="Loading more purchase orders..." />}
             </div>
-            <SpecialButton
-                onClick={handleImport}
-                disabled={!selected.length || importing}
-            />
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', paddingBottom: '1rem' }}>
+                <SpecialButton
+                    onClick={handleImport}
+                    disabled={!selected.length || importing}
+                />
+                <Button
+                    onClick={handleEmailApprove}
+                    disabled={!selected.length || isApprovingEmails}
+                    style={{
+                        backgroundColor: theme.colors.primary,
+                        color: "white",
+                        fontSize: "0.8rem",
+                        fontWeight: theme.fonts.mobile.body.weight,
+                        padding: "8px 24px",
+                    }}
+                >
+                    {isApprovingEmails ? 'Approving...' : 'Approve Via Email'}
+                </Button>
+            </div>
         </div>
     );
 }

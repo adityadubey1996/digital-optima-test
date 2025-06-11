@@ -15,7 +15,7 @@ import { ThemedSonnerToaster } from "@/components/ui/toasterComponent";
 import { useTheme } from "@/context/ThemeContext";
 import useResponsiveSize from "@/hooks/useResponsiveSize";
 import { useIsMobile } from "@/hooks/useMobile";
-import { DocumentMetadata, PODocumentType } from "@/api/purchaseOrders";
+import { PODocumentType } from "@/api/purchaseOrders";
 import { usePODocuments } from "@/hooks/usePODocuments";
 import { toast } from "sonner";
 import FullPageSpinner from "../ui/FullPageSpinner";
@@ -25,14 +25,8 @@ interface DocumentsDialogExampleProps {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   showDownloadButton?: boolean;
-  poId: string | null;
-  documents?: DocumentMetadata[];
-  onUpload: (file: File, documentType: PODocumentType) => Promise<void>;
-  onDownload: (documentId: string) => Promise<void>;
+  poId?: string | null;
   setSelectedPoId?: (value: string) => void;
-  loading?: boolean;
-  isUploading?: boolean;
-  isDownloading?: boolean;
 }
 
 export function DocumentsDialogExample({
@@ -40,13 +34,7 @@ export function DocumentsDialogExample({
   setOpen,
   showDownloadButton = false,
   poId,
-  documents = [],
-  onUpload,
-  onDownload,
-  setSelectedPoId,
-  loading = false,
-  isUploading = false,
-  isDownloading = false
+  setSelectedPoId
 }: DocumentsDialogExampleProps) {
   const { theme } = useTheme();
   const isMobile = useIsMobile();
@@ -55,6 +43,8 @@ export function DocumentsDialogExample({
   const [documentType, setDocumentType] = useState<PODocumentType>('BOOKING_CONFIRMATION');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: loading, isUploading, isDownloading, } = usePODocuments(poId || '6832b9f2c3dab88ea871358f')
+
   useEffect(() => {
     // Find the close button element after dialog mounts
     const closeButton = document.querySelector('[data-state="open"] button[aria-label="Close"]') as HTMLButtonElement;
@@ -62,6 +52,29 @@ export function DocumentsDialogExample({
       closeButtonRef.current = closeButton;
     }
   }, [open]);
+
+  const handleDocumentUpload = async (file: File, documentType: PODocumentType) => {
+      if (!poId) return;
+      try {
+          await uploadDocument(poId, file, documentType);
+          toast.success('Document uploaded successfully');
+          // setIsDocumentListupload(false);
+          await refreshDocuments(poId);
+      } catch (error) {
+          toast.error('Failed to upload document');
+          console.error('Upload error:', error);
+      }
+  };
+
+  const handleDocumentDownload = async (documentId: string) => {
+      if (!poId) return;
+      try {
+          await downloadDocument(documentId);
+      } catch (error) {
+          toast.error('Failed to download document');
+          console.error('Download error:', error);
+      }
+  };
 
   const handleDialogClose = (newOpenState: boolean) => {
     if (!newOpenState) {
@@ -156,8 +169,8 @@ export function DocumentsDialogExample({
                     title,
                     submissionDate: status.submissionDate,
                     count: status.count,
-                    onUpload: (file: File) => onUpload(file, type),
-                    onDownload: () => onDownload(status.id),
+                    onUpload: (file: File) => handleDocumentUpload(file, type),
+                    onDownload: () => handleDocumentDownload(status.id),
                     exists: status.exists,
                     showDownloadButton: status.exists,
                     handleUploadClick: () => {
@@ -262,8 +275,8 @@ export function DocumentsDialogExample({
                       title,
                       submissionDate: status.submissionDate,
                       count: status.count,
-                      onUpload: (file: File) => onUpload(file, type),
-                      onDownload: () => onDownload(status.id),
+                      onUpload: (file: File) => handleDocumentUpload(file, type),
+                      onDownload: () => handleDocumentDownload(status.id),
                       exists: status.exists,
                     };
                   })}
