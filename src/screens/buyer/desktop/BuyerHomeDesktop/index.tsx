@@ -85,7 +85,7 @@ useEffect(() => {
         <DashboardLayout headerName={'Vendors Ship-By-Date Overview'}>
             {/* Today's Status Section Placeholder */}
             <section className="mb-0">
-                <StatusDashboard />
+                <StatusDashboard showAddPoButton={true} loggedInAstext="Buyer" showShipByDate ={true} />
             </section>
 
             {/* Metrics Section Placeholder */}

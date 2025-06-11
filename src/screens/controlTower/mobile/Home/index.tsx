@@ -111,7 +111,7 @@ text-align : center;
         },
     ]
     return (
-        <DashboardLayout subtitle="Control Tower Overview" title="Control Tower">
+        <DashboardLayout subtitle="Command Center Overview" title="Command Center">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
                 <StatusDashboard showAddPoButton={false} />

@@ -33,9 +33,20 @@ import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
 import ActivePurchaseOrders from './ActivePurchaseOrders'
 import UrgentBookingTable from './UrgentBookingTable'
 import PendingBookingTable from './PendingBookingTable'
-import moment from 'moment';
+import { usePackingList } from '@/hooks/usePackingList'
+import moment from 'moment'
 
 type StatusType = "error" | "success" | "warning";
+
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
+
+interface POStatusItem {
+    id: string;
+    po_status: POStatusType;
+    brand?: string;
+    ship_by_date?: string;
+    description?: string;
+}
 
 export default function Home() {
     const { theme } = useTheme()
@@ -62,17 +73,23 @@ export default function Home() {
         initialFilters
     });
 
+    const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
+    const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
+
     useEffect(() => {
         if (timeLineData) {
-            // console.log(timeLineData)
             let Data: any = timeLineData;
-            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
-            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
 
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
 
-            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
-            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
-            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
 
             const cards: any = [
                 {
@@ -107,7 +124,6 @@ export default function Home() {
 
     useEffect(() => {
         setEnableView(false)
-        //  if (timeLineData) return;
         const isoDate = moment.utc(selectedDate)
             .add(1, 'day')
             .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
@@ -122,13 +138,33 @@ export default function Home() {
 
         if (!isAuthLoading && userId) {
             refresh();
+            getPurchaseOrdersByStatus(userId, "pending_approval")
+                .then(data => {
+                    // Assuming the data returned by getPoByStatus is in the format expected by PurchaseOrderTableExample
+                    setPendingApprovalPOs(transformPoByStatusData(data));
+                })
+                .catch(err => {
+                    console.error("Failed to fetch pending approval POs:", err);
+                });
         }
-    }, [isAuthLoading, userId, selectedDate]);
+    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-
-
-
-
+    const transformPoByStatusData = (data: any) => {
+        const POSTATUS: Record<POStatusType, string> = {
+            pending_approval: 'Pending',
+            rejected: 'Rejected',
+            approved: 'Approved'
+        }
+        return data?.map((item: any) => ({
+            id: item.id,
+            poNumber: "2846395275",
+            brand: item.brand || "Brand",
+            shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
+            changeRequest: item.description || "Quantity Pending Approval",
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
+            action: "Send Reminder",
+        }))
+    }
 
     if (isAuthLoading) {
         return <FullPageSpinner message="Loading authentication..." />;
@@ -138,7 +174,41 @@ export default function Home() {
         return <div className="p-4 text-center text-red-500">Authentication required</div>;
     }
 
-    // Handle date range changes
+    // Handle date range changesAdd commentMore actions
+
+
+    // Update status card values based on purchase orders
+    // const getStatusCardValues = () => {
+    //     console.log(timeLineData, "timeLineData")
+    //     const goodToGo = (timeLineData) ? timeLineData[1]['otherCount'] : 0;
+    //     const pending = purchaseOrders.filter(po => po.status === 'pending').length;
+    //     const urgent = (timeLineData) ? timeLineData[1]['group1Count'] : 0;
+    //     setEnableView(true)
+    //     return [
+    //         {
+    //             value: goodToGo,
+    //             status: "success" as StatusType,
+    //             title: "Good To-go1",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: pending,
+    //             status: "warning" as StatusType,
+    //             title: "Pending",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: urgent,
+    //             status: "error" as StatusType,
+    //             title: "Urgent",
+    //             subtitle: "",
+    //             additionalInfo: `${urgent} PO's at risk Need Action`,
+    //             widthError: "520px",
+    //         },
+    //     ];
+    // };
 
 
 
@@ -227,9 +297,6 @@ export default function Home() {
                                 subtitle="POs to book cargo"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
-                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                                subTitleTextStyle={{}}
-                                colorTheme={theme.colors.yellowHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                                 {(EnableView) ? <PendingBookingTable data={null} /> : null}
@@ -246,19 +313,14 @@ export default function Home() {
                                 subtitle="Send reminders to the stakeholders for pending actions"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
-                                headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-                                colorTheme={theme.colors.yellowHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <PurchaseOrderTableExample />
-
-
+                                <PurchaseOrderTableExample data={pendingApprovalPOs} isLoading={isLoadingPoByStatus} />
                             </div>
-
                         </div>
-
                     </section>
-                    <section className="mb-2"  >
+
+                    <section className="mb-2"  >Add commentMore actions
                         <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
                             <DocumentHeader
                                 Icon={<img

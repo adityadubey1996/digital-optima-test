@@ -7,7 +7,7 @@ import { getChangeRequests } from '@/api/purchaseOrders';
 
 const ChangeRequestsTable: React.FC = () => {
     const { theme } = useTheme();
-    const { userId } = useAuth();
+    const { userId , userRole } = useAuth();
     const [purchaseOrders, setPurchaseOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
@@ -18,7 +18,7 @@ const ChangeRequestsTable: React.FC = () => {
         try {
             setLoading(true);
             setError(null);
-            const response:any = await getChangeRequests(userId);
+            const response:any = await getChangeRequests(userRole, userId);
             setPurchaseOrders(response?.data || []);
         } catch (err) {
             console.error('Error fetching change requests:', err);

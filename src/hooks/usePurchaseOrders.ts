@@ -77,7 +77,7 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
     const [isImporting, setIsImporting] = useState(false);
     const ITEMS_PER_PAGE = initialFilters.limit || 10;
     const { selectedDate } = useShipDate();
-    const { userId } = useAuth();
+    const { userId, userRole } = useAuth();
     const isMounted = useRef(true);
 
     // Memoize the filters to prevent unnecessary recreations
@@ -116,7 +116,8 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
             pageNum, 
             isNewSearch, 
             filters,
-            userId 
+            userId,
+            userRole
         });
 
         try {
@@ -134,7 +135,7 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
                 return;
             }
 
-            const response:any = await getPurchaseOrders(filters);
+            const response:any = await getPurchaseOrders(userRole || '', filters);
             const newData = response?.data || [];
             
             console.log(`[usePurchaseOrders] Received ${newData.length} orders for section: ${section}`);
@@ -160,7 +161,7 @@ export const usePurchaseOrders = ({ section, initialFilters = {} }: UsePurchaseO
                 setIsLoadingMore(false);
             }
         }
-    }, [filters, ITEMS_PER_PAGE, section]);
+    }, [filters, ITEMS_PER_PAGE, section, userRole]);
 
     // Initial fetch
     useEffect(() => {

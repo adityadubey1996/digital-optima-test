@@ -32,7 +32,7 @@ export const DataTableForPo = ({
 }: DataTableForPoProps) => {
     const { theme } = useTheme()
     const containerRef = useRef<HTMLDivElement>(null)
-    const { userId } = useAuth()
+    const { userId, userRole } = useAuth()
 
     /* ───────────── state ───────────────────────────────────── */
     const [rows, setRows] = useState<any[]>([]);
@@ -70,7 +70,7 @@ export const DataTableForPo = ({
             };
 
             try {
-                const res = await getPurchaseOrders(filters);
+                const res = await getPurchaseOrders(userRole, filters as any);
                 const list = Array.isArray(res.data) ? res.data : [];
                 const newRows = transform(list);
 

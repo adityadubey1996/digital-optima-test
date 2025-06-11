@@ -43,7 +43,7 @@ export default function ActivePurchaseOrders() {
                 shipByDate: shipByDate,
                 limit: 20,
             }
-            const response = await getImportedPurchaseOrders(userId, filters);
+            const response = await getImportedPurchaseOrders(userRole, userId, filters);
             const transformedOrders = transformPurchaseOrderData(response?.data || []);
             setPurchaseOrders(transformedOrders);
         } catch (err) {

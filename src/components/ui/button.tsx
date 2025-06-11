@@ -41,7 +41,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const { theme } = useTheme()
 
 
-    const getVariantStyles = (variant: "primary" | "approve" | "reject" | "icon" | "selectAction" | "calendar" | "ghost" | null | undefined) => {
+    const getVariantStyles = (variant: "primary" | "approve" | "reject" | "icon" | "selectAction" | "calendar" | "ghost" | "outline" | null | undefined) => {
       switch (variant) {
         case "primary":
           return {
@@ -71,6 +71,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             //   backgroundColor: theme.colors.hover,
             // },
           }
+
+          case "outline":
+            return {
+              backgroundColor: "white",
+              color: theme.colors.textPrimary,
+              border: `2px solid ${theme.colors.primary || '#E5E1FF'}`,
+              borderRadius: theme.borderRadius?.borderRadius || '8px',
+            }
         case "ghost":
           return {
             backgroundColor: "transparent",

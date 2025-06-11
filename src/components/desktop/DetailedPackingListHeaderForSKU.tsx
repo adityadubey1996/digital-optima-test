@@ -26,11 +26,12 @@ interface PackingListHeaderProps {
         textColor?: string
         inputBackground?: string
     }
+    totalData?: any
 }
 
 export default function PackingListHeader({
-    buyer = "",
-    brand = "",
+    buyer = "XYZ",
+    brand = "ABC",
     description = "Men's Long Sleeve Shirt 100% Cotton",
     packedQuantity = "8,000 PCS",
     cartonQuantity = "400",
@@ -133,27 +134,27 @@ export default function PackingListHeader({
                 <div className="space-y-4">
                     <div className="flex items-center gap-4">
                         {renderLabel("Buyer")}
-                        {renderInput("buyer", values.buyer)}
+                        {renderValue(buyer)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Brand")}
-                        {renderInput("brand", values.brand)}
+                        {renderValue(brand)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Description")}
-                        {renderInput("description", values.description, "300px")}
+                        {renderValue(description)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Packed Quantity")}
-                        {renderInput("packedQuantity", values.packedQuantity)}
+                        {renderValue(packedQuantity)}
                     </div>
 
                     <div className="flex items-center gap-4">
                         {renderLabel("Carton Quantity")}
-                        {renderInput("cartonQuantity", values.cartonQuantity)}
+                        {renderValue(cartonQuantity)}
                     </div>
 
                     <div className="flex items-center gap-4">

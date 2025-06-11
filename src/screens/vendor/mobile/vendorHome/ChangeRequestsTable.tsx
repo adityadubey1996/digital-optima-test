@@ -27,7 +27,7 @@ export default function ChangeRequestsTable() {
         try {
             setLoading(true);
             setError(null);
-            const response = await getChangeRequests(userId);
+            const response = await getChangeRequests(userRole, userId);
             const transformedOrders = transformPurchaseOrderData(response?.data || []);
             setPurchaseOrders(transformedOrders);
         } catch (err) {

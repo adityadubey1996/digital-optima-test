@@ -4,8 +4,10 @@ import OrderHeader from "@/components/mobile/DataTableInfoSectionDetailPackingLi
 import { useTheme } from "@/context/ThemeContext"
 
 
-export const DataTableForPoMobile = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const DataTableForPoMobile = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
     const { theme } = useTheme()
+
+    const { packed_quantity, material_quantity } = totalData
 
     const orderDetails = {
         totalPoQuantity: 1545,
@@ -23,6 +25,9 @@ export const DataTableForPoMobile = ({ showDetailedPackingList = false }: { show
             {showDetailedPackingList ? <ShippingDetailsHeader
                 buyer="Sample Buyer"
                 brand="Sample Brand"
+
+                packedQuantity={packed_quantity}
+                cartonQuantity={material_quantity}
 
 
 
@@ -52,7 +57,7 @@ export const DataTableForPoMobile = ({ showDetailedPackingList = false }: { show
                     }}
                 />
             }
-            <DataChart />
+            <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns}/>
         </div>
     )
 }

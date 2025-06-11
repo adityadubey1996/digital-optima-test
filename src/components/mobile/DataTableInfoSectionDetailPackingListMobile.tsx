@@ -31,6 +31,7 @@ interface OrderHeaderProps {
         actionButtonTextColor?: string
     },
     ActionButtonText?: string
+    enableDropDown?: boolean
 }
 
 export default function OrderHeader({
@@ -44,6 +45,7 @@ export default function OrderHeader({
     onAction,
     styles = {},
     ActionButtonText,
+    enableDropDown = false
 }: OrderHeaderProps) {
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
@@ -81,7 +83,7 @@ export default function OrderHeader({
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <DetailRow label="Buyer" value={`${orderDetails.totalPoQuantity} Pcs`} />
                     <DetailRow label="Brand" value={`${orderDetails.netWeight} Pcs`} />
-                    <div>
+                    {enableDropDown && <>
                         <label className="text-sm font-medium" style={{ color: textColor, fontSize: '12px' }}>
                             Select Color
                         </label>
@@ -113,7 +115,7 @@ export default function OrderHeader({
                                 ))}
                             </SelectContent>
                         </Select>
-                    </div>
+                    </>}
                 </div>
             </div>
 

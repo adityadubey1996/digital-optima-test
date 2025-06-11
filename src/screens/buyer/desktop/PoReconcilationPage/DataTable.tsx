@@ -4,7 +4,7 @@ import { useTheme } from "@/context/ThemeContext"
 import SpecialButton from "./CutomButton"
 import { useEffect, useRef, useCallback, useState, useMemo } from "react"
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
-import { getPurchaseOrders, importPurchaseOrder } from '@/api/purchaseOrders'
+import { getPurchaseOrders, importPurchaseOrder, getUnimportedPurchaseOrders } from '@/api/purchaseOrders'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
@@ -62,14 +62,12 @@ export const DataTableForPo = ({
             pageNum === 1 ? setLoading(true) : setLoadingMore(true);
 
             const filters = {
-                unimportedOnly: true,
                 limit: ITEMS_PER_PAGE,
-                buyerId: userId,
-                page: pageNum
+                page: pageNum,
             };
 
             try {
-                const res = await getPurchaseOrders(filters);
+                const res = await getUnimportedPurchaseOrders(filters);
                 const list = Array.isArray(res.data) ? res.data : [];
                 const newRows = transform(list);
 

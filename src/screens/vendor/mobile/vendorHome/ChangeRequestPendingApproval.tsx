@@ -75,37 +75,37 @@ function ActionCell({ value }: { value: string }) {
  * A parent component demonstrating usage of ScrollableDataTable 
  * for PO#, Brand, Ship-by-Date, Change Request, Status, Action.
  */
-export default function PurchaseOrderTableExample() {
+export default function PurchaseOrderTableExample({data}: any) {
     // Example data
-    const data = [
-        {
-            id: 1,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Quantity Pending Approval",
-            status: "Approved",
-            action: "Send Reminder",
-        },
-        {
-            id: 2,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Ship-by-Date Pending Approval",
-            status: "Pending",
-            action: "Send Reminder",
-        },
-        {
-            id: 3,
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            changeRequest: "Ship-by-Date Pending Approval",
-            status: "Rejected",
-            action: "Send Reminder",
-        },
-    ]
+    // const data = [
+    //     {
+    //         id: 1,
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         changeRequest: "Quantity Pending Approval",
+    //         status: "Approved",
+    //         action: "Send Reminder",
+    //     },
+    //     {
+    //         id: 2,
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         changeRequest: "Ship-by-Date Pending Approval",
+    //         status: "Pending",
+    //         action: "Send Reminder",
+    //     },
+    //     {
+    //         id: 3,
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         changeRequest: "Ship-by-Date Pending Approval",
+    //         status: "Rejected",
+    //         action: "Send Reminder",
+    //     },
+    // ]
 
     // Define columns, customizing “Change Request,” “Status,” and “Action.”
     const columns = [

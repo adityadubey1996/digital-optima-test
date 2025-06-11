@@ -40,11 +40,20 @@ import ActivePurchaseOrders from "./ActivePurchaseOrders";
 import UrgentBookingTable from "./UrgentBookingTable";
 import PendingBookingTable from "./PendingBookingTable";
 import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
+import { usePackingList } from '@/hooks/usePackingList';
+import moment from 'moment'
 
 type StatusType = "error" | "success" | "warning";
 
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
 
-
+interface POStatusItem {
+    id: string;
+    po_status: POStatusType;
+    brand?: string;
+    ship_by_date?: string;
+    description?: string;
+}
 
 export default function Home() {
     const { theme } = useTheme()
@@ -72,6 +81,9 @@ export default function Home() {
         initialFilters
     });
 
+    const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
+    const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
+
     useEffect(() => {
         //  if (timeLineData) return;
         PurchaseOrderTimeline({
@@ -83,8 +95,32 @@ export default function Home() {
 
         if (!isAuthLoading && userId) {
             refresh();
+            getPurchaseOrdersByStatus(userId, "pending_approval")
+                .then(data => {
+                    setPendingApprovalPOs(transformPoByStatusData(data));
+                })
+                .catch(err => {
+                    console.error("Failed to fetch pending approval POs:", err);
+                });
         }
-    }, [isAuthLoading, userId, selectedDate]);
+    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
+
+    const transformPoByStatusData = (data: any) => {
+        const POSTATUS: Record<POStatusType, string> = {
+            pending_approval: 'Pending',
+            rejected: 'Rejected',
+            approved: 'Approved'
+        }
+        return data?.map((item: any) => ({
+            id: item.id,
+            poNumber: "2846395275",
+            brand: item.brand || "Brand",
+            shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
+            changeRequest: item.description || "Quantity Pending Approval",
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
+            action: "Send Reminder",
+        }))
+    }
 
     useEffect(() => {
         if (timeLineData) {
@@ -287,7 +323,7 @@ export default function Home() {
                                 />
                             </div>
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                                <PurchaseOrderTableExample />
+                                <PurchaseOrderTableExample data={pendingApprovalPOs} isLoading={isLoadingPoByStatus} />
 
 
                             </div>

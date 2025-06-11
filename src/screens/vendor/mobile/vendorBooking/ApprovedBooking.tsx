@@ -38,7 +38,7 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
                 setLoading(true)
                 setError(null)
                 const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-                const response = await getPurchaseOrders({
+                const response = await getPurchaseOrders(userRole, {
                     vendorId: userId,
                     limit: 20,
                     section: 'approved_booking',
@@ -114,7 +114,7 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
             
             toast.success('Successfully approved selected purchase orders');
             // Refresh the list
-            const response = await getPurchaseOrders({
+            const response = await getPurchaseOrders(userRole, {
                 vendorId: userId,
                 limit: 20,
                 section: 'approved_booking',
@@ -153,7 +153,7 @@ export const ApprovedDataTableForPo = ({ showDetailedPackingList = false }: { sh
             
             toast.success('Successfully rejected selected purchase orders');
             // Refresh the list
-            const response = await getPurchaseOrders({
+            const response = await getPurchaseOrders(userRole, {
                 vendorId: userId,
                 limit: 20,
                 section: 'approved_booking',
