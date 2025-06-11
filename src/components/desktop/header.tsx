@@ -22,10 +22,15 @@ import { Button } from "@/components/ui/button"
 import CottonOn from "@/assets/cotton-on-logo-freelogovectors.net_ 1.svg"
 import { roleService } from "@/services/roleService";
 import { getNavItems } from '@/utils/navigation';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ROLES } from '@/constants/roles';
+import { useUser } from '@/context/UserContext';
 
 export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
     const { theme } = useTheme();
+    const location = useLocation();
+    const { profile } = useUser()
+
     const [selectedImage, setSelectedImage] = useState<string>(Digital)
     const [selectedRole, setSelectedRole] = useState<string>("Select User");
     const [roles, setRoles] = useState<Array<{ id: string; role: string }>>([]);
@@ -160,6 +165,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                     <Filter className="w-8 h-8 text-gray-600" style={{ height: `${useResponsiveSize(1, 2)}rem`, width: `${useResponsiveSize(1, 2)}rem` }} />
                     <span className="sr-only">Filters</span>
                 </button>
+                {profile?.role === ROLES.CONTROL_TOWER ?
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
@@ -306,6 +312,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                         </div>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                : null}
             </div>
         </div>
     );

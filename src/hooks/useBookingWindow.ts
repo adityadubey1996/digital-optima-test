@@ -36,6 +36,7 @@ export const useBookingWindow = () => {
 
     // Calculate available dates based on ship-by-date
     const getAvailableDates = (shipByDate: Date): Date[] => {
+        console.log('shipByDate', shipByDate)
         const availableDates: Date[] = [];
         const today = startOfDay(new Date()); // Start from beginning of current day
         const maxDate = addDays(today, 30); // Look ahead 30 days

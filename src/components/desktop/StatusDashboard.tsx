@@ -35,7 +35,6 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
     const [isEditing, setIsEditing] = useState(false);
     const [remainDate, setRemainDate] = useState(0);
 
-    const [selectedDate2, setSelectedDate2] = useState(new Date()); // 4 Mar 25
     const { selectedDate, setSelectedDate } = useShipDate();
 
     const handleDateSelect = (date: Date | undefined) => {
@@ -57,16 +56,13 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
             const currentDate = moment().startOf('day'); // now
 
             const diffInDays = moment(isoDate).diff(currentDate, 'days')
-            console.log(`asdas in days: ${diffInDays}`, isoDate);
 
             setRemainDate(diffInDays); // Calculate remaining days
             setSelectedDate(new Date(isoDate));
-            setSelectedDate2(new Date(date))
             setIsEditing(false);
         }
     };
 
-    console.log('StatusDashboard Debug - User Profile:', profile);
 
 
     return (
@@ -86,6 +82,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
                 </div>
                 <div>
+                    {JSON.stringify(!isPathMatchingRole(location.pathname, profile?.role || ''))}
                 {!isPathMatchingRole(location.pathname, profile?.role || '') && (
                 <p
                     style={{
@@ -144,9 +141,9 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                 <div className="absolute z-10 bg-white shadow-lg p-2 rounded">
                                     <DayPicker
                                         mode="single"
-                                        selected={selectedDate2 ?? undefined}
+                                        selected={selectedDate ?? undefined}
                                         onSelect={handleDateSelect}
-                                        defaultMonth={selectedDate2 ?? undefined}
+                                        defaultMonth={selectedDate ?? undefined}
                                     />
                                 </div>
                             ) : (
@@ -157,7 +154,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                         fontWeight: theme.fonts.web.buyerHomePage.statusCard.dateFont.weight,
                                     }}
                                 >
-                                    {selectedDate2 ? format(selectedDate2, "d MMM yy") : "-"}
+                                    {selectedDate ? format(selectedDate, "d MMM yy") : "-"}
                                 </p>
                             )}
                         </div>
@@ -239,7 +236,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                                     fontWeight: theme.fonts.web.buyerHomePage.statusCard.calendarFont.weight,
                                 }}
                             >
-                                14
+                                {remainDate}
                             </span>
                         </div>
                     </div>)}

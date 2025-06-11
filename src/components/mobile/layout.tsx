@@ -26,7 +26,7 @@ export default function MobileLayout({ children, title, subtitle, activeNavItem,
             <main className="pb-16">
                 <div className="">{children}</div>
             </main>
-
+    
             {/* Bottom Navigation */}
             <BottomNav activeItem={activeNavItem} />
 

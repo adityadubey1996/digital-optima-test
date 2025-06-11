@@ -14,6 +14,17 @@ import { toast } from "sonner"
 import FullPageSpinner from "@/components/ui/FullPageSpinner"
 import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
 
+interface TimelineData {
+    _id: string;
+    group1Count: number;
+    otherCount: number;
+    allItems: {
+        group: string;
+        count: number;
+        items: ActivePurchaseOrder[];
+    }[];
+}
+
 interface ActionData {
     id: string;
     comment: string;
@@ -22,7 +33,7 @@ interface ActionData {
 }
 
 
-export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const DataTableForPo = ({ showDetailedPackingList = false, timelineData }: { showDetailedPackingList?: boolean, timelineData: TimelineData[] }) => {
     const { theme } = useTheme()
     const { selectedDate, setSelectedDate } = useShipDate()
     const [cargoReadyDate, setCargoReadyDate] = useState<Date | undefined>()
@@ -339,17 +350,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
 
             <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
-                color="Navy"
-
-                colors={["Navy", "Black", "White", "Red"]}
-                orderDetails={orderDetails}
+                selectedDate={selectedDate}
                 setSelectedDateForParent={setCargoReadyDate}
-                onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Approve Ship-By-Date`}
+                timelineData={timelineData}
                 styles={{
                     backgroundColor: theme.colors.secondary,
                     textColor: "#1E1E1E",

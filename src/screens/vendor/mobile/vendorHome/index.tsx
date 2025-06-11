@@ -140,14 +140,14 @@ export default function Home() {
                     status: "success" as StatusType,
                     title: "Good To-go",
                     subtitle: "",
-                    width: "300px",
+                    width: "170px",
                 },
                 {
                     value: pending,
                     status: "warning" as StatusType,
                     title: "Pending",
                     subtitle: "",
-                    width: "300px",
+                    width: "170px",
                 },
                 {
                     value: urgent,
@@ -155,7 +155,7 @@ export default function Home() {
                     title: "Urgent",
                     subtitle: "",
                     additionalInfo: `${urgent} PO's at risk Need Action`,
-                    widthError: "520px",
+                    widthError: "362px",
                 },
             ];
             setStatusCards(cards);
@@ -229,7 +229,7 @@ export default function Home() {
 
                     {/* Tasks Section Placeholder */}
                     <section className="mb-1 p-4" style={{ paddingBottom: '0.5rem', paddingTop: "0.5rem" }}>
-                        <StatusCardContainer cards={getStatusCardValues()} />
+                    {(EnableView) ?  <StatusCardContainer cards={statusCards} /> : null}
                     </section>
 
 

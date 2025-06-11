@@ -186,15 +186,7 @@ export const DataTableForPo = ({
     return (
         <div ref={containerRef} style={{ height: 'calc(100vh - 200px)', overflow: 'auto' }}>
             <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
-                color="Navy"
-                colors={["Navy", "Black", "White", "Red"]}
-                orderDetails={orderDetails}
-                onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Approve Ship-By-Date`}
+
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
                     textColor: "#1E1E1E",
@@ -202,8 +194,7 @@ export const DataTableForPo = ({
                     fontWeight: "400",
                     actionButtonColor: "#FFE5E5",
                     actionButtonTextColor: "#1E1E1E",
-                }}
-            />
+                }} color={""}            />
             <div style={{ paddingBottom: '2rem' }}>
                 <DataChart
                     showTotals={showTotal}

@@ -18,6 +18,7 @@ import {
     ClipboardCheck,
     Home,
     HelpCircle,
+     ChevronRight
 } from "lucide-react"
 import {
     DropdownMenu,
@@ -28,6 +29,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import SelectUser from '@/assets/select_user.svg';
+import VendorIcon from '@/assets/vendor.svg';
+import CFSReceiver from '@/assets/CFS_receiver.svg';
+import Consignee from '@/assets/consignee.svg';
+import BuyerIcon from '@/assets/buyer_icon.svg';
 import {
     Sheet,
     SheetContent,
@@ -40,8 +46,13 @@ import useResponsiveSize from "@/hooks/useResponsiveSize"
 import { useIsMobile } from "@/hooks/useMobile"
 import Digital from '@/assets/Digital.png';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import CottonOn from "@/assets/cotton-on-logo-freelogovectors.net_ 1.svg"
+import { useAuth } from "@/context/AuthContext"
+import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
+import { useUser } from "@/context/UserContext"
+import { getNavItems } from "@/utils/navigation"
+
 
 interface HeaderProps {
     title?: string
@@ -49,9 +60,10 @@ interface HeaderProps {
 }
 
 
-export function useMenuLinks() {
+export function useMenuLinks(location: any) {
 
     const navigate = useNavigate()
+
 
     switch (true) {
         case location.pathname.startsWith("/buyer"):
@@ -127,8 +139,11 @@ export function useMenuLinks() {
 export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Date Overview" }: HeaderProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const [selectedImage, setSelectedImage] = useState<string>(Digital)
+    const { profile } = useUser()
+    const [selectedRole, setSelectedRole] = useState<string>("Select User");
 
+    const [selectedImage, setSelectedImage] = useState<string>(Digital)
+    const location = useLocation()
     // Define font and icon size variables (responsive)
     const titleFontSize = '1.25rem'     // Title font size for "COTTON:ON"
     const titleFontWeight = "700"
@@ -145,17 +160,50 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
     const handleSelect = (image: string) => {
         setSelectedImage(image)
     }
+    const { logout } = useAuth()
+
+    const handleLogout = async () => {
+        try {
+            await logout()
+        } catch (error) {
+            console.error('Logout failed:', error)
+        }
+    }
+
+    const getRoleItems = (role: string) => {
+        const path = `/${role.toLowerCase().replace(' ', '-')}`;
+        return getNavItems(path, navigate, "home").map(item => ({
+            label: item.label,
+            onClick: item.onClick
+        }));
+    };
+
     return (
         <header className="bg-white border-b">
             {/* Title Section */}
             <div style={{}}>
+           
                 <div className="px-4" style={{
                     paddingTop: '1rem',
                     fontSize: '0.9rem',
                     fontWeight: '300',
                     color: theme.colors.textSecondary,
                 }}>
-                    You are signed in as <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1.15rem' }}>{title}</span>
+                    {!isPathMatchingRole(location.pathname, profile?.role || '') && (
+                        <p>
+                            You are signed in as : <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1.15rem' }}>{getRoleDisplayText(profile?.role || '')}</span>
+                        </p>
+                    )}
+                    {isPathMatchingRole(location.pathname, profile?.role || '') ? (
+                        <p>
+                            You are signed in as <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1rem' }}>{title}</span>
+                        </p>
+                    ) : (
+                        <p>
+                            Now Displaying: <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1rem' }}>{title}</span>
+                        </p>
+                    )}
+                  
                 </div>
                 <div className="flex items-center gap-3" style={{
                     justifyContent: 'space-between',
@@ -200,7 +248,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                                     <MenuLink icon={User} label="Profile" />
                                     <MenuLink icon={Settings} label="Settings" />
                                     <MenuLink icon={FileBarChart} label="Reports" /> */}
-                                    {useMenuLinks()}
+                                    {useMenuLinks(location)}
                                 </div>
 
                                 <div className="absolute bottom-16 left-0 right-0 p-4 border-t">
@@ -217,7 +265,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                                     <Button
                                         // variant="destructive"
                                         className="w-full flex  gap-2"
-                                        onClick={() => { navigate('/auth/login') }}
+                                        onClick={() => { handleLogout() }}
                                     >
                                         <LogOut size={16} />
                                         <span>Logout</span>
@@ -277,7 +325,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
 
                 <div className="relative flex items-center" style={{ justifyContent: 'center' }}>
                     {/* Input Container (65%) */}
-                    <div style={{ width: "60%" }}>
+                    <div style={profile?.role === ROLES.CONTROL_TOWER ? {width : '35%'} : { width: "60%" }}>
                         <Input
                             placeholder="Search..."
                             className="border-2 focus:outline-none"
@@ -304,7 +352,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                     </div>
 
                     {/* Icons Container (25%) */}
-                    <div style={{ width: "30%" }} className="flex flex-wrap items-center justify-end gap-2">
+                    <div style={profile?.role === ROLES.CONTROL_TOWER ? {width : '55%'}: { width: "30%" }} className="flex flex-wrap items-center justify-end gap-1">
                         <button
                             className="p-2 bg-white rounded-lg hover:bg-gray-50 transition-colors"
                             style={{
@@ -329,6 +377,183 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                             <Filter style={{ width: "20px", height: "20px", color: "gray" }} />
                             <span className="sr-only">Filters</span>
                         </button>
+                        {profile?.role === ROLES.CONTROL_TOWER ?  
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            style={{
+                                padding: "0px",
+                                height: "40px",
+                                width: "120px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                borderRadius: "5px",
+                                border: "1px solid",
+                                borderColor: theme.colors.borderColor,
+                            }}
+                            variant="ghost"
+                            className="bg-white hover:bg-gray-50 border border-gray-300 px-3 py-2 h-10 text-gray-700 text-sm"
+                        >
+                             <span style={{fontSize: "10px", fontWeight: "600"}}>  {selectedRole}</span>
+                           
+                            <ChevronDown style={{width: "30px", height: "30px", border: "1px solid", marginRight: "5px", borderColor: theme.colors.borderColor, borderRadius: "5px"}} className="w-4 h-4 ml-2" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="end"
+                        className="w-48 border p-0"
+                        style={{
+                            backgroundColor: theme.colors.thertiary,
+                            borderColor: theme.colors.thertiary,
+                            zIndex: 999999
+                        }}
+                    >
+                        <div className="p-3">
+                            <div className="flex items-center gap-2 px-2 py-2 text-sm font-medium text-gray-800 mb-2">
+                                {/* <img src={SelectUser} alt="Select User" className="w-4 h-4" /> */}
+                               <span style={{fontSize: "10px", fontWeight: "600"}}> Select User</span>
+                            </div>
+
+                            {/* Buyer with nested menu */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <div className="flex items-center justify-between px-3 py-2 text-sm rounded cursor-pointer text-gray-800 transition-colors hover:bg-secondary">
+                                        <div className="flex items-center gap-3">
+                                            <img src={BuyerIcon} alt="Buyer" className="w-4 h-4" />
+                                            Buyer
+                                        </div>
+                                        <ChevronRight className="w-4 h-4" />
+                                    </div>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent side="right" className="w-52 border p-2" style={{ 
+                                    backgroundColor: theme.colors.thertiary, 
+                                    borderColor: theme.colors.thertiary,
+                                    zIndex: 999999
+                                }}>
+                                    {getRoleItems('Buyer').map((item) => (
+                                        <DropdownMenuItem 
+                                            key={item.label}
+                                            className="cursor-pointer text-gray-800 justify-between px-3 py-2 rounded transition-colors"
+                                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.secondary)}
+                                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={item.onClick}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <span className="w-4"></span>
+                                                {item.label}
+                                            </span>
+                                            <ChevronRight className="w-4 h-4" />
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Shipper */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <div className="flex items-center justify-between px-3 py-2 text-sm rounded cursor-pointer text-gray-800 transition-colors hover:bg-secondary">
+                                        <div className="flex items-center gap-3">
+                                            <img src={VendorIcon} alt="Vendor" className="w-4 h-4" />
+                                            Shipper
+                                        </div>
+                                        <ChevronRight className="w-4 h-4" />
+                                    </div>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent side="right" className="w-52 border p-2" style={{ 
+                                    backgroundColor: theme.colors.thertiary, 
+                                    borderColor: theme.colors.thertiary,
+                                    zIndex: 999999
+                                }}>
+                                    {getRoleItems('Shipper').map((item) => (
+                                        <DropdownMenuItem 
+                                            key={item.label}
+                                            className="cursor-pointer text-gray-800 justify-between px-3 py-2 rounded transition-colors"
+                                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.secondary)}
+                                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={item.onClick}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <span className="w-4"></span>
+                                                {item.label}
+                                            </span>
+                                            <ChevronRight className="w-4 h-4" />
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Control Tower */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <div className="flex items-center justify-between px-3 py-2 text-sm rounded cursor-pointer text-gray-800 transition-colors hover:bg-secondary">
+                                        <div className="flex items-center gap-3">
+                                            <img src={CFSReceiver} alt="CFS Receiver" className="w-4 h-4" />
+                                            Control Tower
+                                        </div>
+                                        <ChevronRight className="w-4 h-4" />
+                                    </div>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent side="right" className="w-52 border p-2" style={{ 
+                                    backgroundColor: theme.colors.thertiary, 
+                                    borderColor: theme.colors.thertiary,
+                                    zIndex: 999999
+                                }}>
+                                    {getRoleItems('Control Tower').map((item) => (
+                                        <DropdownMenuItem 
+                                            key={item.label}
+                                            className="cursor-pointer text-gray-800 justify-between px-3 py-2 rounded transition-colors"
+                                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.secondary)}
+                                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={item.onClick}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <span className="w-4"></span>
+                                                {item.label}
+                                            </span>
+                                            <ChevronRight className="w-4 h-4" />
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            {/* Consignee */}
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <div className="flex items-center justify-between px-3 py-2 text-sm rounded cursor-pointer text-gray-800 transition-colors hover:bg-secondary">
+                                        <div className="flex items-center gap-3">
+                                            <img src={Consignee} alt="Consignee" className="w-4 h-4" />
+                                            Consignee
+                                        </div>
+                                        <ChevronRight className="w-4 h-4" />
+                                    </div>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent side="right" className="w-52 border p-2" style={{ 
+                                    backgroundColor: theme.colors.thertiary, 
+                                    borderColor: theme.colors.thertiary,
+                                    zIndex: 999999
+                                }}>
+                                    {getRoleItems('Consignee').map((item) => (
+                                        <DropdownMenuItem 
+                                            key={item.label}
+                                            className="cursor-pointer text-gray-800 justify-between px-3 py-2 rounded transition-colors"
+                                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = theme.colors.secondary)}
+                                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                                            onClick={item.onClick}
+                                        >
+                                            <span className="flex items-center gap-3">
+                                                <span className="w-4"></span>
+                                                {item.label}
+                                            </span>
+                                            <ChevronRight className="w-4 h-4" />
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                : null}
                     </div>
                 </div>
             </div>

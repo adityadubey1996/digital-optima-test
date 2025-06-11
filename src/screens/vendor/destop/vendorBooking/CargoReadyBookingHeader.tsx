@@ -14,24 +14,25 @@ import { format } from 'date-fns'
 import DocumentHeader from "@/components/desktop/sectionHeader"
 import { useShipDate } from "@/context/ShipDateContext"
 import { useBookingWindow } from "@/hooks/useBookingWindow"
+import { ActivePurchaseOrder } from "@/types/purchaseOrder"
+import { toast } from "react-hot-toast"
+
+interface TimelineData {
+    _id: string;
+    group1Count: number;
+    otherCount: number;
+    allItems: {
+        group: string;
+        count: number;
+        items: ActivePurchaseOrder[];
+    }[];
+}
 
 interface OrderHeaderProps {
-    poNumber: string
-    buyer?: string
-    brand?: string
-    productName: string
     color: string
     setSelectedDateForParent?: (date: Date) => void
-    colors?: string[]
-    orderDetails: {
-        totalPoQuantity: number
-        totalPackedQuantity: number
-        netWeight: number
-        grossWeight: number
-        cartonQuantity: number
-        cartonMeasurement: number
-    }
-    onAction?: () => void
+    
+    timelineData: TimelineData[]
     styles?: {
         backgroundColor?: string
         textColor?: string
@@ -46,16 +47,10 @@ interface OrderHeaderProps {
 }
 
 export default function OrderHeader({
-    poNumber,
-    buyer,
-    brand,
-    productName,
+  
     color,
-    colors = [],
-    orderDetails,
-    onAction,
+   
     styles = {},
-    ActionButtonText,
     setSelectedDateForParent,
     onApproveClickFromCalender,
     onRejectClickFromCalender
@@ -64,9 +59,10 @@ export default function OrderHeader({
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
+    const [isDateConfirmed, setIsDateConfirmed] = useState(false)
     const { selectedDate } = useShipDate()
     const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
-
+    console.log('selectedDate', selectedDate)
     // Calculate available and blocked dates based on ship-by-date
     const { availableDates, blockedDates } = useMemo(() => {
         if (!selectedDate) return { availableDates: [], blockedDates: [] };
@@ -77,6 +73,31 @@ export default function OrderHeader({
             blockedDates: getBlockedDates(shipByDate)
         };
     }, [selectedDate, getAvailableDates, getBlockedDates]);
+
+    // Reset confirmation when date changes
+    useEffect(() => {
+        setIsDateConfirmed(false)
+    }, [singleDate])
+
+    // Handle approve click
+    const handleApproveClick = () => {
+        if (!singleDate) {
+            toast.error('Please select a date first')
+            return
+        }
+        setIsDateConfirmed(true)
+        onApproveClickFromCalender?.()
+    }
+
+    // Handle reject click
+    const handleRejectClick = () => {
+        if (!singleDate) {
+            toast.error('Please select a date first')
+            return
+        }
+        setIsDateConfirmed(false)
+        onRejectClickFromCalender?.()
+    }
 
     useEffect(() => {
         if (singleDate) {
@@ -126,6 +147,7 @@ export default function OrderHeader({
                                     setSingleDate(val)
                                 }
                             }}
+                            selectedDate={selectedDate}
                             blockedDates={blockedDates}
                             availableDates={availableDates}
                         />
@@ -138,14 +160,19 @@ export default function OrderHeader({
                                 {singleDate ? format(singleDate, "dd MMM yy") : "None"}
                             </p>
                             <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>
-                                Your Selected Cargo Ready Date
+                                {!singleDate ? 'Kindly select Cargo Ready Date' : 
+                                 !isDateConfirmed ? 'Kindly confirm the selected date' :
+                                 'Date confirmed for bulk operation'}
                             </p>
                          
                         </>
                     </div>
                  {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
-                        <AcceptRejectButton onApproveClick={onApproveClickFromCalender} onRejectClick={onRejectClickFromCalender} />
+                        <AcceptRejectButton 
+                            onApproveClick={handleApproveClick} 
+                            onRejectClick={handleRejectClick} 
+                        />
                     </div>
                  )}
                     </>

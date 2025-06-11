@@ -14,6 +14,17 @@ import { toast } from 'sonner'
 import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
 
+interface TimelineData {
+    _id: string;
+    group1Count: number;
+    otherCount: number;
+    allItems: {
+        group: string;
+        count: number;
+        items: ActivePurchaseOrder[];
+    }[];
+}
+
 interface ActionData {
     id: string;
     comment: string;
@@ -21,7 +32,7 @@ interface ActionData {
     cargoReadyDate?: Date;
 }
 
-export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] }) => {
     const { theme } = useTheme()
     const { selectedDate, setSelectedDate } = useShipDate()
     const [cargoReadyDate, setCargoReadyDate] = useState<Date | undefined>()
@@ -124,94 +135,27 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
     }, [userId, userRole]);
 
     const handleBulkApproveFromCalender = useCallback(async () => {
-        console.log('handleBulkApproveFromCalender')
         if (!userId || !userRole || purchaseOrders.length === 0 || !selectedDate || !cargoReadyDate) {
-            console.error('Error bulk approving POs:');
-            toast.error('Failed to approve purchase orders');
+            toast.error('Please ensure there are purchase orders to process');
             return;
-        };
-
-        try {
-            setSelectedRows([]);
-            setLoading(true);
-            // Process each selected row
-            for (const row of purchaseOrders) {
-                const bookingPayload = {    
-                    shipByDate: format(new Date(selectedDate), 'yyyy-MM-dd'),
-                    dateBooked: format(cargoReadyDate, 'yyyy-MM-dd'),
-                    notes: `Bulk booking with cargo ready date ${format(cargoReadyDate, 'dd MMM yy')}`
-                };
-
-                await bookCargoPurchaseOrder(
-                    row.id,
-                    bookingPayload,
-                    userId,
-                    userRole
-                );
-            }
-            toast.success('Successfully booked cargo for selected purchase orders');
-            // Refresh the list
-            const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userId, {
-                shipByDate: formattedDate
-            } as any)
-            const orders = ordersResponse?.data || []
-            const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[]
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders))
-        } catch (err) {
-            console.error('Error bulk booking cargo:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to book cargo for purchase orders');
-        } finally {
-            setLoading(false);
         }
-        }, [userId, userRole, purchaseOrders, selectedDate, cargoReadyDate])
+
+        // Set all purchase orders as selected for bulk approval
+        setSelectedRows(purchaseOrders);
+        toast.success(`Cargo ready date ${format(cargoReadyDate, 'dd MMM yy')} confirmed for bulk approval`);
+    }, [userId, userRole, purchaseOrders, selectedDate, cargoReadyDate]);
+
     const handleBulkRejectFromCalender = useCallback(async () => {
-        console.log('handleBulkRejectFromCalender')
         if (!userId || !userRole || purchaseOrders.length === 0) {
-            console.error('Error bulk approving POs:');
-            toast.error('Failed to approve purchase orders');
+            toast.error('Please ensure there are purchase orders to process');
             return;
-        };
-
-        try { 
-            setSelectedRows([]);
-            setLoading(true);
-            // Process each selected row
-            for (const row of purchaseOrders) {
-                const actionData: ActionData = {
-                    id: row.id,
-                    odooId: row.odooId,
-                    comment: 'Bulk rejection'
-                };
-                await rejectPurchaseOrder(actionData.id, actionData.comment, userId, userRole);
-            }
-            
-            toast.success('Successfully rejected selected purchase orders');
-            // Refresh the list
-            const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-            const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
-                shipByDate: formattedDate
-            } as any)
-            const orders = ordersResponse?.data || []
-            const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[]
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders))
-        } catch (err) {
-            console.error('Error bulk rejecting POs:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to reject purchase orders');
-        } finally {
-            setLoading(false);
         }
-    }, [userId, userRole, purchaseOrders, selectedDate])    
+
+        // Set all purchase orders as selected for bulk rejection
+        setSelectedRows(purchaseOrders);
+        toast.success('Purchase orders selected for bulk rejection');
+    }, [userId, userRole, purchaseOrders]);
+
     // Handle bulk approve action
     const handleBulkApprove = useCallback(async () => {
         if (!userId || !userRole || selectedRows.length === 0 || !selectedDate || !cargoReadyDate) {
@@ -336,15 +280,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false }: { showDetail
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
             <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
+                timelineData={timelineData}
                 color="Navy"
-                colors={["Navy", "Black", "White", "Red"]}
-                orderDetails={orderDetails}
                 setSelectedDateForParent={setCargoReadyDate}
-                onAction={() => console.log("Action clicked")}
                 ActionButtonText={`Action Required, Approve Ship-By-Date`}
                 styles={{
                     backgroundColor: theme.colors.secondary,

@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import * as React from "react"
@@ -9,31 +7,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { borderRadius } from "@/theme/base"
 import { useTheme } from "@/context/ThemeContext"
-
-/** For "range" mode, we store { from?: Date; to?: Date } in `selected`. */
-export type SelectionValue =
-  | Date
-  | { from?: Date; to?: Date }
-  | undefined
-
-export interface CalendarProps {
-  /** "single" for single-date selection, "range" for date-range. */
-  mode?: "single" | "range"
-  /** The currently selected value. If single, it's a `Date`; if range, it's an object { from?: Date; to?: Date }. */
-  selected?: SelectionValue
-  /** Called when the user picks a date (single) or date range (range). */
-  onSelect?: (value: SelectionValue) => void
-
-  /** If not empty, only these dates are enabled. Others are disabled. */
-  availableDates?: Date[]
-  /** These dates are always blocked (disabled). */
-  blockedDates?: Date[]
-
-  /** Optional: add custom CSS classes. */
-  className?: string
-  /** Optional: if you want a default initial month to display. */
-  initialMonth?: Date
-}
+import { CalendarProps, SelectionValue } from "./types"
 
 /**
  * A custom Calendar that handles single or range selection:
@@ -53,6 +27,7 @@ export function Calendar({
   blockedDates = [],
   className,
   initialMonth,
+  selectedDate,
 }: CalendarProps) {
   const { theme } = useTheme()
   // Compute an initial "viewDate" (the month we show)
@@ -88,6 +63,8 @@ export function Calendar({
 
   // Is this day selected?
   function isDaySelected(day: Date) {
+    console.log('day', day)
+    console.log('selected', selected)
     if (!selected) return false
     if (mode === "single") {
       return selected instanceof Date && isSameDay(day, selected)
@@ -139,9 +116,9 @@ export function Calendar({
 
   // Return an array of all days (including leading/trailing "blank" days) for "viewDate"
   function getMonthDays(date: Date) {
-    // Start from the Sunday of that month’s first row:
+    // Start from the Sunday of that month's first row:
     const start = startOfWeek(startOfMonth(date), { weekStartsOn: 0 })
-    // End on the Saturday of that month’s last row:
+    // End on the Saturday of that month's last row:
     const end = endOfWeek(endOfMonth(date), { weekStartsOn: 0 })
     const days: Array<Date> = []
     let current = start
@@ -166,6 +143,8 @@ export function Calendar({
     month: "long",
     year: "numeric",
   })
+
+  console.log('selectedDate', selectedDate)
 
   return (
     <div className={cn("p-4 border rounded-md w-full max-w-md bg-white", className)} style={{ background: theme.colors.calendarBackground, borderRadius: "20px", boxShadow: theme.shadows.cardWithSpread }}>
@@ -192,7 +171,7 @@ export function Calendar({
       {/* The days */}
       <div className="grid grid-cols-7 gap-y-2 text-center">
 
-
+       
         {daysToShow.map((day) => {
           const outsideMonth = day.getMonth() !== viewDate.getMonth()
           const blocked = isBlocked(day)
@@ -225,12 +204,38 @@ export function Calendar({
           // If selected => highlight (this will override the day color visually)
           if (selectedDay) {
             classes.push("bg-indigo-500", "text-white")
-            style = { ...style, color: "black" }
+            style = {
+              ...style,
+              backgroundColor: "#3B82F6", // Bright blue
+              color: "white",
+              border: "2px solid #1E40AF", // Darker blue border
+              boxShadow: "0 0 0 2px white, 0 0 0 4px #3B82F6", // Double border effect
+              transform: "scale(1.1)",
+              fontWeight: "600",
+              transition: "all 0.2s ease"
+            }
           }
 
           // If today => ring highlight
           if (today) {
             classes.push("ring-2", "ring-purple-500", "ring-offset-2", "ring-offset-white")
+          }
+
+          // If selectedDate => highlight (this will override the day color visually)
+          if (selectedDate && isSameDay(selectedDate, day)) {
+            classes.push("bg-indigo-500", "text-white")
+            style = {
+              ...style,
+              backgroundColor: "#10B981", // Emerald green
+              color: "white",
+              border: "2px solid #059669", // Darker green border
+              boxShadow: "0 0 0 2px white, 0 0 0 4px #10B981", // Double border effect
+              transform: "scale(1.15)",
+              fontWeight: "700",
+              transition: "all 0.2s ease",
+              zIndex: 1,
+              position: "relative"
+            }
           }
 
           return (

@@ -115,7 +115,7 @@ export default function Home() {
                     />
 
                     <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
-                        <DataTableForPo />
+                        <DataTableForPo timelineData={timelineData}/>
                     </div>
                 </div>
             </section>
