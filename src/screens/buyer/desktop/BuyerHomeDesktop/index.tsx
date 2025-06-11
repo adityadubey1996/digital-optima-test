@@ -28,6 +28,15 @@ import { format } from 'date-fns'
 
 type POStatusType = 'pending_approval' | 'rejected' | 'approved';
 
+interface PendingApprovalPO {
+    id: string;
+    poNumber: string;
+    brand: string;
+    ship_by_date: string;
+    changeRequest: string;
+    status: string;
+    action: string;
+}
 
 export default function Home() {
   const [timeLineData, setTimelineData] = useState(null);
@@ -35,7 +44,7 @@ export default function Home() {
   const [EnableView, setEnableView] = useState(false);
   const [statusCards, setStatusCards] = useState([]);
   const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
-  const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
+  const [pendingApprovalPOs, setPendingApprovalPOs] = useState<PendingApprovalPO[]>([]);
     const { userId } = useAuth()
     const [error, setError] = useState<string | null>(null)
 
@@ -199,15 +208,15 @@ export default function Home() {
                 {pendingApprovalPOs.map((task) => (
                     <NotificationCard
                         key={task.id}
-                        poNumber={task.name}
-                        shipByDate={format(new Date(task.datePlanned), 'dd MMM yy')}
-                        fromLocation={task.poLines[0]?.origin || 'N/A'}
-                        toLocation={task.poLines[0]?.destination || 'N/A'}
-                        actionRequired={task.po_status === 'pending_approval' ? 'Approve PO' : 'Review PO'}
+                        poNumber={task.poNumber}
+                        shipByDate={format(new Date(task.ship_by_date), 'dd MMM yy')}
+                        fromLocation={'N/A'}
+                        toLocation={'N/A'}
+                        actionRequired={'Approve ship date'}
                         requestFrom="Vendor"
                         urgent={true}
                         onGoToPO={() => {
-                            navigate(`/buyer/poDetails/${task.id}`)
+                      navigate(`/buyer/poDetails/${task.id}`)
                         }}
                     />
                 ))}
