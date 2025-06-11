@@ -170,7 +170,41 @@ export default function Home() {
         return <div className="p-4 text-center text-red-500">Authentication required</div>;
     }
 
-    // Handle date range changes
+    // Handle date range changesAdd commentMore actions
+
+
+    // Update status card values based on purchase orders
+    // const getStatusCardValues = () => {
+    //     console.log(timeLineData, "timeLineData")
+    //     const goodToGo = (timeLineData) ? timeLineData[1]['otherCount'] : 0;
+    //     const pending = purchaseOrders.filter(po => po.status === 'pending').length;
+    //     const urgent = (timeLineData) ? timeLineData[1]['group1Count'] : 0;
+    //     setEnableView(true)
+    //     return [
+    //         {
+    //             value: goodToGo,
+    //             status: "success" as StatusType,
+    //             title: "Good To-go1",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: pending,
+    //             status: "warning" as StatusType,
+    //             title: "Pending",
+    //             subtitle: "",
+    //             width: "300px",
+    //         },
+    //         {
+    //             value: urgent,
+    //             status: "error" as StatusType,
+    //             title: "Urgent",
+    //             subtitle: "",
+    //             additionalInfo: `${urgent} PO's at risk Need Action`,
+    //             widthError: "520px",
+    //         },
+    //     ];
+    // };
 
 
 
@@ -255,8 +289,24 @@ export default function Home() {
                         <div className="w-full max-w-7xl mx-auto p-4"  >
                             <DocumentHeader
                                 Icon={<img src={checkbox} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                                title="Change Request Pending Approval"
-                                subtitle="POs which requires your approval for changes"
+                                title="Ship-By-Date Pending Booking"
+                                subtitle="POs to book cargo"
+                                showSeeMore={false}
+                                onSeeMoreClick={() => console.log('See More clicked')}
+                            />
+                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
+                                <PendingBookingTable data={timeLineData} />
+                                
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="mb-2">
+                        <div className="w-full max-w-7xl mx-auto p-4"  >
+                            <DocumentHeader
+                                Icon={<img src={Hazard} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                                title="PO Change Requests Pending Approval"
+                                subtitle="Send reminders to the stakeholders for pending actions"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
                             />
@@ -266,18 +316,65 @@ export default function Home() {
                         </div>
                     </section>
 
-                    <section className="mb-2">
-                        <div className="w-full max-w-7xl mx-auto p-4"  >
+                    <section className="mb-2"  >Add commentMore actions
+                        <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
                             <DocumentHeader
-                                Icon={<img src={NotificationIcon} alt="Ship illustration" className="w-10 h-10 object-contain" />}
-                                title="Notifications"
-                                subtitle="See all notifications"
+                                Icon={<img
+                                    src={NotificationIcon}
+                                    alt="Ship illustration"
+                                    className="w-20 h-20 object-contain" />}
+                                title="Updates"
+                                // subtitle="Ship mode as approved"
                                 showSeeMore={false}
                                 onSeeMoreClick={() => console.log('See More clicked')}
                             />
-                            <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <NotificationTable />
-                            </div>
+                            <NotificationTable
+                                data={[
+                                    { date: "13.02.2025", notification: "PO Updated to AIR", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+                                    { date: "13.02.2025", notification: "Quantity Updated", user: "Buyer" },
+
+                                ]}
+                                headerLabels={{
+                                    date: "Date",
+                                    notification: "Notification",
+                                    user: "User",
+                                }}
+                                styles={{
+                                    containerBackground: "white",
+                                    rowBackground: "white",
+                                    alternateRowBackground: "white",
+                                    separatorColor: "#E5E7EB",
+                                    fontSize: {
+                                        header: "1rem",
+                                        cell: "1rem",
+                                    },
+                                    fontWeight: {
+                                        header: "600",
+                                        cell: "400",
+                                    },
+                                    textColor: {
+                                        header: "#1E1E1E",
+                                        cell: "#1E1E1E",
+                                    },
+                                    padding: {
+                                        container: "0",
+                                        header: "1rem 1rem",
+                                        cell: "1rem 1rem",
+                                    },
+                                    borderRadius: "25px",
+                                    showSeparators: true,
+                                    columnWidths: {
+                                        date: "25%",
+                                        notification: "50%",
+                                        user: "25%",
+                                    },
+                                }}
+                            />
                         </div>
                     </section>
                 </>
