@@ -42,7 +42,9 @@ interface AcceptRejectButtonProps {
     enableReject?: boolean,
     enableApprove?: boolean,
     onApproveClick?: () => void
-    onRejectClick?: () => void
+    onRejectClick?: () => void,
+    disableApprove?: boolean,
+    disableRejet?: boolean,
 }
 
 /**
@@ -57,6 +59,8 @@ export default function AcceptRejectButton({
     enableReject = true,
     onApproveClick,
     onRejectClick,
+    disableApprove,
+    disableRejet
 }: AcceptRejectButtonProps) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -89,6 +93,7 @@ export default function AcceptRejectButton({
                     padding: "0.5rem 2rem",
                 }}
                 onClick={onApproveClick}
+                disabled={disableApprove}
             >
                 {approveText}
             </Button>
@@ -106,6 +111,7 @@ export default function AcceptRejectButton({
                     padding: "0.5rem 2rem",
                 }}
                 onClick={onRejectClick}
+                disabled={disableRejet}
             >
                 {rejectText}
             </Button>
@@ -135,6 +141,7 @@ export default function AcceptRejectButton({
                         padding: "0.5rem 2rem",
                     }}
                     onClick={onApproveClick}
+                    disabled={disableApprove}
                 >
                     {approveText}
                 </Button>
@@ -152,6 +159,7 @@ export default function AcceptRejectButton({
                         padding: "0.5rem 2rem",
                     }}
                     onClick={onRejectClick}
+                    disabled={disableRejet}
                 >
                     {rejectText}
                 </Button>

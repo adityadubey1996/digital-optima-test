@@ -4,7 +4,7 @@ import OrderHeader from "@/components/mobile/DataTableInfoSectionDetailPackingLi
 import { useTheme } from "@/context/ThemeContext"
 
 
-export const DataTableForPoMobile = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
+export const DataTableForPoMobile = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals, name }: any) => {
     const { theme } = useTheme()
 
     const { packed_quantity, material_quantity } = totalData
@@ -37,7 +37,7 @@ export const DataTableForPoMobile = ({ height, totalData, handleChange, showDeta
 
                 }} /> :
                 <OrderHeader
-                    poNumber="2846395275"
+                    poNumber={name || "2846395275"}
                     buyer="Sample Buyer"
                     brand="Sample Brand"
                     productName="Men's Long Sleeve Shirt 100% Cotton"

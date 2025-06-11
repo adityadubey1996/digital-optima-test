@@ -202,12 +202,12 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
         setSelectedRows(selected)
     }
 
-    const handleSubmitDocsClick = async (row: any) => {
-        const { purchseOrderId } = row;
-        setOpenedRow(row)
-        setIsDocumentListupload(true)
-        setSelectedPoId(purchseOrderId)
-    };
+    // const handleSubmitDocsClick = async (row: any) => {
+    //     const { purchseOrderId } = row;
+    //     setOpenedRow(row)
+    //     setIsDocumentListupload(true)
+    //     setSelectedPoId(purchseOrderId)
+    // };
 
     return (
         <div className="p-6" style={{ borderRadius: "15px" }}>
@@ -380,7 +380,9 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                     open={isDocumentListupload}
                     setOpen={setIsDocumentListupload}
                     showDownloadButton={showDownloadButton} 
-                    poId={openedRow.purchseOrderId}
+                    poId={openedRow.purchseOrderId || openedRow.id || openedRow._id}
+                    setOpenedRow={setOpenedRow}
+                    name={openedRow.name}
                 />
             )}
 
@@ -402,7 +404,8 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                 <UploadPackingListModal
                     open={uploadPackinglistModal}
                     setOpen={setUploadPackinglistModal}
-
+                    poId={openedRow.odooId}
+                    setOpenRow={setOpenedRow}
                 />
             )}
         </div>

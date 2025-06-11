@@ -26,7 +26,8 @@ interface DocumentsDialogExampleProps {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   showDownloadButton?: boolean;
   poId?: string | null;
-  setSelectedPoId?: (value: string) => void;
+  setOpenedRow?: (value: string | null) => void;
+  name?: string | null;
 }
 
 export function DocumentsDialogExample({
@@ -34,7 +35,8 @@ export function DocumentsDialogExample({
   setOpen,
   showDownloadButton = false,
   poId,
-  setSelectedPoId
+  setOpenedRow,
+  name = 'XYZ'
 }: DocumentsDialogExampleProps) {
   const { theme } = useTheme();
   const isMobile = useIsMobile();
@@ -79,7 +81,7 @@ export function DocumentsDialogExample({
   const handleDialogClose = (newOpenState: boolean) => {
     if (!newOpenState) {
       // Dialog is closing
-      if(setSelectedPoId) { setSelectedPoId('');}
+      if(setOpenedRow) { setOpenedRow(null);}
       setEnableUpload(false); // Reset upload state
       // Add any additional cleanup or state reset logic here
     }
@@ -149,7 +151,7 @@ export function DocumentsDialogExample({
                 fontWeight: 650,
               }}
             >
-              PO {poId}
+              PO {name}
             </span>
           </DialogHeader>
 
@@ -255,7 +257,7 @@ export function DocumentsDialogExample({
                   fontWeight: 650,
                 }}
               >
-                PO {poId}
+                PO {name}
               </span>
             </DialogHeader>
 
