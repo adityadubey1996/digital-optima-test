@@ -23,7 +23,7 @@ interface ActionData {
     notes?: string;
 }
 
-export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const BookCargoBooking = ({ timelineData }: { timelineData: any }) => {
     const { theme } = useTheme()
     const { selectedDate } = useShipDate()
     const { userId, userRole } = useAuth()
@@ -272,15 +272,7 @@ export const BookCargoBooking = ({ showDetailedPackingList = false }: { showDeta
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
             <OrderHeader
-                poNumber={selectedRows.length > 0 ? selectedRows[0].name : "No PO Selected"}
-                buyer={selectedRows.length > 0 ? selectedRows[0].vendorName : "No Buyer"}
-                brand={selectedRows.length > 0 ? selectedRows[0].origin : "No Brand"}
-                productName={selectedRows.length > 0 ? selectedRows[0].poLines?.[0]?.productName : "No Product"}
-                color={selectedRows.length > 0 ? selectedRows[0].poLines?.[0]?.productDetails?.color : "No Color"}
-                colors={selectedRows.length > 0 ? selectedRows[0].poLines?.map(line => line.productDetails?.color).filter(Boolean) : []}
-                orderDetails={orderDetails}
-                onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Book Cargo`}
+                timelineData={timelineData}
                 styles={{
                     backgroundColor: theme.colors.secondary,
                     textColor: "#1E1E1E",

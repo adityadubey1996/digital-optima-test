@@ -20,7 +20,7 @@ interface ActionData {
     odooId: string;
 }
 
-export const ChangeRequestsDataTableForPo = ({ showDetailedPackingList = false }: { showDetailedPackingList?: boolean }) => {
+export const ChangeRequestsDataTableForPo = ({ timelineData }: { timelineData: any }) => {
     const { theme } = useTheme()
     const { selectedDate, setSelectedDate } = useShipDate()
     const { userId, userRole } = useAuth()
@@ -194,13 +194,7 @@ export const ChangeRequestsDataTableForPo = ({ showDetailedPackingList = false }
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
             <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
-                color="Navy"
-                colors={["Navy", "Black", "White", "Red"]}
-                orderDetails={orderDetails}
+                timelineData={timelineData}
                 setSelectedDateForParent={setSelectedDate}
                 onAction={() => console.log("Action clicked")}
                 ActionButtonText={`Action Required, Approve Ship-By-Date`}
