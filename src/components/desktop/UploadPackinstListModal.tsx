@@ -34,19 +34,22 @@ interface DocumentsDialogExampleProps {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   poId?: string | number | null;
-  setSelectedPoId?: (value: string) => void;
+  setOpenRow: (value: string | null) => void;
+  name?: string | null;
 }
 
 export function UploadPackingListModal({
   open,
   setOpen,
   poId = 13,
-  setSelectedPoId,
+  setOpenRow,
+  name = 'XYZ'
 }: DocumentsDialogExampleProps) {
   const { theme } = useTheme();
   const isMobile = useIsMobile();
   const [enablePreview, setEnablePreview] = useState(false);
   const [enableApprovalReq, setEnableApprovalReq] = useState(false);
+  const [enableSubmission, setEnableSubmission] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [data, setData] = useState<any[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -100,8 +103,8 @@ export function UploadPackingListModal({
 
   const handleDialogClose = (newOpenState: boolean) => {
     if (!newOpenState) {
-      if (setSelectedPoId) {
-        setSelectedPoId("");
+      if (setOpenRow) {
+        setOpenRow(null);
       }
       setEnablePreview(false);
       setEnableApprovalReq(false);
@@ -110,7 +113,7 @@ export function UploadPackingListModal({
   };
 
   const handleQuantityChange = (updatedRow: any) => {
-    // Calculate percentage variation
+    // Calculate percentage variation for the updated row
     const per =
       (((updatedRow.packed_quantity || 0) - updatedRow.quantity_available) /
         updatedRow.quantity_available) *
@@ -121,6 +124,7 @@ export function UploadPackingListModal({
     let packed_quantity = 0;
     let material_quantity = 0;
     let quantity_variation = 0;
+    let approvalRequired = false;
 
     const updatedData = data.map((row) => {
       const isUpdatedRow = row.id === updatedRow.id;
@@ -130,9 +134,14 @@ export function UploadPackingListModal({
             packed_quantity: updatedRow.packed_quantity || 0,
             material_quantity: updatedRow.material_quantity || 0,
             quantity_variation: per,
-            status: Math.abs(per) > 5 ? "Approval Required" : "Updating",
+            status: Math.abs(per) > 5 ? "Approval Required" : "OK",
           }
         : row;
+
+      // Check if any row needs approval
+      if (Math.abs(currentRow.quantity_variation) > 5) {
+        approvalRequired = true;
+      }
 
       // Accumulate totals
       quantity_available += currentRow.quantity_available || 0;
@@ -143,39 +152,17 @@ export function UploadPackingListModal({
       return currentRow;
     });
 
-    // Update both states in a single batch
-    const needsApproval = Math.abs(per) > 5;
-    setEnableApprovalReq(needsApproval);
-
-    if (!needsApproval) {
-      // If no approval needed, update the status to "OK" and trigger the update
-      const finalData = updatedData.map((row) =>
-        row.id === updatedRow.id ? { ...row, status: "OK" } : row
-      );
-
-      // Update both states and trigger the API call
-      setData(finalData);
-      setTotalData({
-        ...totalData,
-        quantity_available,
-        packed_quantity,
-        material_quantity,
-        quantity_variation,
-      });
-
-      // Call updateQuantity with the final data
-      updateQuantity(finalData, false);
-    } else {
-      // If approval needed, just update the states
-      setData(updatedData);
-      setTotalData({
-        ...totalData,
-        quantity_available,
-        packed_quantity,
-        material_quantity,
-        quantity_variation,
-      });
-    }
+    // Update approval and submission states
+    setEnableApprovalReq(approvalRequired);
+    setEnableSubmission(!approvalRequired);
+    setData(updatedData);
+    setTotalData({
+      ...totalData,
+      quantity_available,
+      packed_quantity,
+      material_quantity,
+      quantity_variation,
+    });
   };
 
   const updateQuantity = async (updatedRow: any, enableSuccess: boolean) => {
@@ -183,7 +170,7 @@ export function UploadPackingListModal({
     const description = enableSuccess ? "Quantity Pending Approval" : "";
     try {
       await updateItem(updatedRow[0].odooId, enableSuccess, description, data);
-      if (enableSuccess) setIsSuccess(enableSuccess);
+      setIsSuccess(true);
       // Note: We don't need to update data state here as it will be updated by the items effect
     } catch (err) {
       // Error is handled by the hook
@@ -463,6 +450,7 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
+                      name={name}
                     />
                   </section>
                   <div
@@ -476,6 +464,17 @@ export function UploadPackingListModal({
                         enableApprove={true}
                         enableReject={false}
                         onApproveClick={() => setEnablePreview(true)}
+                      />
+                    )}
+
+                    {enableSubmission && (
+                      <AcceptRejectButton
+                        approveText={isUpdating ? "Submitting" : "Submit"}
+                        approveTextBgColor={theme.colors.primary}
+                        enableApprove={true}
+                        enableReject={false}
+                        onApproveClick={() => updateQuantity(data, false)}
+                        disableApprove={isUpdating}
                       />
                     )}
                   </div>
@@ -496,6 +495,7 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
+                      name={name}
                     />
                   </section>
                   <div
@@ -592,6 +592,7 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
+                      name={name}
                     />
                   </section>
                   <div
@@ -605,6 +606,17 @@ export function UploadPackingListModal({
                         enableApprove={true}
                         enableReject={false}
                         onApproveClick={() => setEnablePreview(true)}
+                      />
+                    )}
+
+                    {enableSubmission && (
+                      <AcceptRejectButton
+                        approveText={isUpdating ? "Submitting" : "Submit"}
+                        approveTextBgColor={theme.colors.primary}
+                        enableApprove={true}
+                        enableReject={false}
+                        onApproveClick={() => updateQuantity(data, false)}
+                        disableApprove={isUpdating}
                       />
                     )}
                   </div>
@@ -625,6 +637,7 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
+                      name={name}
                     />
                   </section>
                   <div

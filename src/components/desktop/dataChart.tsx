@@ -209,12 +209,12 @@ export default function ExampleScrollableTable({
         onSelectionChange?.(selected);
     };
 
-    const handleSubmitDocsClick = async (row: any) => {
-        const { purchseOrderId } = row;
-        setOpenedRow(row)
-        setIsDocumentListupload(true)
-        setSelectedPoId(purchseOrderId)
-    };
+    // const handleSubmitDocsClick = async (row: any) => {
+    //     const { purchseOrderId } = row;
+    //     setOpenedRow(row)
+    //     setIsDocumentListupload(true)
+    //     setSelectedPoId(purchseOrderId)
+    // };
 
     if (isLoading) {
         return <FullPageSpinner message="Loading data..." />;
@@ -262,7 +262,8 @@ export default function ExampleScrollableTable({
                         },
                         SubmitDocs: (row: any) => {
                             console.log('SubmitDocs', row)
-                            handleSubmitDocsClick(row)
+                            setOpenedRow(row)
+                            setIsDocumentListupload(true)
                         },
                         PrintSSCC: (row: any) => {
                             console.log('PrintSSCC', row)
@@ -431,9 +432,10 @@ export default function ExampleScrollableTable({
                 <DocumentsDialogExample 
                     open={isDocumentListupload} 
                     setOpen={setIsDocumentListupload}
-                    poId={selectedPoId}
-                    setSelectedPoId={(v) => setSelectedPoId(v)}
+                    poId={openedRow.id || openedRow._id}
                     showDownloadButton={true}
+                    setOpenedRow={setOpenedRow}
+                    name={openedRow.name}
                 />
             )}
 
@@ -446,7 +448,7 @@ export default function ExampleScrollableTable({
             )}
 
             {uploadPackinglistModal && (
-                <UploadPackingListModal poId={selectedPoId} open={uploadPackinglistModal} setOpen={setUploadPackinglistModal} />
+                <UploadPackingListModal poId={openedRow.odooId} open={uploadPackinglistModal} setOpen={setUploadPackinglistModal} setOpenRow={setOpenedRow} />
             )}
         </div>
     )

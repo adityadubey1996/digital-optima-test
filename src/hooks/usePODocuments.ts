@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import {
     PODocumentType,
@@ -10,6 +10,7 @@ import {
 } from '@/api/purchaseOrders';
 import axiosInstance from '@/api/axios';
 import ENDPOINTS from '@/api/endpoints';
+import { useAuth } from '@/context/AuthContext';
 
 interface UsePODocumentsReturn {
     // Document list state
@@ -37,6 +38,7 @@ export const usePODocuments = (poId: string): UsePODocumentsReturn => {
     const [isDownloading, setIsDownloading] = useState(false);
     const [isGettingViewUrl, setIsGettingViewUrl] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+    const { userId } = useAuth();
 
     // Validate file before upload
     const validateFile = (file: File): void => {
@@ -147,6 +149,12 @@ export const usePODocuments = (poId: string): UsePODocumentsReturn => {
             setIsGettingViewUrl(false);
         }
     }, []);
+
+    useEffect(() => {
+        if (userId) {
+            fetchDocuments(poId);
+        }
+    }, [fetchDocuments, poId, userId]);
 
     return {
         documents,
