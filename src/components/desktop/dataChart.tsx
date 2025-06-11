@@ -141,7 +141,6 @@ export default function ExampleScrollableTable({
     const [isBookCargoModalOpen, setIsBookCargoModalOpen] = useState(false);
     const [isMultiplBookingModalOpen, setIsMultiplBookingModalOpen] = useState(false);
     const [selectionMode, setSelectionMode] = useState<SelectionMode>("single");
-    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
     const [isDocumentListupload, setIsDocumentListupload] = useState(false);
     const [isCreateLabelModalComponent, setIsCreateLabelModalComponent] = useState(false);
     const [isRequestAir, setIsrequestAir] = useState(false);
