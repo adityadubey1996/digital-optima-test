@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
 import PackingListSummary from "@/components/mobile/requestByAirOrderHeader"
 import { Button } from "@/components/ui/button"
+import useResponsiveSize from "@/hooks/useResponsiveSize"
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -31,6 +32,8 @@ export const DataTableForPo = ({
     showActions = false,
 }: DataTableForPoProps) => {
     const { theme } = useTheme()
+    const fontSize = useResponsiveSize(8, 10)
+
     const containerRef = useRef<HTMLDivElement>(null)
     const { userId, userRole } = useAuth()
 
@@ -184,6 +187,15 @@ export const DataTableForPo = ({
     /* ───────────── render guards ───────────────────────────── */
     if (loading) return <FullPageSpinner message="Loading purchase orders..." />;
     if (error) return <div className="text-red-500">Error: {error.message}</div>;
+   
+    const {
+        backgroundColor = "#E8EEFF",
+        textColor = "#1E1E1E",
+        fontSize: customFontSize = `${fontSize}px`,
+        fontWeight = "400",
+        actionButtonColor = "#FFE5E5",
+        actionButtonTextColor = "#1E1E1E",
+    } = {}
 
     return (
         <div 
@@ -195,35 +207,31 @@ export const DataTableForPo = ({
                 overflow: 'auto'
             }}
         >
-            <PackingListSummary
-                totalQuantity={1545}
-                cartonQuantity={20}
-                netWeight="Kgs"
-                grossWeight="kgs"
-                cartonMeasurement=""
-                styles={{
-                    backgroundColor: "#E2E2FC",
-                    textColor: "#1E1E1E",
-                    headingColor: "#1E1E1E",
-                    subheadingColor: "#4A4A4A",
-                    labelColor: "#4A4A4A",
-                    valueColor: "#1E1E1E",
-                    fontSize: {
-                        heading: "1.5rem",
-                        subheading: "1rem",
-                        label: "1rem",
-                        value: "1rem",
-                    },
-                    fontWeight: {
-                        heading: "600",
-                        subheading: "400",
-                        label: "500",
-                        value: "400",
-                    },
-                    padding: "1.5rem",
-                    borderRadius: "30px",
-                }}
-            />
+            <div
+            style={{
+                // backgroundColor,
+                color: textColor,
+                fontSize: customFontSize,
+                fontWeight,
+                padding: "24px",
+                borderRadius: "8px",
+                position: "relative",
+                display: 'flex',
+                justifyContent: 'space-between'
+            }}
+        >
+            {/* Left Section */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px", flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                <h1 style={{ fontSize: "15px", fontWeight: "700", color: theme.colors.authPageheadingColor }}>Select POs to be imported in to the portal</h1>
+
+
+
+
+            </div>
+
+
+        </div >
+            
             <div style={{ paddingBottom: '2rem' }}>
             <DataChart
                     showTotals={showTotal}

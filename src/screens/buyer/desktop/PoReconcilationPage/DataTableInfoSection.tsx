@@ -8,21 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import inProgress from '@/assets/In Progress.svg'
 import { useTheme } from "@/context/ThemeContext"
 interface OrderHeaderProps {
-    poNumber: string
-    buyer?: string
-    brand?: string
-    productName: string
     color: string
-    colors?: string[]
-    orderDetails: {
-        totalPoQuantity: number
-        totalPackedQuantity: number
-        netWeight: number
-        grossWeight: number
-        cartonQuantity: number
-        cartonMeasurement: number
-    }
-    onAction?: () => void
+
+  
     styles?: {
         backgroundColor?: string
         textColor?: string
@@ -31,20 +19,13 @@ interface OrderHeaderProps {
         actionButtonColor?: string
         actionButtonTextColor?: string
     },
-    ActionButtonText?: string
+  
 }
 
 export default function OrderHeader({
-    poNumber,
-    buyer,
-    brand,
-    productName,
     color,
-    colors = [],
-    orderDetails,
-    onAction,
+ 
     styles = {},
-    ActionButtonText,
 }: OrderHeaderProps) {
     const { theme } = useTheme()
     const [selectedColor, setSelectedColor] = useState(color)

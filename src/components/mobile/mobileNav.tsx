@@ -4,7 +4,8 @@ import React from "react"
 import { Home, ListTodo, Settings, HelpCircle, CirclePlus, ClipboardCheck, ListChecks } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/context/ThemeContext"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
+
 
 interface NavItem {
     icon: React.ElementType
@@ -17,7 +18,7 @@ interface BottomNavProps {
     activeItem?: string
 }
 
-function getNavItems(content: Partial<NavItem[]>, { activeItem = "home" }: Partial<BottomNavProps> = {}) {
+function getNavItems(location: any, { activeItem = "home" }: Partial<BottomNavProps> = {}) {
     const navigate = useNavigate()
     switch (true) {
         case location.pathname.startsWith("/auth"):
@@ -297,7 +298,7 @@ function getNavItems(content: Partial<NavItem[]>, { activeItem = "home" }: Parti
     }
 }
 
-function getSpecialButton() {
+function getSpecialButton(location: any) {
     const { theme } = useTheme()
 
     const navigate = useNavigate()
@@ -430,10 +431,11 @@ function getSpecialButton() {
 export default function BottomNav({ activeItem = "home" }: BottomNavProps) {
     const navigate = useNavigate()
     const { theme } = useTheme()
+    const location = useLocation()
 
 
     let content: Partial<NavItem[]> = []
-    content = getNavItems(content, {}) || []
+    content = getNavItems(location, {}) || []
 
 
 
@@ -447,7 +449,7 @@ export default function BottomNav({ activeItem = "home" }: BottomNavProps) {
                 className="h-full w-full flex items-center justify-between"
                 style={{ position: "relative", justifyContent: 'space-around' }}
             >
-                {getSpecialButton()}
+                {getSpecialButton(location)}
 
                 {content.map((item: any) => (
                     <NavButton key={item.label} {...item} />

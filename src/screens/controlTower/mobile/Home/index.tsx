@@ -21,12 +21,66 @@ import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import DocumentHeader from "@/components/mobile/sectionHeaderMobile"
 import Building from "@assets/boxes_with_labels.svg"
 import styled from "styled-components"
+import { useEffect, useState } from "react";
+import { useShipDate } from "@/context/ShipDateContext";
+import UrgentBookingTable from "./UrgentBookingTable";
+import PendingBookingTable from "./PendingBookingTable";
 
 
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
+    const [timeLineData, setTimelineData] = useState(null)
+    const { selectedDate, setSelectedDate } = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
+
+    type StatusType = "error" | "success" | "warning";
+
+
+    useEffect(() => {
+        if (timeLineData) {
+            // console.log(timeLineData)
+            let Data: any = timeLineData;
+            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
+            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+
+
+            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
+            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
+            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "170px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "170px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "362px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
 
     const ShippingDetails = styled.div`
   display: flex;
@@ -110,6 +164,8 @@ text-align : center;
             category: "orange",
         },
     ]
+
+
     return (
         <DashboardLayout subtitle="Command Center Overview" title="Command Center">
             {/* Today's Status Section Placeholder */}
@@ -139,7 +195,7 @@ text-align : center;
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} showDownloadButton />
+                    <UrgentBookingTable timelineData={timeLineData} />
 
                     </div>
 
@@ -164,7 +220,7 @@ text-align : center;
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                        <DataChart height="400px" actionFlag={"ship_by_date_booking"} showDownloadButton />
+                        <PendingBookingTable timelineData={timeLineData} />
 
                     </div>
 
@@ -193,14 +249,14 @@ text-align : center;
                                 status: "success" as const,
                                 title: "Total vendors",
                                 subtitle: "",
-                                width: "180px",
+                                width: "170px",
                             },
                             {
                                 value: 4,
                                 status: "warning" as const,
                                 title: "Pending",
                                 subtitle: "",
-                                width: "180px",
+                                width: "170px",
                             },
                             {
                                 value: 0,
@@ -208,7 +264,7 @@ text-align : center;
                                 title: "Total Urgent",
                                 subtitle: "",
                                 additionalInfo: "Congratulations, No Urgent tasks for today",
-                                widthError: "320px",
+                                widthError: "362px",
                             }
                         ]} />
                         <div style={{ marginBottom: '0.75rem' }}>

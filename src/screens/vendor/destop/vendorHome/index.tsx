@@ -248,7 +248,7 @@ export default function Home() {
 
                     {/* Metrics Section Placeholder */}
                     <section className="mb-0">
-                        {(EnableView) ? <PoBookingCard data={null} /> : null}
+                        {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
                     </section>
 
                     {/* Tasks Section Placeholder */}

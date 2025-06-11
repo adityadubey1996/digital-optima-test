@@ -13,21 +13,24 @@ import AcceptRejectButton from "./AcceptRejectButton"
 import { format } from "date-fns"
 import { useShipDate } from "@/context/ShipDateContext"
 import { useBookingWindow } from "@/hooks/useBookingWindow"
+import { toast } from "react-hot-toast"
+import { ActivePurchaseOrder } from "@/types/purchaseOrder"
+
+interface TimelineData {
+    _id: string;
+    group1Count: number;
+    otherCount: number;
+    allItems: {
+        group: string;
+        count: number;
+        items: ActivePurchaseOrder[];
+    }[];
+}
+
 interface OrderHeaderProps {
-    poNumber: string
-    buyer?: string
-    brand?: string
-    productName: string
-    color: string
-    colors?: string[]
-    orderDetails: {
-        totalPoQuantity: number
-        totalPackedQuantity: number
-        netWeight: number
-        grossWeight: number
-        cartonQuantity: number
-        cartonMeasurement: number
-    }
+    timelineData: TimelineData[]
+   
+   
     onAction?: () => void
     styles?: {
         backgroundColor?: string
@@ -41,28 +44,22 @@ interface OrderHeaderProps {
     setSelectedDateForParent?: (date: Date) => void
     onApproveClickFromCalender?: () => void
     onRejectClickFromCalender?: () => void
+    selectedDate?: Date
 }
 
 export default function OrderHeader({
-    poNumber,
-    buyer,
-    brand,
-    productName,
-    color,
-    colors = [],
-    orderDetails,
-    onAction,
+    timelineData,
+   
     styles = {},
-    ActionButtonText,
     setSelectedDateForParent,
     onApproveClickFromCalender,
-    onRejectClickFromCalender
+    onRejectClickFromCalender,
+    selectedDate
 }: OrderHeaderProps) {
     const { theme } = useTheme()
-    const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
-    const { selectedDate } = useShipDate()
+    const [isDateConfirmed, setIsDateConfirmed] = useState(false)
     const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
 
     // Calculate available and blocked dates based on ship-by-date
@@ -75,6 +72,32 @@ export default function OrderHeader({
             blockedDates: getBlockedDates(shipByDate)
         };
     }, [selectedDate, getAvailableDates, getBlockedDates]);
+
+      // Reset confirmation when date changes
+      useEffect(() => {
+        setIsDateConfirmed(false)
+    }, [singleDate])
+
+    // Handle approve click
+    const handleApproveClick = () => {
+        if (!singleDate) {
+            toast.error('Please select a date first')
+            return
+        }
+        setIsDateConfirmed(true)
+        onApproveClickFromCalender?.()
+    }
+
+    // Handle reject click
+    const handleRejectClick = () => {
+        if (!singleDate) {
+            toast.error('Please select a date first')
+            return
+        }
+        setIsDateConfirmed(false)
+        onRejectClickFromCalender?.()
+    }
+
 
     useEffect(() => {
         if (singleDate) {
@@ -165,6 +188,7 @@ export default function OrderHeader({
                                 }
                             }}
                             blockedDates={blockedDates}
+                            selectedDate={selectedDate}
                             // Mark a couple of days in the next 1-2 weeks as "available"
                             availableDates={availableDates}
                         />
@@ -175,20 +199,21 @@ export default function OrderHeader({
 
                     {/* Show the selected date (or range) below the calendar */}
                     <div className="mt-1 text-center">
-
                         <>
                             <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
-
                                 {singleDate ? format(singleDate, "dd MMM yy") : "None"}
                             </p>
-                            <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
+                            <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>
+                                {!singleDate ? 'Kindly select Cargo Ready Date' : 
+                                 !isDateConfirmed ? 'Kindly confirm the selected date' :
+                                 'Date confirmed for bulk operation'}
+                            </p>
+                         
                         </>
-
-
                     </div>
                     {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
-                        <AcceptRejectButton onApproveClick={onApproveClickFromCalender} onRejectClick={onRejectClickFromCalender} />
+                        <AcceptRejectButton onApproveClick={handleApproveClick} onRejectClick={handleRejectClick} />
                     </div>
                  )}
                 </div>
