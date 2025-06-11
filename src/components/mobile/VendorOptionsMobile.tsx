@@ -57,7 +57,7 @@ export default function StepFlow({
             subTitle: "Po Tracking",
             styleType: "outline",
             route: "/shipper/po_tracking"
-        },
+        }
     ]
 
     // Responsive sizes

@@ -79,13 +79,17 @@ export default function Home() {
     useEffect(() => {
         if (timeLineData) {
             let Data: any = timeLineData;
-            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
-            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
 
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
 
-            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
-            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
-            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
 
             const cards: any = [
                 {
@@ -251,7 +255,7 @@ export default function Home() {
                     {<section className="mb-0">
                         <StatusCardContainer cards={statusCards} />
                     </section>}
-                                     <section className="mb-0">
+                    <section className="mb-0">
                         <div className="w-full max-w-7xl mx-auto p-4">
                             <DocumentHeader
                                 Icon={<img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />}
@@ -295,8 +299,8 @@ export default function Home() {
                                 onSeeMoreClick={() => console.log('See More clicked')}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                <PendingBookingTable data={timeLineData} />
-                                
+                                {(EnableView) ? <PendingBookingTable data={null} /> : null}
+
                             </div>
                         </div>
                     </section>
