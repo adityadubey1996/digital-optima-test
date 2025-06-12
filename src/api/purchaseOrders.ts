@@ -317,7 +317,8 @@ const isPDF = (file: File): boolean => {
 export const uploadPODocument = async (
     poId: string, 
     docType: PODocumentType, 
-    file: File
+    file: File,
+    tenantId: string | null
 ): Promise<DocumentUploadResponse> => {
     // Validate file type
     if (!isPDF(file)) {
@@ -328,6 +329,7 @@ export const uploadPODocument = async (
     formData.append('file', file);
     formData.append('purchaseOrderId', poId);
     formData.append('documentType', docType);
+    formData.append('tenantId', tenantId || '');
 
     const response = await axiosInstance.post(
         ENDPOINTS.files.upload,

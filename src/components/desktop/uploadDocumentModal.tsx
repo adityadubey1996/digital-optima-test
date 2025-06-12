@@ -34,7 +34,7 @@ export function DocumentsDialogExample({
   open,
   setOpen,
   showDownloadButton = false,
-  poId,
+  poId = '6832b9f2c3dab88ea871358f',
   setOpenedRow,
   name = 'XYZ'
 }: DocumentsDialogExampleProps) {
@@ -45,7 +45,7 @@ export function DocumentsDialogExample({
   const [documentType, setDocumentType] = useState<PODocumentType>('BOOKING_CONFIRMATION');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: loading, isUploading, isDownloading, } = usePODocuments(poId || '6832b9f2c3dab88ea871358f')
+  const { refreshDocuments, uploadDocument, downloadDocument, documents, isLoadingDocuments: loading, isUploading, isDownloading, } = usePODocuments(poId)
 
   useEffect(() => {
     // Find the close button element after dialog mounts
@@ -142,6 +142,7 @@ export function DocumentsDialogExample({
             zIndex: 999,
             padding: "1rem 0rem 0rem 0rem",
             height: "fit-content",
+            zIndex: 9999999999999,
           }}
         >
           <DialogHeader onClick={() => console.log("clicked")}>
