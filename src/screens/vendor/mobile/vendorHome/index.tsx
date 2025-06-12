@@ -115,7 +115,7 @@ export default function Home() {
             id: item.id,
             poNumber: "2846395275",
             brand: item.brand || "Brand",
-            shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
+            shipByDate: item.ship_by_date ? moment(item.ship_by_date).format('DD MMM YY') : "4 Mar 2025",
             changeRequest: item.description || "Quantity Pending Approval",
             status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
             action: "Send Reminder",

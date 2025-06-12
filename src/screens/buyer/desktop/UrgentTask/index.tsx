@@ -64,7 +64,7 @@ export default function Home() {
       id: item.odooId,
       poNumber: item.odooId || "-",
       brand: item.brand || "-",
-      shipByDate: item.datePlanned ? moment(item.datePlanned) : "-",
+      shipByDate: item.datePlanned ? moment(item.datePlanned).format('DD MMM YY') : "-",
       changeRequest: item.description || "-",
       status: POSTATUS[item.po_status as keyof typeof POSTATUS] || "-",
       action: "Send Reminder",
