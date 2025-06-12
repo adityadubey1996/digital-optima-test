@@ -32,10 +32,12 @@ interface PendingApprovalPO {
     id: string;
     poNumber: string;
     brand: string;
-    ship_by_date: string;
+    shipByDate: string;
     changeRequest: string;
     status: string;
     action: string;
+    origin: string;
+    destination: string;
 }
 
 export default function Home() {
@@ -138,6 +140,8 @@ export default function Home() {
             changeRequest: item.description || "-",
             status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
             action: "Send Reminder",
+            origin: item.origin || "-",
+            destination: item.destination || "-"
         }))
     }
 
@@ -209,10 +213,10 @@ export default function Home() {
                     <NotificationCard
                         key={task.id}
                         poNumber={task.poNumber}
-                        shipByDate={'dd MMM yy'}
-                        fromLocation={'N/A'}
-                        toLocation={'N/A'}
-                        actionRequired={'Approve ship date'}
+                        shipByDate={task.shipByDate}
+                        fromLocation={task.origin}
+                        toLocation={task.destination}
+                        actionRequired={task.changeRequest}
                         requestFrom="Vendor"
                         urgent={true}
                         onGoToPO={() => {
@@ -220,72 +224,6 @@ export default function Home() {
                         }}
                     />
                 ))}
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
             </Slider>)}
           </div>
         </div>
