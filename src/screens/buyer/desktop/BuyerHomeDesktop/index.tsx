@@ -209,7 +209,7 @@ export default function Home() {
                     <NotificationCard
                         key={task.id}
                         poNumber={task.poNumber}
-                        shipByDate={format(new Date(task.ship_by_date), 'dd MMM yy')}
+                        shipByDate={'dd MMM yy'}
                         fromLocation={'N/A'}
                         toLocation={'N/A'}
                         actionRequired={'Approve ship date'}
