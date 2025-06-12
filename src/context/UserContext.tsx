@@ -35,14 +35,27 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const loadUserProfile = async () => {
       try {
+        console.log('[UserContext] Starting to load user profile...');
         setIsLoading(true);
+        console.log('[UserContext] Calling authService.getCurrentUser()...');
         const userData = await authService.getCurrentUser();
+        console.log('[UserContext] Received user data:', userData);
         setProfile(userData);
+        console.log('[UserContext] Profile state updated with:', userData);
       } catch (err) {
-        console.error('Failed to load user profile:', err);
+        console.error('[UserContext] Failed to load user profile:', err);
+        console.error('[UserContext] Error details:', {
+          message: err instanceof Error ? err.message : 'Unknown error',
+          stack: err instanceof Error ? err.stack : undefined
+        });
         setError(err instanceof Error ? err.message : 'Failed to load profile');
       } finally {
         setIsLoading(false);
+        console.log('[UserContext] Profile loading completed. Final state:', {
+          profile,
+          isLoading: false,
+          error
+        });
       }
     };
 
@@ -51,13 +64,21 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = async (updates: Partial<UserProfile>) => {
     try {
+      console.log('[UserContext] Starting profile update with:', updates);
       setIsLoading(true);
       setError(null);
       
       // Call API to update profile
+      console.log('[UserContext] Calling authService.updateProfile()...');
       const updatedProfile = await authService.updateProfile(updates);
-      setProfile(prev => prev ? { ...prev, ...updatedProfile } : updatedProfile);
+      console.log('[UserContext] Received updated profile:', updatedProfile);
+      setProfile(prev => {
+        const newProfile = prev ? { ...prev, ...updatedProfile } : updatedProfile;
+        console.log('[UserContext] New profile state:', newProfile);
+        return newProfile;
+      });
     } catch (err) {
+      console.error('[UserContext] Failed to update profile:', err);
       setError(err instanceof Error ? err.message : 'Failed to update profile');
       throw err;
     } finally {

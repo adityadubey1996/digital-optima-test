@@ -12,6 +12,7 @@ import { addDays } from "date-fns"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
 import AcceptRejectButton from "../ui/AcceptRejectButton"
 import { format } from 'date-fns'
+import { useShipDate } from "@/context/ShipDateContext"
 
 export function CargoDateModal({
     isOpen,
@@ -24,6 +25,7 @@ export function CargoDateModal({
     blockedDates,
 }: CargoDateModalProps & { onReject?: () => void }) {
     const { theme } = useTheme()
+    const { selectedDate } = useShipDate()
 
     // Single-date or range selection state
     const [selected, setSelected] = React.useState<Date | DateRange | undefined>(
@@ -86,6 +88,7 @@ export function CargoDateModal({
                                 }}
                                 blockedDates={blockedDates}
                                 availableDates={availableDates}
+                                selectedDate={selectedDate}
                             />
                         </div>
 
