@@ -135,7 +135,7 @@ export const DataTableForPo = ({
           /* build one request per selected row */
           const jobs = selected.map(row => {
             const payload = {
-              vendorId  : row.vendorId  ?? "682d98190da95a60162e282b",
+              vendorId  : "682d98190da95a60162e282b",
               vendorName: row.vendorName?? "Default Vendor",
               buyerId   : userId,
               tenantId  : "682d977fac796a994eadabc9",
