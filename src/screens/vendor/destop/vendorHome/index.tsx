@@ -156,12 +156,12 @@ export default function Home() {
             approved: 'Approved'
         }
         return data?.map((item: any) => ({
-            id: item.id,
-            poNumber: "2846395275",
-            brand: item.brand || "Brand",
-            shipByDate: item.ship_by_date ? moment(item.ship_by_date) : "4 Mar 2025",
-            changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
+            id: item.odooId,
+            poNumber: item.odooId || "-",
+            brand: item.brand || "-",
+            shipByDate: item.datePlanned ? moment(item.datePlanned) : "-",
+            changeRequest: item.description || "-",
+            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
             action: "Send Reminder",
         }))
     }

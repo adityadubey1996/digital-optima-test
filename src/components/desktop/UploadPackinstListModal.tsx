@@ -62,12 +62,12 @@ export function UploadPackingListModal({
   // Sync items with data state
   useEffect(() => {
     if (items.length > 0) {
-      let quantity_available = 0,
+      let quantity = 0,
         packed_quantity = 0,
         material_quantity = 0,
         quantity_variation = 0;
       const transformedData = items.map((item) => {
-        quantity_available += item.quantity_available;
+        quantity += item.quantity;
         packed_quantity += parseInt(item.packed_quantity);
         material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
@@ -76,7 +76,7 @@ export function UploadPackingListModal({
       setData(transformedData);
       setTotalData({
         ...totalData,
-        quantity_available,
+        quantity,
         packed_quantity,
         material_quantity,
         quantity_variation,
@@ -115,12 +115,12 @@ export function UploadPackingListModal({
   const handleQuantityChange = (updatedRow: any) => {
     // Calculate percentage variation for the updated row
     const per =
-      (((updatedRow.packed_quantity || 0) - updatedRow.quantity_available) /
-        updatedRow.quantity_available) *
+      (((updatedRow.packed_quantity || 0) - updatedRow.quantity) /
+        updatedRow.quantity) *
       100;
 
     // Calculate new totals and update data in a single pass
-    let quantity_available = 0;
+    let quantity = 0;
     let packed_quantity = 0;
     let material_quantity = 0;
     let quantity_variation = 0;
@@ -144,7 +144,7 @@ export function UploadPackingListModal({
       }
 
       // Accumulate totals
-      quantity_available += currentRow.quantity_available || 0;
+      quantity += currentRow.quantity || 0;
       packed_quantity += parseInt(currentRow.packed_quantity) || 0;
       material_quantity += parseInt(currentRow.material_quantity) || 0;
       quantity_variation += currentRow.quantity_variation || 0;
@@ -158,7 +158,7 @@ export function UploadPackingListModal({
     setData(updatedData);
     setTotalData({
       ...totalData,
-      quantity_available,
+      quantity,
       packed_quantity,
       material_quantity,
       quantity_variation,
@@ -292,7 +292,7 @@ export function UploadPackingListModal({
     },
     {
       header: "PO Quantity",
-      accessor: "quantity_available",
+      accessor: "quantity",
       width: "150px",
       fixed: true,
       renderCellInTotal: (value: any) => <BoldContent value={value} />,
@@ -354,7 +354,7 @@ export function UploadPackingListModal({
     { header: "Packaging Type", accessor: "package_type", width: "100px", renderCellInTotal: (value: any) => <BoldContent value={value} />, },
     {
       header: "PO Quantity",
-      accessor: "quantity_available",
+      accessor: "quantity",
       width: "150px",
       fixed: true,
       renderCellInTotal: (value: any) => <BoldContent value={value} />,
