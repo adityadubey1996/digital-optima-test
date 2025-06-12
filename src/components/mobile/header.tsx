@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
     Menu,
     Search,
@@ -50,7 +50,6 @@ import { useLocation, useNavigate } from "react-router-dom"
 import CottonOn from "@/assets/cotton-on-logo-freelogovectors.net_ 1.svg"
 import { useAuth } from "@/context/AuthContext"
 import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
-import { useUser } from "@/context/UserContext"
 import { getNavItems } from "@/utils/navigation"
 
 
@@ -141,11 +140,22 @@ export function useMenuLinks(location: any) {
 export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Date Overview" }: HeaderProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const { profile } = useUser()
-    const [selectedRole, setSelectedRole] = useState<string>("Select User");
-
-    const [selectedImage, setSelectedImage] = useState<string>(Digital)
+    const { userRole, isAuthenticated, isLoading: authLoading } = useAuth()
     const location = useLocation()
+    
+    // Memoize the role-based UI elements
+    const roleBasedUI = useMemo(() => {
+        console.log('[Header] Computing role-based UI with role:', userRole);
+        return {
+            isControlTower: userRole === ROLES.CONTROL_TOWER,
+            roleDisplayText: getRoleDisplayText(userRole || ''),
+            isPathMatching: isPathMatchingRole(location.pathname, userRole || '')
+        };
+    }, [userRole, location.pathname]);
+
+    const [selectedRole, setSelectedRole] = useState<string>("Select User");
+    const [selectedImage, setSelectedImage] = useState<string>(Digital)
+
     // Define font and icon size variables (responsive)
     const titleFontSize = '1.25rem'     // Title font size for "COTTON:ON"
     const titleFontWeight = "700"
@@ -180,23 +190,27 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
         }));
     };
 
+    // Show loading state if auth is still loading
+    if (authLoading) {
+        return <div>Loading...</div>;
+    }
+
     return (
         <header className="bg-white border-b">
             {/* Title Section */}
             <div style={{}}>
-           
                 <div className="px-4" style={{
                     paddingTop: '1rem',
                     fontSize: '0.9rem',
                     fontWeight: '300',
                     color: theme.colors.textSecondary,
                 }}>
-                    {!isPathMatchingRole(location.pathname, profile?.role || '') && (
+                    {!roleBasedUI.isPathMatching && (
                         <p>
-                            You are signed in as : <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1.15rem' }}>{getRoleDisplayText(profile?.role || '')}</span>
+                            You are signed in as : <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1.15rem' }}>{roleBasedUI.roleDisplayText}</span>
                         </p>
                     )}
-                    {isPathMatchingRole(location.pathname, profile?.role || '') ? (
+                    {roleBasedUI.isPathMatching ? (
                         <p>
                             You are signed in as <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1rem' }}>{title}</span>
                         </p>
@@ -205,7 +219,6 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                             Now Displaying: <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: '1rem' }}>{title}</span>
                         </p>
                     )}
-                  
                 </div>
                 <div className="flex items-center gap-3" style={{
                     justifyContent: 'space-between',
@@ -327,7 +340,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
 
                 <div className="relative flex items-center" style={{ justifyContent: 'center' }}>
                     {/* Input Container (65%) */}
-                    <div style={profile?.role === ROLES.CONTROL_TOWER ? {width : '35%'} : { width: "60%" }}>
+                    <div style={roleBasedUI.isControlTower ? {width : '35%'} : { width: "60%" }}>
                         <Input
                             placeholder="Search..."
                             className="border-2 focus:outline-none"
@@ -354,7 +367,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                     </div>
 
                     {/* Icons Container (25%) */}
-                    <div style={profile?.role === ROLES.CONTROL_TOWER ? {width : '55%'}: { width: "30%" }} className="flex flex-wrap items-center justify-end gap-1">
+                    <div style={roleBasedUI.isControlTower ? {width : '55%'}: { width: "30%" }} className="flex flex-wrap items-center justify-end gap-1">
                         <button
                             className="p-2 bg-white rounded-lg hover:bg-gray-50 transition-colors"
                             style={{
@@ -379,7 +392,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                             <Filter style={{ width: "20px", height: "20px", color: "gray" }} />
                             <span className="sr-only">Filters</span>
                         </button>
-                        {profile?.role === ROLES.CONTROL_TOWER ?  
+                        {roleBasedUI.isControlTower ?  
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button

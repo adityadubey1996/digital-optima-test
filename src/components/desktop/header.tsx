@@ -1,7 +1,7 @@
 import useResponsiveSize from '../../hooks/useResponsiveSize'
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Bell, Filter, ChevronDown, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/context/ThemeContext";
@@ -24,18 +24,27 @@ import { roleService } from "@/services/roleService";
 import { getNavItems } from '@/utils/navigation';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROLES } from '@/constants/roles';
-import { useUser } from '@/context/UserContext';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
     const { theme } = useTheme();
     const location = useLocation();
-    const { profile } = useUser()
+    const { userRole, isAuthenticated, isLoading: authLoading } = useAuth();
+    const navigate = useNavigate();
+
+    // Memoize the role-based UI elements
+    const roleBasedUI = useMemo(() => {
+        console.log('[Desktop Header] Computing role-based UI with role:', userRole);
+        return {
+            isControlTower: userRole === ROLES.CONTROL_TOWER,
+            isControlTowerPath: location.pathname.startsWith("/control-tower")
+        };
+    }, [userRole, location.pathname]);
 
     const [selectedImage, setSelectedImage] = useState<string>(Digital)
     const [selectedRole, setSelectedRole] = useState<string>("Select User");
     const [roles, setRoles] = useState<Array<{ id: string; role: string }>>([]);
     const [isLoadingRoles, setIsLoadingRoles] = useState(false);
-    const navigate = useNavigate();
 
     // Fetch roles on component mount
     useEffect(() => {
@@ -59,6 +68,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
     const logoImageSize = useResponsiveSize(1.25, 2);
     const titleFontSize = useResponsiveSize(1, 1.75); // Header title scales from 1.5rem to 1.75rem
     const inputFontSize = useResponsiveSize(0.75, 1.125); // Input font scales from 0.9rem to 1.125rem
+    
     // Adjust input style with the computed responsive font size.
     const baseInputStyle = {
         width: '100%',
@@ -71,6 +81,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
         fontSize: `${inputFontSize}rem`,
         fontWeight: theme.fonts.web.authPage.inputFont.weight,
     };
+
     const handleSelect = (image: string) => {
         setSelectedImage(image)
     }
@@ -90,6 +101,11 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
         }));
     };
 
+    // Show loading state if auth is still loading
+    if (authLoading) {
+        return <div>Loading...</div>;
+    }
+
     return (
         <div
             className="bg-[#E2E2FC] px-6 py-4 flex flex-nowrap items-center gap-4 border-b border-[#E5E1FF]"
@@ -102,7 +118,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
         >
             {/* Logo */}
             <div className="flex-shrink-0">
-                {location.pathname.startsWith("/control-tower") ? 
+                {roleBasedUI.isControlTowerPath ? 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="icon" size="mobile" className="">
@@ -165,7 +181,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                     <Filter className="w-8 h-8 text-gray-600" style={{ height: `${useResponsiveSize(1, 2)}rem`, width: `${useResponsiveSize(1, 2)}rem` }} />
                     <span className="sr-only">Filters</span>
                 </button>
-                {profile?.role === ROLES.CONTROL_TOWER ?
+                {roleBasedUI.isControlTower ?
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button

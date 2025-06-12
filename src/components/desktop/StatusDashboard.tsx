@@ -82,7 +82,6 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
                 </div>
                 <div>
-                    {JSON.stringify(!isPathMatchingRole(location.pathname, profile?.role || ''))}
                 {!isPathMatchingRole(location.pathname, profile?.role || '') && (
                 <p
                     style={{
