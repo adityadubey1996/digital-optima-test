@@ -111,15 +111,33 @@ export default function Home() {
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item: any) => ({
-            id: item.id,
-            poNumber: "2846395275",
-            brand: item.brand || "Brand",
-            shipByDate: item.ship_by_date ? moment(item.ship_by_date).format('DD MMM YY') : "4 Mar 2025",
-            changeRequest: item.description || "Quantity Pending Approval",
-            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
-            action: "Send Reminder",
-        }))
+        return data?.map((item: any) => {
+            let formattedDate = "4 Mar 2025"; // Default value
+            try {
+                if (item.ship_by_date) {
+                    // Try date-fns first
+                    try {
+                        formattedDate = format(new Date(item.ship_by_date), 'dd MMM yy');
+                    } catch (dateFnsError) {
+                        // If date-fns fails, try moment
+                        formattedDate = moment(item.ship_by_date).format('DD MMM YY');
+                    }
+                }
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                formattedDate = "4 Mar 2025"; // Keep default value on error
+            }
+
+            return {
+                id: item.id,
+                poNumber: "2846395275",
+                brand: item.brand || "Brand",
+                shipByDate: formattedDate,
+                changeRequest: item.description || "Quantity Pending Approval",
+                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
+                action: "Send Reminder",
+            };
+        });
     }
 
     useEffect(() => {
