@@ -247,6 +247,8 @@ export default function DocumentList({
                         alignItems: 'center',
                         padding: mergedStyles.padding.item,
                         borderBottom: index < documents.length - 1 ? `1px solid ${mergedStyles.borderColor}` : 'none',
+                        flexDirection: isMobile ? 'column' : 'row',
+                        gap: isMobile ? '0.5rem' : ''
                     }}
                 >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
