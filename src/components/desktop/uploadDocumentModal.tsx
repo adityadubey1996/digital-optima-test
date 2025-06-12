@@ -139,7 +139,6 @@ export function DocumentsDialogExample({
           style={{
             backgroundColor: theme.colors.thertiary,
             borderRadius: 25,
-            zIndex: 999,
             padding: "1rem 0rem 0rem 0rem",
             height: "fit-content",
             zIndex: 9999999999999,
