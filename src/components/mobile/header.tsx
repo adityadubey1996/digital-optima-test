@@ -145,7 +145,6 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
     
     // Memoize the role-based UI elements
     const roleBasedUI = useMemo(() => {
-        console.log('[Header] Computing role-based UI with role:', userRole);
         return {
             isControlTower: userRole === ROLES.CONTROL_TOWER,
             roleDisplayText: getRoleDisplayText(userRole || ''),
