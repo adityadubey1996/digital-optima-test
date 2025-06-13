@@ -213,7 +213,7 @@ export default function OrderHeader({
                     </div>
                     {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
-                        <AcceptRejectButton onApproveClick={handleApproveClick} onRejectClick={handleRejectClick} />
+                        <AcceptRejectButton approveText="Confirm" showReject={false} isDisabled={!singleDate || isDateConfirmed} onApproveClick={handleApproveClick} onRejectClick={handleRejectClick} />
                     </div>
                  )}
                 </div>

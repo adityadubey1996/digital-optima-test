@@ -1,11 +1,16 @@
-
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/context/ThemeContext"
 import { useIsMobile } from "@/hooks/useMobile"
+import { CSSProperties } from "react"
 
 interface AcceptRejectButtonProps {
     onApproveClick?: () => void
     onRejectClick?: () => void
+    approveText?: string
+    rejectText?: string
+    isDisabled?: boolean
+    showApprove?: boolean
+    showReject?: boolean
 }
 
 /**
@@ -15,12 +20,30 @@ interface AcceptRejectButtonProps {
 export default function AcceptRejectButton({
     onApproveClick,
     onRejectClick,
+    approveText = "Approve",
+    rejectText = "Reject",
+    isDisabled = false,
+    showApprove = true,
+    showReject = true,
 }: AcceptRejectButtonProps) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
-
     const baseFontSize = 16
 
+    // If both buttons are hidden, don't render anything
+    if (!showApprove && !showReject) {
+        return null;
+    }
+
+    const buttonStyle: CSSProperties = {
+        fontSize: `${baseFontSize}px`,
+        width: "100%",
+        fontWeight: "600",
+        color: "white",
+        padding: "0.5rem 2rem",
+        opacity: isDisabled ? 0.6 : 1,
+        cursor: isDisabled ? "not-allowed" : "pointer",
+    }
 
     return isMobile ? <div
         style={{
@@ -32,43 +55,39 @@ export default function AcceptRejectButton({
             height: "fit-content",
             padding: "0.5rem",
             width: "100%",
-
         }}
     >
+        {showApprove && (
+            <div style={{ paddingBottom: "0.5rem", width: "50%" }}>
+                <Button
+                    size="desktop"
+                    style={{
+                        ...buttonStyle,
+                        backgroundColor: theme.colors.success,
+                    }}
+                    onClick={onApproveClick}
+                    disabled={isDisabled}
+                >
+                    {approveText}
+                </Button>
+            </div>
+        )}
 
-        <div style={{ paddingBottom: "0.5rem", width: "50%" }}>
-            <Button
-                size="desktop"
-                style={{
-                    fontSize: `${baseFontSize}px`,
-                    width: "100%",
-                    fontWeight: "600",
-                    backgroundColor: theme.colors.success,
-                    color: "white",
-                    padding: "0.5rem 2rem",
-                }}
-                onClick={onApproveClick}
-            >
-                Approve
-            </Button>
-        </div>
-
-        <div style={{ paddingBottom: "0.5rem", width: "50%" }}>
-            <Button
-                size="desktop"
-                style={{
-                    fontSize: `${baseFontSize}px`,
-                    width: "100%",
-                    fontWeight: "600",
-                    backgroundColor: theme.colors.error,
-                    color: "white",
-                    padding: "0.5rem 2rem",
-                }}
-                onClick={onRejectClick}
-            >
-                Reject
-            </Button>
-        </div>
+        {showReject && (
+            <div style={{ paddingBottom: "0.5rem", width: "50%" }}>
+                <Button
+                    size="desktop"
+                    style={{
+                        ...buttonStyle,
+                        backgroundColor: theme.colors.error,
+                    }}
+                    onClick={onRejectClick}
+                    disabled={isDisabled}
+                >
+                    {rejectText}
+                </Button>
+            </div>
+        )}
     </div> :
         <div
             style={{
@@ -82,39 +101,36 @@ export default function AcceptRejectButton({
                 width: "80%",
             }}
         >
-            <div style={{ paddingBottom: "1rem", width: "40%" }}>
-                <Button
-                    size="desktop"
-                    style={{
-                        fontSize: `${baseFontSize}px`,
-                        width: "100%",
-                        fontWeight: "600",
-                        backgroundColor: theme.colors.success,
-                        color: "white",
-                        padding: "0.5rem 2rem",
-                    }}
-                    onClick={onApproveClick}
-                >
-                    Approve
-                </Button>
-            </div>
+            {showApprove && (
+                <div style={{ paddingBottom: "1rem", width: "40%" }}>
+                    <Button
+                        size="desktop"
+                        style={{
+                            ...buttonStyle,
+                            backgroundColor: theme.colors.success,
+                        }}
+                        onClick={onApproveClick}
+                        disabled={isDisabled}
+                    >
+                        {approveText}
+                    </Button>
+                </div>
+            )}
 
-            <div style={{ paddingBottom: "1rem", width: "40%" }}>
-                <Button
-                    size="desktop"
-                    style={{
-                        fontSize: `${baseFontSize}px`,
-                        width: "100%",
-                        fontWeight: "600",
-                        backgroundColor: theme.colors.error,
-                        color: "white",
-                        padding: "0.5rem 2rem",
-                    }}
-                    onClick={onRejectClick}
-                >
-                    Reject
-                </Button>
-            </div>
+            {showReject && (
+                <div style={{ paddingBottom: "1rem", width: "40%" }}>
+                    <Button
+                        size="desktop"
+                        style={{
+                            ...buttonStyle,
+                            backgroundColor: theme.colors.error,
+                        }}
+                        onClick={onRejectClick}
+                        disabled={isDisabled}
+                    >
+                        {rejectText}
+                    </Button>
+                </div>
+            )}
         </div>
-
 }
