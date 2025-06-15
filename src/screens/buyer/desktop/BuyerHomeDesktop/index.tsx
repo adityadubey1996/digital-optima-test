@@ -32,10 +32,12 @@ interface PendingApprovalPO {
     id: string;
     poNumber: string;
     brand: string;
-    ship_by_date: string;
+    shipByDate: string;
     changeRequest: string;
     status: string;
     action: string;
+    origin: string;
+    destination: string;
 }
 
 export default function Home() {
@@ -130,15 +132,35 @@ export default function Home() {
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item: any) => ({
-            id: item.odooId,
-            poNumber: item.odooId || "-",
-            brand: item.brand || "-",
-            shipByDate: item.datePlanned ? moment(item.datePlanned) : "-",
-            changeRequest: item.description || "-",
-            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
-            action: "Send Reminder",
-        }))
+        return data?.map((item: any) => {
+            let formattedDate = "-";
+            try {
+                if (item.datePlanned) {
+                    // Try date-fns first
+                    try {
+                        formattedDate = format(new Date(item.datePlanned), 'dd MMM yy');
+                    } catch (dateFnsError) {
+                        // If date-fns fails, try moment
+                        formattedDate = moment(item.datePlanned).format('DD MMM YY');
+                    }
+                }
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                formattedDate = "-";
+            }
+
+            return {
+                id: item.odooId,
+                poNumber: item.odooId || "-",
+                brand: item.brand || "-",
+                shipByDate: formattedDate,
+                changeRequest: item.description || "-",
+                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
+                action: "Send Reminder",
+                origin: item.origin || "-",
+                destination: item.destination || "-"
+            };
+        });
     }
 
   return (
@@ -209,10 +231,10 @@ export default function Home() {
                     <NotificationCard
                         key={task.id}
                         poNumber={task.poNumber}
-                        shipByDate={'dd MMM yy'}
-                        fromLocation={'N/A'}
-                        toLocation={'N/A'}
-                        actionRequired={'Approve ship date'}
+                        shipByDate={task.shipByDate}
+                        fromLocation={task.origin}
+                        toLocation={task.destination}
+                        actionRequired={task.changeRequest}
                         requestFrom="Vendor"
                         urgent={true}
                         onGoToPO={() => {
@@ -220,72 +242,6 @@ export default function Home() {
                         }}
                     />
                 ))}
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
-
-              <NotificationCard
-                poNumber="137284638746"
-                shipByDate="04 Mar 25"
-                fromLocation="China CN-SHA"
-                toLocation="Australia AU"
-                actionRequired="Approve ship date"
-                requestFrom="Vendor"
-                urgent={true}
-                onGoToPO={() => {
-                  console.log("clicked");
-                  navigate("/buyer/poDetails/12435");
-                }}
-              />
             </Slider>)}
           </div>
         </div>

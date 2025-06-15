@@ -155,15 +155,33 @@ export default function Home() {
             rejected: 'Rejected',
             approved: 'Approved'
         }
-        return data?.map((item: any) => ({
-            id: item.odooId,
-            poNumber: item.odooId || "-",
-            brand: item.brand || "-",
-            shipByDate: item.datePlanned ? moment(item.datePlanned) : "-",
-            changeRequest: item.description || "-",
-            status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
-            action: "Send Reminder",
-        }))
+        return data?.map((item: any) => {
+            let formattedDate = "-";
+            try {
+                if (item.datePlanned) {
+                    // Try date-fns first
+                    try {
+                        formattedDate = format(new Date(item.datePlanned), 'dd MMM yy');
+                    } catch (dateFnsError) {
+                        // If date-fns fails, try moment
+                        formattedDate = moment(item.datePlanned).format('DD MMM YY');
+                    }
+                }
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                formattedDate = "-";
+            }
+
+            return {
+                id: item.odooId,
+                poNumber: item.odooId || "-",
+                brand: item.brand || "-",
+                shipByDate: formattedDate,
+                changeRequest: item.description || "-",
+                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
+                action: "Send Reminder",
+            };
+        });
     }
 
     if (isAuthLoading) {

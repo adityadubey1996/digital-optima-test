@@ -5,7 +5,7 @@ import Ship from '@assets/Ship.svg';
 import CalendarIcon from '@assets/Calendar.svg';
 import useResponsiveSize from "@/hooks/useResponsiveSize";
 import { useLocation, useNavigate } from "react-router-dom";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import moment from 'moment';
@@ -13,6 +13,7 @@ import { useShipDate } from "@/context/ShipDateContext";
 import { useUser } from "@/context/UserContext";
 import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
 import "react-day-picker/dist/style.css";
+import { useAuth } from "@/context/AuthContext";
 
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
 
@@ -34,8 +35,20 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
     const [isEditing, setIsEditing] = useState(false);
     const [remainDate, setRemainDate] = useState(0);
+    const { userRole, isAuthenticated, isLoading: authLoading } = useAuth()
 
     const { selectedDate, setSelectedDate } = useShipDate();
+
+      // Memoize the role-based UI elements
+      const roleBasedUI = useMemo(() => {
+        console.log('[Header] Computing role-based UI with role:', userRole);
+        return {
+            isControlTower: userRole === ROLES.CONTROL_TOWER,
+            roleDisplayText: getRoleDisplayText(userRole || ''),
+            isPathMatching: isPathMatchingRole(location.pathname, userRole || '')
+        };
+    }, [userRole, location.pathname]);
+    
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
@@ -82,7 +95,8 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
                 </div>
                 <div>
-                {!isPathMatchingRole(location.pathname, profile?.role || '') && (
+                    {!roleBasedUI.isPathMatching 
+               && (
                 <p
                     style={{
                         color: theme.colors.textSecondary,
@@ -93,7 +107,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
                     {"You are signed in as "}
                     <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.size }}>
-                        {getRoleDisplayText(profile?.role || '')}
+                        {getRoleDisplayText(roleBasedUI?.roleDisplayText || '')}
                     </span>
                 </p>)}
                 <p
@@ -103,7 +117,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                         fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderLight.weight,
                     }}
                 >
-                    {!isPathMatchingRole(location.pathname, profile?.role || '') ? "Now Displaying: " : "You are signed in as "}
+                    {!roleBasedUI.isPathMatching  ? "Now Displaying: " : "You are signed in as "}
                     <span style={{ color: theme.colors.textPrimary, fontWeight: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.weight, fontSize: theme.fonts.web.buyerHomePage.statusCard.pageHeaderFont.size }}>
                         {getRoleDisplayText(loggedInAstext)}
                     </span>

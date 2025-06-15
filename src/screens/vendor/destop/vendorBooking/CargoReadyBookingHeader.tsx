@@ -9,7 +9,7 @@ import inProgress from '@/assets/In Progress.svg'
 import StatusDashboard from "@/components/desktop/statusCardContainer"
 import { Calendar } from "@/components/ui/calendar"
 import { useTheme } from "@/context/ThemeContext"
-import AcceptRejectButton from "@/components/ui/AcceptRejectButton"
+import AcceptRejectButton from "./AcceptRejectButton"
 import { format } from 'date-fns'
 import DocumentHeader from "@/components/desktop/sectionHeader"
 import { useShipDate } from "@/context/ShipDateContext"
@@ -170,6 +170,9 @@ export default function OrderHeader({
                  {onApproveClickFromCalender && onRejectClickFromCalender && (
                     <div className="flex justify-center" style={{ width: '100%' }}>
                         <AcceptRejectButton 
+                            approveText="Confirm"
+                            showReject={false}
+                            isDisabled={!singleDate || isDateConfirmed}
                             onApproveClick={handleApproveClick} 
                             onRejectClick={handleRejectClick} 
                         />
