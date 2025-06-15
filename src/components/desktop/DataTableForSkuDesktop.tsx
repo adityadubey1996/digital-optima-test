@@ -36,7 +36,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
 
                 }} /> :
                 <OrderHeader
-                    poNumber={name || "2846395275"}
+                    poNumber={name || "-"}
                     buyer="Sample Buyer"
                     brand="Sample Brand"
                     productName="Men's Long Sleeve Shirt 100% Cotton"

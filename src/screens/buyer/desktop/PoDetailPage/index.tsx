@@ -21,20 +21,23 @@ import changeRequest from "@/assets/Delivery and online parcel tracking.svg";
 import { GuageComponetForPo } from "./GuageComponentForPo";
 import DocumentListPro from "@/components/ui/documentListNew";
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { usePackingList } from "@/hooks/usePackingList";
 import FullPageSpinner from "@/components/ui/FullPageSpinner";
 export default function Home() {
   const { theme } = useTheme();
   const { id } = useParams();
+  console.log('podetails page id', id);
 
   const [data, setData] = useState<any[]>([]);
-  const [totalData, setTotalData] = useState<any>({ package_type: "Total" });
+  const [totalData, setTotalData] = useState<any>({ quantity: 0,
+        packed_quantity: 0,
+        material_quantity: 0, });
 
   // Use the packing list hook
   const { items, isLoadingItems, refreshItems } = usePackingList(id || "");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (id) {
       refreshItems(id);
     }
@@ -211,86 +214,14 @@ export default function Home() {
     },
   ];
 
-  const columns = [
-    { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
-    {
-      header: "SKU Description",
-      accessor: "sku_description",
-      width: "80px",
-      fixed: true,
-    },
-    {
-      header: "SKU Attributes",
-      accessor: "sku_attributes",
-      width: "120px",
-      fixed: true,
-    },
-    { header: "Unit of Measure", accessor: "uom", width: "150px", fixed: true },
-    {
-      header: "Packaging Type",
-      accessor: "package_type",
-      width: "100px",
-      renderCellInTotal: (value: any) => <BoldContent value={value} />,
-    },
-    {
-      header: "PO Quantity",
-      accessor: "quantity",
-      width: "150px",
-      fixed: true,
-      renderCellInTotal: (value: any) => <BoldContent value={value} />,
-    },
-    {
-      header: "Packed Quantity",
-      accessor: "packed_quantity",
-      width: "100px",
-      editable: true,
-      type: "number",
-      renderCellInTotal: (value: any) => <BoldContent value={value} />,
-      //   fixed: true,
-      //   renderCell: (value: any) => <EditableCell value={value} />,
-    },
-    {
-      header: "Quantity Variation",
-      accessor: "quantity_variation",
-      width: "120px",
-      fixed: true,
-      renderInTotal: true,
-      renderCell: (value: any) => <VarianceCell value={value} />,
-      renderCellInTotal: (value: any) => (
-        <VarianceCell value={value} fontWeight="bold" />
-      ),
-    },
-    {
-      header: "Status",
-      accessor: "status",
-      width: "120px",
-      fixed: true,
-      renderCell: (value: any) => <StatusCell value={value} />,
-    },
-    {
-      header: "UOM per Carton",
-      accessor: "uom_per_package",
-      width: "120px",
-      fixed: true,
-    },
-    {
-      header: "Carton Quantity",
-      accessor: "material_quantity",
-      width: "100px",
-      editable: true,
-      type: "number",
-      renderCellInTotal: (value: any) => <BoldContent value={value} />,
-      //   fixed: true,
-      //   renderCell: (value: any) => <EditableCell value={value} />,
-    },
-  ];
-
   return (
     <>
       {isLoadingItems ? (
         <div className="flex justify-center items-center p-4">
           <FullPageSpinner message="Loading documents..." />
         </div>
+      ) : items.length === 0 ? (
+          <div className="text-gray-500 p-4">Sorry no details found</div>
       ) : (
         <DashboardLayout headerName={`PO#${id} Overview`}>
           {/* Today's Status Section Placeholder */}
@@ -340,7 +271,15 @@ export default function Home() {
               showSeeMore={false}
               onSeeMoreClick={() => console.log("See More clicked")}
             />
-            <DataTableForPo />
+            <DataTableForPo
+              totalData={totalData}
+              showTotals={true}
+              showActions={false}
+              selectable={false}
+              data={data}
+              columns={previewColumns}
+              height="auto"
+            />
           </section>
 
           <section className="mb-8 mt-8">

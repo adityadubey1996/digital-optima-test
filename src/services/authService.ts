@@ -16,6 +16,7 @@ interface UserData {
   email: string;
   role: string;
   tenantId: string;
+  name?: string
 }
 
 interface ApiResponse<T> {
