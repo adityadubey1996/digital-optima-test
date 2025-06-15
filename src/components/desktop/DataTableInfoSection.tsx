@@ -181,8 +181,8 @@ export default function OrderHeader({
                     <DetailRow label="Net Weight" value={`${orderDetails.netWeight} Pcs`} />
                     <DetailRow label="Total Packed Quantity" value={`${orderDetails.totalPackedQuantity} Pcs`} />
                     <DetailRow label="Gross Weight" value={`${orderDetails.grossWeight} Pcs`} />
-                    <DetailRow label="Carton Quantity" value={orderDetails.cartonQuantity.toString()} />
-                    <DetailRow label="Carton Measurement" value={orderDetails.cartonMeasurement.toString()} />
+                    <DetailRow label="Carton Quantity" value={orderDetails?.cartonQuantity?.toString() || '-'} />
+                    <DetailRow label="Carton Measurement" value={orderDetails?.cartonMeasurement?.toString() || '-'} />
                 </div>
             </div >
         </div >
