@@ -25,12 +25,209 @@ import { GuageComponetForPo } from "./GuageComponentForPo"
 import Building from "@assets/boxes_with_labels.svg"
 import DataTableForPo2 from './DataTableForPo2'
 import DocumentListPro from '@/components/ui/documentListNew'
+import { Loader2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { usePackingList } from "@/hooks/usePackingList";
+import FullPageSpinner from "@/components/ui/FullPageSpinner";
 
 export default function Home() {
     const { theme } = useTheme()
     const { id } = useParams()
 
+    const [data, setData] = useState<any[]>([]);
+      const [totalData, setTotalData] = useState<any>({ quantity: 0,
+            packed_quantity: 0,
+            material_quantity: 0, });
+    
+      // Use the packing list hook
+      const { items, isLoadingItems, refreshItems } = usePackingList(id || "");
+    
+      useLayoutEffect(() => {
+        if (id) {
+          refreshItems(id);
+        }
+      }, [id, refreshItems]);
+      // Sync items with data state
+      useEffect(() => {
+        if (items.length > 0) {
+          let quantity = 0,
+            packed_quantity = 0,
+            material_quantity = 0,
+            quantity_variation = 0;
+          const transformedData = items.map((item) => {
+            quantity += item.quantity;
+            packed_quantity += parseInt(item.packed_quantity);
+            material_quantity += parseInt(item.material_quantity);
+            quantity_variation += item.quantity_variation;
+            return { ...item, status: "-" };
+          });
+          setData(transformedData);
+          setTotalData({
+            ...totalData,
+            quantity,
+            packed_quantity,
+            material_quantity,
+            quantity_variation,
+          });
+        }
+      }, [items]);
+    
+      // Merge table styles
+      const defaultStyles = {
+        headerFontSize: theme.fonts.web.heading.size,
+        headerFontWeight: theme.fonts.web.heading.weight,
+        rowFontSize: theme.fonts.web.body.size,
+        rowFontWeight: theme.fonts.web.body.weight,
+        svgSize: "1rem",
+        checkboxSize: "1rem",
+      };
+    
+      const BoldContent = ({ value }: { value: any }) => {
+        return (
+          <span
+            style={{
+              color: "#000",
+              fontSize: defaultStyles.rowFontSize,
+              fontWeight: "bold",
+            }}
+          >
+            {value}
+          </span>
+        );
+      };
+    
+      function StatusCell({ value }: { value: string }) {
+        // Use simple background colors for the status pill
+        let bgColor = "#ccc";
+        if (value === "OK" || value === "Updating") bgColor = "#00C851"; // green
+        if (value === "Approval Required") bgColor = "#FF4949"; // red
+        if (value === "-") bgColor = "#000"; // red
+    
+        return (
+          <div
+            style={{
+              display: "inline-block",
+              backgroundColor: bgColor,
+              color: "#fff",
+              borderRadius: "9999px",
+              padding: "0.25rem 0.5rem",
+              minWidth: "80px",
+              textAlign: "center",
+            }}
+          >
+            {value === "updating" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {value}...
+              </>
+            ) : (
+              value
+            )}
+          </div>
+        );
+      }
+    
+      function VarianceCell({
+        value,
+        fontWeight,
+      }: {
+        value: number;
+        fontWeight?: string;
+      }) {
+        // Use simple background colors for the status pill
+        let textColor = "#ccc";
+        if (value <= 5) textColor = "#00C851"; // green
+        if (value > 5) textColor = "#FF4949"; // red
+    
+        return (
+          <span
+            style={{
+              color: textColor,
+              fontSize: defaultStyles.rowFontSize,
+              fontWeight: fontWeight || defaultStyles.rowFontWeight,
+            }}
+          >
+            {value as React.ReactNode}%
+          </span>
+        );
+      }
+    
+      const previewColumns = [
+        { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
+        {
+          header: "SKU Description",
+          accessor: "sku_description",
+          width: "80px",
+          fixed: true,
+        },
+        {
+          header: "SKU Attributes",
+          accessor: "sku_attributes",
+          width: "120px",
+          fixed: true,
+        },
+        { header: "Unit of Measure", accessor: "uom", width: "150px", fixed: true },
+        {
+          header: "Packaging Type",
+          accessor: "package_type",
+          width: "100px",
+          renderCellInTotal: (value: any) => <BoldContent value={value} />,
+        },
+        {
+          header: "PO Quantity",
+          accessor: "quantity",
+          width: "150px",
+          fixed: true,
+          renderCellInTotal: (value: any) => <BoldContent value={value} />,
+        },
+        {
+          header: "Packed Quantity",
+          accessor: "packed_quantity",
+          width: "100px",
+          fixed: true,
+          renderCellInTotal: (value: any) => <BoldContent value={value} />,
+        },
+        {
+          header: "Quantity Variation",
+          accessor: "quantity_variation",
+          width: "120px",
+          fixed: true,
+          renderCellInTotal: (value: any) => (
+            <VarianceCell value={value} fontWeight="bold" />
+          ),
+          renderCell: (value: any) => <VarianceCell value={value} />,
+        },
+        {
+          header: "Status",
+          accessor: "status",
+          width: "120px",
+          fixed: true,
+          renderCell: (value: any) => <StatusCell value={value} />,
+        },
+        {
+          header: "UOM per Carton",
+          accessor: "uom_per_package",
+          width: "120px",
+          fixed: true,
+        },
+        {
+          header: "Carton Quantity",
+          accessor: "material_quantity",
+          width: "100px",
+          fixed: true,
+          renderCellInTotal: (value: any) => <BoldContent value={value} />,
+        },
+      ];
+
     return (
+        <>
+      {isLoadingItems ? (
+        <div className="flex justify-center items-center p-4">
+          <FullPageSpinner message="Loading documents..." />
+        </div>
+      ) : items.length === 0 ? (
+          <div className="text-gray-500 p-4">Sorry no details found</div>
+      ) : (
         <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
             {/* Today's Status Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '0px' }}>
@@ -93,7 +290,15 @@ export default function Home() {
 
                     }}
                 />
-                <DataTableForPo />
+                <DataTableForPo 
+                    totalData={totalData}
+                    showTotals={true}
+                    showActions={false}
+                    selectable={false}
+                    data={data}
+                    columns={previewColumns}
+                    height="auto"
+                />
             </section>
             <section style={{ height: '50px' }} />
 
@@ -255,7 +460,8 @@ export default function Home() {
 
             </section>
 
-        </DashboardLayout>
+        </DashboardLayout>)}
+        </>
     )
 }
 

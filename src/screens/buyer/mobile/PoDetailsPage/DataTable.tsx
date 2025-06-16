@@ -4,26 +4,18 @@ import { useTheme } from "@/context/ThemeContext"
 import { AcceptRejectButton } from './AcceptRejectButton'
 
 
-export const DataTableForPo = () => {
+export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
     const { theme } = useTheme()
-
-    const orderDetails = {
-        totalPoQuantity: 1545,
-        totalPackedQuantity: 1545,
-        netWeight: 1545,
-        grossWeight: 1545,
-        cartonQuantity: 20,
-        cartonMeasurement: 20,
-    }
 
 
 
     return (
         <div style={{ background: theme.colors.dataTableBackground }}>
             <OrderHeader
-
+                totalPoQuantity={totalData?.quantity || '-'}
+                totalPackedQuantity={totalData?.packed_quantity || '-'}
             />
-            <DataChart />
+            <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns}/>
             <AcceptRejectButton />
         </div>
     )

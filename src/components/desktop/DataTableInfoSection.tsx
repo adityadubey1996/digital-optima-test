@@ -13,15 +13,15 @@ interface OrderHeaderProps {
     buyer?: string
     brand?: string
     productName: string
-    color: string
+    color?: string
     colors?: string[]
     orderDetails: {
-        totalPoQuantity: number
-        totalPackedQuantity: number
-        netWeight: number
-        grossWeight: number
-        cartonQuantity: number
-        cartonMeasurement: number
+        totalPoQuantity: number | string | null
+        totalPackedQuantity: number | string | null
+        netWeight: number | string | null
+        grossWeight: number | string | null
+        cartonQuantity: number | string | null
+        cartonMeasurement: number | string | null
     }
     onAction?: () => void
     styles?: {
@@ -39,6 +39,7 @@ interface OrderHeaderProps {
     showBuyer?: boolean
     selectionLabelText?: string
     selectionLabelStyle?: React.CSSProperties
+    enableDropDown?: false
 }
 
 export default function OrderHeader({
@@ -58,6 +59,7 @@ export default function OrderHeader({
     showBuyer = true,
     selectionLabelText = undefined,
     selectionLabelStyle,
+    enableDropDown = false
 }: OrderHeaderProps) {
     const { theme } = useTheme()
 
@@ -98,7 +100,7 @@ export default function OrderHeader({
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                     <h2 style={selectionLabelStyle ? selectionLabelStyle : { fontSize: "20px", fontWeight: "600" }}>{selectionLabelText ? selectionLabelText : productName}</h2>
-                    <Select value={selectedColor} onValueChange={setSelectedColor}>
+                    {enableDropDown && <Select value={selectedColor} onValueChange={setSelectedColor}>
                         <SelectTrigger
                             style={{
                                 width: "100%",
@@ -127,7 +129,7 @@ export default function OrderHeader({
                                 </SelectItem>
                             ))}
                         </SelectContent>
-                    </Select>
+                    </Select>}
                 </div>
             </div>
 
@@ -179,8 +181,8 @@ export default function OrderHeader({
                     <DetailRow label="Net Weight" value={`${orderDetails.netWeight} Pcs`} />
                     <DetailRow label="Total Packed Quantity" value={`${orderDetails.totalPackedQuantity} Pcs`} />
                     <DetailRow label="Gross Weight" value={`${orderDetails.grossWeight} Pcs`} />
-                    <DetailRow label="Carton Quantity" value={orderDetails.cartonQuantity.toString()} />
-                    <DetailRow label="Carton Measurement" value={orderDetails.cartonMeasurement.toString()} />
+                    <DetailRow label="Carton Quantity" value={orderDetails?.cartonQuantity?.toString() || '-'} />
+                    <DetailRow label="Carton Measurement" value={orderDetails?.cartonMeasurement?.toString() || '-'} />
                 </div>
             </div >
         </div >

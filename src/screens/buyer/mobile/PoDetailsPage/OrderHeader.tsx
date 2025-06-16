@@ -1,6 +1,7 @@
 interface OrderHeaderProps {
-
-    styles: {
+    totalPoQuantity: string | number | null,
+    totalPackedQuantity: string | number | null,
+    styles?: {
         backgroundColor?: string
         textColor?: string
         fontSize?: string
@@ -10,7 +11,7 @@ interface OrderHeaderProps {
     },
 }
 
-export default function OrderHeader() {
+export default function OrderHeader({ totalPackedQuantity, totalPoQuantity}: OrderHeaderProps) {
 
     return (
 
@@ -32,10 +33,10 @@ export default function OrderHeader() {
                 <div style={{ display: "flex", flexDirection: "row", gap: "16px", flexWrap: 'wrap', justifyContent: 'space-between' }}>
 
                     <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
-                        <p>PO Quantity : 1,545</p>
+                        <p>PO Quantity : {totalPackedQuantity}</p>
                     </div>
                     <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
-                        <p>Vendor Quantity: 1,593</p>
+                        <p>Vendor Quantity: {totalPoQuantity}</p>
                     </div>
 
                 </div>

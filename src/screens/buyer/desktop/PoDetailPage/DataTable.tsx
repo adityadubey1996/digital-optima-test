@@ -1,17 +1,19 @@
 import DataChart from "@/components/desktop/dataChart"
 import OrderHeader from "../../../../components/desktop/DataTableInfoSection"
 import { useTheme } from "@/context/ThemeContext"
+import { useAuth } from "@/context/AuthContext"
 
 
-export const DataTableForPo = () => {
+export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
     const { theme } = useTheme()
+    const { name } = useAuth()
 
     const orderDetails = {
-        totalPoQuantity: 1545,
-        totalPackedQuantity: 1545,
-        netWeight: 1545,
-        grossWeight: 1545,
-        cartonQuantity: 20,
+        totalPoQuantity: totalData?.quantity || '-',
+        totalPackedQuantity: totalData?.packed_quantity || '-',
+        netWeight: '-',
+        grossWeight: '-',
+        cartonQuantity: totalData?.material_quantity || '-',
         cartonMeasurement: 20,
     }
 
@@ -20,10 +22,10 @@ export const DataTableForPo = () => {
     return (
         <div style={{ background: theme.colors.thertiary, borderRadius: '25px' }}>
             <OrderHeader
-                poNumber="2846395275"
-                buyer="Sample Buyer"
-                brand="Sample Brand"
-                productName="Men's Long Sleeve Shirt 100% Cotton"
+                poNumber={data && data.length ? data[0]?.orderRef : "-"}
+                buyer={name || "-"}
+                brand={data && data.length && data[0].brand ? data[0].brand : "-"}
+                productName={data && data.length && data[0]?.name ? data[0].name : "-"}
                 color="Navy"
 
                 colors={["Navy", "Black", "White", "Red"]}
@@ -39,7 +41,7 @@ export const DataTableForPo = () => {
                     actionButtonTextColor: "#1E1E1E",
                 }}
             />
-            <DataChart />
+            <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns}/>
         </div>
     )
 }

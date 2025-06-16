@@ -12,6 +12,7 @@ interface AuthState {
   userId: string | null;
   userRole: string;
   persona: string | null;
+  name?: string | null
 }
 
 interface AuthContextType extends AuthState {
@@ -33,7 +34,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     tenantId: null,
     userId: null,
     userRole: '',
-    persona: null
+    persona: null,
+    name: ''
   });
   const navigate = useNavigate();
   const location = useLocation();
@@ -54,7 +56,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         tenantId: userData.tenantId,
         userId: userData.id,
         userRole: userData.role,
-        persona: userData.role.toLowerCase()
+        persona: userData.role.toLowerCase(),
+        name: userData.name,
       }));
       return true;
     } catch (error) {
@@ -80,7 +83,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           error: 'Session verification failed',
           tenantId: null,
           userRole: '',
-          persona: null
+          persona: null,
+          name: ''
         }));
       }
     } catch (error) {
@@ -91,7 +95,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error: error instanceof Error ? error.message : 'Authentication failed',
         tenantId: null,
         userRole: '',
-        persona: null
+        persona: null,
+        name: ''
       }));
     }
   }, [verifySession]);
@@ -196,7 +201,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error: error instanceof Error ? error.message : 'Login failed',
         tenantId: null,
         userRole: '',
-        persona: null
+        persona: null,
+        name: ''
       }));
       return false;
     }
@@ -212,7 +218,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading: false,
         tenantId: null,
         userRole: '',
-        persona: null
+        persona: null,
+        name: ''
       }));
       navigate('/auth');
     } catch (error) {
