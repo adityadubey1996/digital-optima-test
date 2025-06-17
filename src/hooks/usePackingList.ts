@@ -102,7 +102,7 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     }, [poId]);
 
     // Approve an item
-    const approveItem = useCallback(async (id: number, comment: string, data: Partial<any>) => {
+    const approveItem = useCallback(async (id: string | number | null | undefined, comment: string, data: Partial<any>) => {
         try {
             if (!id) throw "";
             setIsApproving(true);
@@ -123,7 +123,7 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     }, [poId]);
 
     // Reject an item
-    const rejectItem = useCallback(async (id: number, comment: string, data: Partial<any>) => {
+    const rejectItem = useCallback(async (id: string | number | null | undefined, comment: string, data: Partial<any>) => {
         try {
             if (!id) throw "";
             setIsRejecting(true);
