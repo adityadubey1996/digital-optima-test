@@ -238,7 +238,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
                                 </td>
                                 <td className="p-4">
                                     <Button
-                                        onClick={() => onGoToPO?.(row.poNumber)}
+                                        onClick={() => onGoToPO?.(row.id)}
                                         className="rounded-full px-10 py-2"
                                         style={{
                                             backgroundColor: mergedStyles.button?.backgroundColor,
@@ -262,23 +262,23 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
 }
 
 
-const tableData = [
-    {
-        id: "1",
-        poNumber: "2846395275",
-        vendor: "Orient Craft",
-        status: "Cancelled", // Must be one of the three literal types
-        comments: "Failed to Receive",
-    },
-    {
-        id: "2",
-        poNumber: "2846395276",
-        vendor: "XYZ Industries",
-        status: "Rejected",
-        comments: "Shipment Delay",
-    },
-    // ... more rows
-]
+// const tableData = [
+//     {
+//         id: "1",
+//         poNumber: "2846395275",
+//         vendor: "Orient Craft",
+//         status: "Cancelled", // Must be one of the three literal types
+//         comments: "Failed to Receive",
+//     },
+//     {
+//         id: "2",
+//         poNumber: "2846395276",
+//         vendor: "XYZ Industries",
+//         status: "Rejected",
+//         comments: "Shipment Delay",
+//     },
+//     // ... more rows
+// ]
 
 const totals = {
     poNumber: "Total",
@@ -287,21 +287,21 @@ const totals = {
     comments: "", // You can compute a summary if needed
 }
 
-export default function SomePage() {
+export default function SomePage({ data }: any) {
     const navigate = useNavigate()
     const { theme } = useTheme()
 
     return (
         <div className="p-4">
             <POTable
-                data={tableData}
+                data={data}
                 showTotals={true}
                 //   totalsData={totals}
                 onRowSelect={(selectedIds) => console.log("Selected rows:", selectedIds)}
                 onGoToPO={(poNumber) => {
                     console.log("Navigate to PO:", poNumber)
 
-                    navigate('/buyer/poDetails/234234')
+                    navigate(`/buyer/poDetails/${poNumber}`)
                 }}
                 styles={{
                     header: {
