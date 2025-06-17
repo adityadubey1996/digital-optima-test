@@ -77,8 +77,7 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
         if (!userId || !userRole || !selectedDate) return;
-
-        try {
+        try {   
             setSelectedRows([]);
             setLoading(true);
             const bookingPayload = {
@@ -100,7 +99,6 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
             const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             } as any)
-            console.log('ordersResponse from here', ordersResponse)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
                 ...order,

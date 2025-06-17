@@ -78,7 +78,7 @@ export function ConfirmModal({
 
     const handleConfirm = () => {
         onConfirm(comment)
-        onClose() // close the dialog from the parent
+       
     }
 
     return (

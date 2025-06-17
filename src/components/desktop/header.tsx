@@ -198,6 +198,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                         style={{
                             backgroundColor: theme.colors.thertiary,
                             borderColor: theme.colors.thertiary,
+                            zIndex: 999999
                         }}
                     >
                         <div className="p-3">

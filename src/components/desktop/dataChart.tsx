@@ -20,6 +20,7 @@ import FullPageSpinner from '@/components/ui/FullPageSpinner'
 import { format } from 'date-fns'
 import { useBookingWindow } from '@/hooks/useBookingWindow'
 import { useShipDate } from '@/context/ShipDateContext'
+import { toast } from "react-hot-toast"
 
 interface ProductData {
     id: number
@@ -337,13 +338,21 @@ export default function ExampleScrollableTable({
                 <ConfirmModal
                     showModal={showAcceptModel}
                     title="Are you sure you want to approve this request?"
-                    onClose={() => {setShowAcceptModel(false)
+                    onClose={() => {
+                        setShowAcceptModel(false)
                         setOpenedRow(null);
                     }}
                     description="This action cannot be undone."
                     confirmLabel="Approve"
                     confirmVariant="approve"
-                    onConfirm={(comment) => handleConfirmAction(comment, false)}
+                    onConfirm={(comment) => {
+                        if(comment && comment.length > 0 && comment.trim() !== ''){
+                            handleConfirmAction(comment, false)
+                        }
+                        else{
+                            toast.error('Please enter a comment to approve')
+                        }
+                       }}
                     headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
                 />
             )}
@@ -359,7 +368,16 @@ export default function ExampleScrollableTable({
                     confirmLabel="Reject"
                     confirmVariant="reject"
                     isReject
-                    onConfirm={(comment) => handleConfirmAction(comment, true)}
+                    onConfirm={(comment) => {
+                        if(comment && comment.length > 0 && comment.trim() !== ''){
+                            handleConfirmAction(comment, true)
+                        }
+                        else{
+                            toast.error('Please enter a comment to reject')
+                        }
+                      
+                        
+                        }}
                     headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
                 />
             )}

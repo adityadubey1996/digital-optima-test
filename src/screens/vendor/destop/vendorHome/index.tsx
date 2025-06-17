@@ -302,7 +302,7 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                {(EnableView) ? <UrgentBookingTable data={null} /> : null}
+                                {(EnableView) ? <UrgentBookingTable timelineData={timeLineData} /> : null}
                             </div>
                         </div>
                     </section>

@@ -32,8 +32,12 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
 
 
    const updateTheTimeLineValue = (newDate: any) => {
-
-        setTimelineData(newDate);
+        const transformedData = newDate.map((item: any) => ({
+            ...item,
+            id: item._id,
+            
+        }))
+        setTimelineData(transformedData);
     };
 
     const updateShipByDate = (newDate: Date) => {

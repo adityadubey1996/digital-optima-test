@@ -151,7 +151,7 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
                             </p>
 
                             {isEditing ? (
-                                <div className="absolute z-10 bg-white shadow-lg p-2 rounded">
+                                <div className="absolute z-999999 bg-white shadow-lg p-2 rounded" style={{ zIndex: 999999 }}    >
                                     <DayPicker
                                         mode="single"
                                         selected={selectedDate ?? undefined}
