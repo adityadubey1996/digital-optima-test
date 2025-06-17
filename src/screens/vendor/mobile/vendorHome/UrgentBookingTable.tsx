@@ -2,15 +2,31 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DataChart from "@/components/desktop/dataChart"
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
-import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
-import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
+import { ActivePurchaseOrder, TransformedPurchaseOrder } from '@/types/purchaseOrder';
+import { approvePurchaseOrder, rejectPurchaseOrder, bookCargoPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
+import { format, addDays } from "date-fns"
+import { getAllAcceptedOrders } from "@/api/purchaseOrders"
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
+
+import { useShipDate } from '@/context/ShipDateContext';
 
 interface ActionData {
     id: string;
     comment: string;
     odooId: string;
+    cargoReadyDate?: Date;
+}
+
+interface TimelineData {
+    _id: string;
+    group1Count: number;
+    otherCount: number;
+    allItems: {
+        group: string;
+        count: number;
+        items: ActivePurchaseOrder[];
+    }[];
 }
 
 interface UrgentBookingTableProps {
@@ -19,6 +35,7 @@ interface UrgentBookingTableProps {
 
 export default function UrgentBookingTable({ timelineData }: UrgentBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
+    const { selectedDate, setSelectedDate } = useShipDate()
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
@@ -42,21 +59,48 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
         }
     }, [timelineData]);
 
-    // Handle approve action from DataChart
-    const handleApprove = useCallback(async (data: ActionData) => {
-        if (!userId || !userRole) return;
+   // Handle approve action from DataChart
+   const handleApprove = useCallback(async (data: ActionData) => {
+    if (!userId || !userRole || !selectedDate) return;
 
-        try {
-            setLoading(true);
-            const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
-            toast.success(response.message);
-        } catch (err) {
-            console.error('Error approving PO:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to approve purchase order');
-        } finally {
-            setLoading(false);
-        }
-    }, [userId, userRole]);
+    try {
+        setSelectedRows([]);
+        setLoading(true);
+        const bookingPayload = {
+            shipByDate: format(new Date(selectedDate), 'yyyy-MM-dd'),
+            dateBooked: format(data.cargoReadyDate || new Date(), 'yyyy-MM-dd'),
+            notes: data.comment
+        };
+
+        const bookingResponse = await bookCargoPurchaseOrder(
+            data.id,
+            bookingPayload,
+            userId,
+            userRole
+        );
+        toast.success(bookingResponse.message);
+        
+        // Refresh the list after successful booking
+        const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
+        const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
+            shipByDate: formattedDate
+        } as any)
+        console.log('ordersResponse from here', ordersResponse)
+        const orders = ordersResponse?.data || []
+        const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
+            ...order,
+            key: order.id,
+            expanded: false,
+            status: order.status || 'pending'
+        })) as TransformedPurchaseOrder[]
+        setPurchaseOrders(transformPurchaseOrderData(transformedOrders))
+    } catch (err) {
+        console.error('Error booking cargo:', err);
+        toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
+    } finally {
+        setLoading(false);
+    }
+}, [userId, userRole, selectedDate]);
 
     // Handle reject action from DataChart
     const handleReject = useCallback(async (data: ActionData) => {

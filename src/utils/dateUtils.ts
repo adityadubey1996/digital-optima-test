@@ -1,4 +1,4 @@
-import { parse, format, isValid, parseISO } from 'date-fns';
+import { parse, format, isValid, parseISO, startOfDay } from 'date-fns';
 
 /**
  * Formats a date string to MM-DD-YYYY format
@@ -9,8 +9,10 @@ export const formatDateToMMDDYYYY = (dateString: string | null | undefined): str
     if (!dateString) return 'N/A';
     
     try {
+        console.log('dateString', dateString);
         // Try parsing as ISO format first
         let date = parseISO(dateString);
+        console.log('date', date);
         
         // If not valid, try parsing with different formats
         if (!isValid(date)) {
@@ -31,4 +33,15 @@ export const formatDateToMMDDYYYY = (dateString: string | null | undefined): str
     } catch (err) {
         return 'Invalid Date';
     }
+};
+
+/**
+ * Converts a date to UTC start of day
+ * @param date - The date to convert
+ * @returns Date string in UTC start of day format (YYYY-MM-DD)
+ */
+export const convertToUTCStartOfDay = (date: Date | string): string => {
+    const localDate = typeof date === 'string' ? new Date(date) : date;
+    const startOfDayDate = startOfDay(localDate);
+    return startOfDayDate.toISOString()
 }; 

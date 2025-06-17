@@ -63,7 +63,6 @@ export default function ActivePurchaseOrders() {
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
         if (!userId || !userRole) return;
-
         try {
             setLoading(true);
             const response = await approvePurchaseOrder(data.id, data.comment, userId, userRole);

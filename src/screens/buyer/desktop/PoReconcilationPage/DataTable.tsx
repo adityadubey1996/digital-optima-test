@@ -210,7 +210,7 @@ export const DataTableForPo = ({
 
     /* ───────────── UI  ─────────────────────────────────────── */
     return (
-        <div ref={containerRef} style={{ height: 'calc(100vh - 200px)', overflow: 'auto' }}>
+        <div ref={containerRef} style={{ height: 'auto', overflow: 'auto' }}>
             <OrderHeader
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
