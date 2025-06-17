@@ -300,7 +300,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                                     type={column.type === "number" ? "number" : "text"}
                                     className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     isForDataTable
-                                    style={{ fontSize: `${rowFontSize}px` }}
+                                    style={{ fontSize: `${rowFontSize}px`, textAlign: 'center' }}
                                 />
 
 

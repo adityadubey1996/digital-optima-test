@@ -15,6 +15,29 @@ const getFiltersWithVendorId = (filters: any, role?: string, vendorId?: string) 
     return filters;
 };
 
+const getLocalDayBoundsInUTC = (shipByDate?: string) => {
+    if(!shipByDate) {
+        throw new Error('Ship by date is required');
+    }
+    const now = new Date(shipByDate);
+  
+    // Local start of the day
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0); // 00:00:00.000 in local time
+  
+    // Local end of the day
+    const endOfDay = new Date(now);
+    endOfDay.setHours(23, 59, 59, 999); // 23:59:59.999 in local time
+  
+    // Convert both to UTC ISO strings
+    const utcStart = startOfDay.toISOString(); // e.g. "2025-06-16T00:00:00.000Z"
+    const utcEnd = endOfDay.toISOString();     // e.g. "2025-06-16T23:59:59.999Z"
+  
+    return { utcStart, utcEnd };
+  }
+  
+  
+
 // Get all purchase orders with filters
 export const getPurchaseOrders = async (role: string, filters?: {
     page?: number;
@@ -37,7 +60,14 @@ export const getPurchaseOrders = async (role: string, filters?: {
 }> => {
     try {
         console.log('role', role);
+        console.group('filters', filters);
         const filteredParams = getFiltersWithVendorId(filters, role, filters?.vendorId);
+        if(filters?.shipByDate) {
+            const filteredDates = getLocalDayBoundsInUTC(filters?.shipByDate);
+            console.log('filteredDates', filteredDates);
+            filteredParams.shipByDateStart = filteredDates.utcStart;
+            filteredParams.shipByDateEnd = filteredDates.utcEnd;
+        }
         console.log('filteredParams', filteredParams);
         const response = await axiosInstance.get(BASE_URL, { params: filteredParams });
         return response?.data || {};

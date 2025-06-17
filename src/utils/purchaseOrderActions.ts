@@ -3,6 +3,7 @@ import ENDPOINTS from '@/api/endpoints';
 import { ROLES } from '@/constants/roles';
 import {  POActionPayload, POActionResponse } from '@/types/purchaseOrder';
 import { format } from 'date-fns';
+import { convertToUTCStartOfDay } from './dateUtils';
 
 // Update POActionType to include book_cargo
 export type POActionType = 'approve' | 'reject' | 'book_cargo' | 'book';
@@ -87,8 +88,7 @@ export const bookCargoPurchaseOrder = async (
 ): Promise<POActionResponse> => {
     const actionPayload = {
         ...createPOActionPayload(payload.notes || '', userId, userRole),
-        shipByDate: payload.shipByDate,
-        dateBooked: payload.dateBooked
+        dateBooked: convertToUTCStartOfDay(payload.dateBooked)
     };
     return handlePOAction(poOdooId, 'book', actionPayload);
 };

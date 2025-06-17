@@ -34,7 +34,7 @@ export default function StepFlow({
             subTitle: "Accept/decline POs",
             styleType: "outline",
             route: "/shipper/home",
-            fontSize: '11px'
+     
         },
         {
             icon: Package,
@@ -62,9 +62,9 @@ export default function StepFlow({
 
     // Responsive sizes
     const iconSize = useResponsiveSize(15, 32)    // Icon: 20–32px
-    const titleFontSize = useResponsiveSize(14, 18)
-    const boxWidth = useResponsiveSize(120, 180)   // Fixed width (px)
-    const boxHeight = useResponsiveSize(50, 120)   // Fixed height (px)
+    const titleFontSize = useResponsiveSize(8, 10)
+    const boxWidth = useResponsiveSize(200, 200)   // Fixed width (px)
+    const boxHeight = useResponsiveSize(50, 70)   // Fixed height (px)
 
     // Manage selected step, default from parent
     const [selectedIndex, setSelectedIndex] = useState<number>(defaultSelectedIndex)
@@ -164,7 +164,7 @@ export default function StepFlow({
                                     width: "100%",
                                     marginTop: "6px",
                                     textAlign: "center",
-                                    fontSize: `${useResponsiveSize(0.65, 0.85)}rem`,
+                                    fontSize: `${useResponsiveSize(0.55, 0.75)}rem`,
                                     color: "#444",
                                     fontWeight: 450
 

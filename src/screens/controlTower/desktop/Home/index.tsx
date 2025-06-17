@@ -159,7 +159,7 @@ export default function Home() {
             <DashboardLayout headerName={'Control Tower Overview'}>
                 {/* Today's Status Section Placeholder */}
                 <section className="mb-2">
-                    <StatusDashboard showAddPoButton={false} loggedInAstext="Control Tower" />
+                    <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
                 </section>
 
                 <section className="mb-12 w-full max-w-7xl mx-auto p-4">

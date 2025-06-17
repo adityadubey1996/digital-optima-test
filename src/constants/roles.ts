@@ -14,7 +14,7 @@ export const getRoleDisplayText = (role: string): string => {
         [ROLES.TENANT_ADMIN]: "Tenant Admin",
         [ROLES.BUYER]: "Buyer",
         [ROLES.VENDOR]: "Vendor",
-        [ROLES.CONTROL_TOWER]: "Control Tower",
+        [ROLES.CONTROL_TOWER]: "Command Center",
         [ROLES.CONSIGNEE]: "Consignee",
         [ROLES.CFS]: "CFS"
     };

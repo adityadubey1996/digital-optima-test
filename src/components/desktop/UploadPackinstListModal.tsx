@@ -43,7 +43,6 @@ export function UploadPackingListModal({
   setOpen,
   poId = 13,
   setOpenRow,
-  name = 'XYZ'
 }: DocumentsDialogExampleProps) {
   const { theme } = useTheme();
   const isMobile = useIsMobile();
@@ -71,7 +70,7 @@ export function UploadPackingListModal({
         packed_quantity += parseInt(item.packed_quantity);
         material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
-        return { ...item, status: "-" };
+        return { ...item, status: Math.abs(item.quantity_variation) > 5 ? "Approval Required" : "OK", };
       });
       setData(transformedData);
       setTotalData({
@@ -115,9 +114,9 @@ export function UploadPackingListModal({
   const handleQuantityChange = (updatedRow: any) => {
     // Calculate percentage variation for the updated row
     const per =
-      (((updatedRow.packed_quantity || 0) - updatedRow.quantity) /
+      Math.round((((updatedRow.packed_quantity || 0) - updatedRow.quantity) /
         updatedRow.quantity) *
-      100;
+      100);
 
     // Calculate new totals and update data in a single pass
     let quantity = 0;
@@ -450,7 +449,8 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
-                      name={name}
+                      name={data.length && data[0].name ? data[0].name : '-'}
+                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
                     />
                   </section>
                   <div
@@ -495,7 +495,8 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
-                      name={name}
+                      name={data.length && data[0].name ? data[0].name : '-'}
+                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
                     />
                   </section>
                   <div
@@ -592,7 +593,8 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
-                      name={name}
+                      name={data.length && data[0].name ? data[0].name : '-'}
+                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
                     />
                   </section>
                   <div
@@ -637,7 +639,8 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
-                      name={name}
+                      name={data.length && data[0].name ? data[0].name : '-'}
+                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
                     />
                   </section>
                   <div

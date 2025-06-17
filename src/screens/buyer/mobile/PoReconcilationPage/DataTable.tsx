@@ -229,7 +229,7 @@ export const DataTableForPo = ({
             style={{ 
                 background: theme.colors.dataTableBackground, 
                 borderRadius: '30px',
-                height: 'calc(100vh - 200px)',
+                height: 'auto',
                 overflow: 'auto'
             }}
         >
