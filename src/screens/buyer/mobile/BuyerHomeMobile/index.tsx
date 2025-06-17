@@ -7,6 +7,7 @@ import UrgentTask from "@assets/urgentTask.svg";
 import Document from "@assets/document.svg";
 import { useTheme } from "@/context/ThemeContext";
 import NotificationCard from "@/components/mobile/NotificationCardMobile";
+import CancelledPoList from "./CancelledPoList";
 import Slider from "@/components/ui/slider";
 import { DocumentList } from "@/components/ui/documentList";
 import ProgressChart from "@/components/ui/progressChart";
@@ -25,7 +26,7 @@ import { TabletSmartphone } from "lucide-react";
 import moment from "moment";
 import { format } from "date-fns";
 
-type POStatusType = 'pending_approval' | 'rejected' | 'approved';
+type POStatus = 'pending_approval' | 'cancelled' | 'rejected';
 interface PendingApprovalPO {
   id: string;
   poNumber: string;
@@ -42,29 +43,44 @@ export default function Home() {
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
-  const [pendingApprovalPOs, setPendingApprovalPOs] = useState<
-    PendingApprovalPO[]
-  >([]);
+  const [poByStatus, setPoByStatus] = useState<Record<POStatus, PendingApprovalPO[]>>({
+      pending_approval: [],
+      cancelled: [],
+      rejected: []
+    });
   const { userId } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getPurchaseOrdersByStatus(userId || "", "pending_approval")
-      .then((data) => {
-        // Assuming the data returned by getPoByStatus is in the format expected by PurchaseOrderTableExample
-        setPendingApprovalPOs(transformPoByStatusData(data));
-      })
-      .catch((err) => {
-        console.error("Failed to fetch pending approval POs:", err);
-        setError("Failed to fetch PO's");
-      });
-  }, [getPurchaseOrdersByStatus]);
+      const fetchAllPOStatuses = async () => {
+        const statuses: POStatus[] = ['pending_approval', 'cancelled', 'rejected'];
+        const results: Record<POStatus, PendingApprovalPO[]> = {
+          pending_approval: [],
+          cancelled: [],
+          rejected: []
+        };
+  
+        for (const status of statuses) {
+          try {
+            const data = await getPurchaseOrdersByStatus(userId || '', status);
+            results[status] = transformPoByStatusData(data);
+          } catch (err) {
+            console.error(`Failed to fetch ${status} POs:`, err);
+            setError(`Failed to fetch ${status} POs`);
+          }
+        }
+  
+        setPoByStatus(results);
+      };
+  
+      fetchAllPOStatuses();
+    }, [getPurchaseOrdersByStatus, userId]);
 
   const transformPoByStatusData = (data: any) => {
-    const POSTATUS: Record<POStatusType, string> = {
+    const POSTATUS: Record<POStatus, string> = {
       pending_approval: "Pending",
       rejected: "Rejected",
-      approved: "Approved",
+      cancelled: "Cancelled",
     };
     return data?.map((item: any) => {
       let formattedDate = "-";
@@ -92,7 +108,9 @@ export default function Home() {
         status: POSTATUS[item.po_status as keyof typeof POSTATUS] || "-",
         action: "Send Reminder",
         origin: item.origin || "-",
-        destination: item.destination || "-"
+        destination: item.destination || "-",
+        vendor: item.vendorName || "-",
+        comments: item.notes || "-"
       };
     });
   };
@@ -176,11 +194,11 @@ export default function Home() {
                 <SectionLoader />
             ) : error ? (
                 <div className="text-red-500 p-4">{error}</div>
-            ) : pendingApprovalPOs.length === 0 ? (
+            ) : poByStatus['pending_approval'].length === 0 ? (
                 <div className="text-gray-500 p-4">No urgent tasks found</div>
             ) : (
                 <>
-                    {pendingApprovalPOs.map((task) => (
+                    {poByStatus['pending_approval'].map((task) => (
                         <NotificationCard
                         key={task.id}
                         poNumber={task.poNumber}
@@ -191,7 +209,7 @@ export default function Home() {
                         requestFrom="Vendor"
                         urgent={true}
                         onGoToPO={() => {
-                      navigate(`/buyer/poDetails/${task.id}`)
+                      navigate(`/buyer/poDetails/${task.id}`, { state: { isPendingApprovalPO : true}})
                         }}
                     />
                 ))}
@@ -295,6 +313,27 @@ export default function Home() {
                 iconContainer: "0.5rem",
               },
             }}
+          />
+        </div>
+      </section>
+
+      <section className="mb-8">
+        <div className="w-full max-w-7xl mx-auto">
+          <DocumentHeader
+            Icon={
+              <img
+                src={Document}
+                alt="Ship illustration"
+                className="w-10 h-10 object-contain"
+              />
+            }
+            title="Cancelled/declined POs"
+            subtitle="PO's declined by vendor"
+            showSeeMore={false}
+            onSeeMoreClick={() => console.log("See More clicked")}
+          />
+          <CancelledPoList
+            data={[...poByStatus['rejected'], ...poByStatus['cancelled']]}
           />
         </div>
       </section>

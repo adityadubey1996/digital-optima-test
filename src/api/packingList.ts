@@ -3,8 +3,8 @@ import { PackingListItem } from '@/hooks/usePackingList';
 import ENDPOINTS from './endpoints';
 
 // Get packing list items for a purchase order
-export const getPackingListItems = async (poId: string | number): Promise<PackingListItem[]> => {
-    const response = await axiosInstance.get(`${ENDPOINTS.packingList.get}?id=${poId}`);
+export const getPackingListItems = async (poId: string | number, approvalStatus?: boolean): Promise<PackingListItem[]> => {
+    const response = await axiosInstance.get(`${ENDPOINTS.packingList.get}?id=${poId}${approvalStatus ? '&approvalStatus=true' : ''}`);
     return response.data.data;
 };
 
@@ -35,29 +35,30 @@ export const updatePackingListItem = async (
 
 // Approve a packing list item
 export const approvePackingListItem = async (
-    poId: string | number,
-    itemId: string | number,
+    odooId: string | number,
+    notes: string,
+    data: Partial<PackingListItem>
 ): Promise<PackingListItem> => {
     const response = await axiosInstance.post(ENDPOINTS.packingList.update, {
-        purchaseOrderId: poId,
-        itemId,
-        status: 'approved',
-        comment: 'Item approved'
+        odooId,
+        approvel: 'approved',
+        notes,
+        data
     });
     return response.data;
 };
 
 // Reject a packing list item
 export const rejectPackingListItem = async (
-    poId: string | number,
-    itemId: string | number,
-    comment?: string
+    odooId: string | number,
+    notes: string,
+    data: Partial<PackingListItem>
 ): Promise<PackingListItem> => {
     const response = await axiosInstance.post(ENDPOINTS.packingList.update, {
-        purchaseOrderId: poId,
-        itemId,
-        status: 'rejected',
-        comment
+        odooId,
+        approvel: 'rejected',
+        notes,
+        data
     });
     return response.data;
 }; 

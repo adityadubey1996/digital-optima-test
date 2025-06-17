@@ -255,7 +255,7 @@ export default function Home() {
                         requestFrom="Vendor"
                         urgent={true}
                         onGoToPO={() => {
-                      navigate(`/buyer/poDetails/${task.id}`)
+                      navigate(`/buyer/poDetails/${task.id}`, { state: { isPendingApprovalPO : true}})
                         }}
                     />
                 ))}

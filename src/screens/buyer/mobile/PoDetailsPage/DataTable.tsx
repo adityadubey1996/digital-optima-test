@@ -2,21 +2,26 @@ import DataChart from "@/components/desktop/dataChart"
 import OrderHeader from "./OrderHeader"
 import { useTheme } from "@/context/ThemeContext"
 import { AcceptRejectButton } from './AcceptRejectButton'
+import { useAuth } from "@/context/AuthContext"
 
 
-export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
+export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals, isPendingApprovalPO, onApprove, onReject }: any) => {
     const { theme } = useTheme()
+    const { name } = useAuth()
 
 
 
     return (
         <div style={{ background: theme.colors.dataTableBackground }}>
             <OrderHeader
-                totalPoQuantity={totalData?.quantity || '-'}
-                totalPackedQuantity={totalData?.packed_quantity || '-'}
+                poNumber={data && data.length ? data[0]?.orderRef : "-"}
+                shipByDate={data && data.length ? data[0]?.shipByDate : "-"}
+                shipper={data && data.length ? data[0]?.vendorName : "-"}
+                buyer={name || "-"}
+                brand={data && data.length ? data[0]?.brand : "-"}
             />
             <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns}/>
-            <AcceptRejectButton />
+            {isPendingApprovalPO && <AcceptRejectButton onApprove={onApprove} onReject={onReject} approveText="Approve" rejectText="Reject" />}
         </div>
     )
 }

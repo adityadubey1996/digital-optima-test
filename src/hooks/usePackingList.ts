@@ -40,9 +40,9 @@ interface UsePackingListReturn {
 
     // Operations
     updateItem: (id: number,  approval: boolean, description: string, updates: Partial<any>) => Promise<void>;
-    approveItem: (id: number, comment?: string) => Promise<void>;
-    rejectItem: (id: number, comment?: string) => Promise<void>;
-    refreshItems: (purchaseOrderId: string | number) => Promise<void>;
+    approveItem: (id: string | number | null | undefined, comment: string, data: Partial<any>) => Promise<void>;
+    rejectItem: (id: string | number | null | undefined, comment: string, data: Partial<any>) => Promise<void>;
+    refreshItems: (purchaseOrderId: string | number, isPendingApprovalPO?: boolean) => Promise<void>;
     getPurchaseOrdersByStatus: (userId: string, status: string) => Promise<any[]>;
 }
 
@@ -56,11 +56,11 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     const [error, setError] = useState<Error | null>(null);
 
     // Fetch packing list items
-    const fetchItems = useCallback(async (purchaseOrderId: string | number) => {
+    const fetchItems = useCallback(async (purchaseOrderId: string | number, approvalStatus?: boolean) => {
         try {
             setIsLoadingItems(true);
             setError(null);
-            const fetchedItems = await getPackingListItems(purchaseOrderId);
+            const fetchedItems = await getPackingListItems(purchaseOrderId, approvalStatus);
             setItems(fetchedItems);
         } catch (err) {
             setError(err instanceof Error ? err : new Error('Failed to fetch packing list'));
@@ -102,11 +102,12 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     }, [poId]);
 
     // Approve an item
-    const approveItem = useCallback(async (id: number, comment?: string) => {
+    const approveItem = useCallback(async (id: number, comment: string, data: Partial<any>) => {
         try {
+            if (!id) throw "";
             setIsApproving(true);
             setError(null);
-            await approvePackingListItem(poId, id);
+            await approvePackingListItem(id, comment, data);
             setItems(prevItems => 
                 prevItems.map(item => 
                     item.id === id ? { ...item, status: 'approved' } : item
@@ -122,11 +123,12 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     }, [poId]);
 
     // Reject an item
-    const rejectItem = useCallback(async (id: number, comment?: string) => {
+    const rejectItem = useCallback(async (id: number, comment: string, data: Partial<any>) => {
         try {
+            if (!id) throw "";
             setIsRejecting(true);
             setError(null);
-            await rejectPackingListItem(poId, id, comment);
+            await rejectPackingListItem(id, comment, data);
             setItems(prevItems => 
                 prevItems.map(item => 
                     item.id === id ? { ...item, status: 'rejected' } : item
