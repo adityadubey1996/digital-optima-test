@@ -4,7 +4,7 @@ import OrderHeader from "@/components/mobile/DataTableInfoSectionDetailPackingLi
 import { useTheme } from "@/context/ThemeContext"
 
 
-export const DataTableForPoMobile = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals, name }: any) => {
+export const DataTableForPoMobile = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals, name, poNumber }: any) => {
     const { theme } = useTheme()
 
     const { packed_quantity, material_quantity } = totalData
@@ -23,8 +23,8 @@ export const DataTableForPoMobile = ({ height, totalData, handleChange, showDeta
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
             {showDetailedPackingList ? <ShippingDetailsHeader
-                buyer="Sample Buyer"
-                brand="Sample Brand"
+                buyer={data.length && data[0].buyer ? data[0].buyer : '-'}
+                brand={data.length && data[0].brand ? data[0].brand : '-'}
 
                 packedQuantity={packed_quantity}
                 cartonQuantity={material_quantity}
@@ -37,10 +37,10 @@ export const DataTableForPoMobile = ({ height, totalData, handleChange, showDeta
 
                 }} /> :
                 <OrderHeader
-                    poNumber={name || "2846395275"}
-                    buyer="Sample Buyer"
-                    brand="Sample Brand"
-                    productName="Men's Long Sleeve Shirt 100% Cotton"
+                    poNumber={poNumber || "-"}
+                    buyer={data.length && data[0].buyer ? data[0].buyer : '-'}
+                    brand={data.length && data[0].brand ? data[0].brand : '-'}
+                    productName={name || '-'}
                     color="Navy"
 
                     colors={["Navy", "Black", "White", "Red"]}

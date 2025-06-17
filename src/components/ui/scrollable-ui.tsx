@@ -516,6 +516,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 fontSize: styles.rowFontSize,
                                 fontWeight: styles.rowFontWeight,
                                 width: "100%",
+                                textAlign: "center"
                             }}
                         />
                     )
@@ -564,6 +565,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                             fontSize: styles.rowFontSize,
                             fontWeight: styles.rowFontWeight,
                             width: "100%",
+                            textAlign: "center"
                         }}
                     />
                 )

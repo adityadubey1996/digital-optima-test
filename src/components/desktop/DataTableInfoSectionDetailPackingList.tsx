@@ -36,8 +36,8 @@ interface OrderHeaderProps {
 
 export default function OrderHeader({
     poNumber,
-    buyer,
-    brand,
+    buyer = '-',
+    brand = '-',
     productName,
     color,
     colors = [],
@@ -127,8 +127,8 @@ export default function OrderHeader({
 
 
 
-                <DetailRow label="Buyer" value={`${orderDetails.totalPoQuantity} Pcs`} />
-                <DetailRow label="Brand" value={`${orderDetails.netWeight} Pcs`} />
+                <DetailRow label="Buyer" value={buyer} />
+                <DetailRow label="Brand" value={brand} />
 
 
             </div >
