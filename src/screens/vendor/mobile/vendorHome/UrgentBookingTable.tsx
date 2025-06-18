@@ -31,9 +31,10 @@ interface TimelineData {
 
 interface UrgentBookingTableProps {
     timelineData: any;
+    onRefresh: () => void;
 }
 
-export default function UrgentBookingTable({ timelineData }: UrgentBookingTableProps) {
+export default function UrgentBookingTable({ timelineData, onRefresh }: UrgentBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const { selectedDate, setSelectedDate } = useShipDate()
     const [loading, setLoading] = useState(false);
@@ -79,21 +80,11 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
             userRole
         );
         toast.success(bookingResponse.message);
+        if (onRefresh) {
+            await onRefresh();
+        }
         
-        // Refresh the list after successful booking
-        const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
-        const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
-            shipByDate: formattedDate
-        } as any)
-        console.log('ordersResponse from here', ordersResponse)
-        const orders = ordersResponse?.data || []
-        const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
-            ...order,
-            key: order.id,
-            expanded: false,
-            status: order.status || 'pending'
-        })) as TransformedPurchaseOrder[]
-        setPurchaseOrders(transformPurchaseOrderData(transformedOrders))
+       
     } catch (err) {
         console.error('Error booking cargo:', err);
         toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
@@ -110,6 +101,9 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');

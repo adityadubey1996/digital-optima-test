@@ -57,23 +57,21 @@ interface POStatusItem {
 
 export default function Home() {
     const { theme } = useTheme()
-    const navigate = useNavigate()
-    const [timeLineData, setTimelineData] = useState(null)
+    const navigate = useNavigate();
+    const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
-    const { userId, isLoading: isAuthLoading } = useAuth()
-
     const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { timeLineData,refreshTimelineData } = useShipDate()
+
+    const { userId, isLoading: isAuthLoading } = useAuth();
     const initialFilters = useMemo(() => ({
         vendorId: userId || undefined,
         limit: 20
     }), [userId]);
-    
-    const { selectedDate,setSelectedDate } = useShipDate()
-
-    const { 
+    const {
         data: purchaseOrders,
-        loading, 
+        loading,
         error,
         refresh
     } = usePurchaseOrders({
@@ -85,72 +83,19 @@ export default function Home() {
     const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
 
     useEffect(() => {
-        //  if (timeLineData) return;
-        PurchaseOrderTimeline({
-            "givenDate": selectedDate
-        }).then(response => {
-            setTimelineData(response?.data);
-            // getStatusCardValues();
-        });
-
-        if (!isAuthLoading && userId) {
-            refresh();
-            getPurchaseOrdersByStatus(userId, "pending_approval")
-                .then(data => {
-                    setPendingApprovalPOs(transformPoByStatusData(data));
-                })
-                .catch(err => {
-                    console.error("Failed to fetch pending approval POs:", err);
-                });
-        }
-    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
-
-    const transformPoByStatusData = (data: any) => {
-        const POSTATUS: Record<POStatusType, string> = {
-            pending_approval: 'Pending',
-            rejected: 'Rejected',
-            approved: 'Approved'
-        }
-        return data?.map((item: any) => {
-            let formattedDate = "4 Mar 2025"; // Default value
-            try {
-                if (item.ship_by_date) {
-                    // Try date-fns first
-                    try {
-                        formattedDate = format(new Date(item.ship_by_date), 'dd MMM yy');
-                    } catch (dateFnsError) {
-                        // If date-fns fails, try moment
-                        formattedDate = moment(item.ship_by_date).format('DD MMM YY');
-                    }
-                }
-            } catch (error) {
-                console.error('Date formatting error:', error);
-                formattedDate = "4 Mar 2025"; // Keep default value on error
-            }
-
-            return {
-                id: item.id,
-                poNumber: "2846395275",
-                brand: item.brand || "Brand",
-                shipByDate: formattedDate,
-                changeRequest: item.description || "Quantity Pending Approval",
-                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || 'Pending',
-                action: "Send Reminder",
-            };
-        });
-    }
-
-    useEffect(() => {
         if (timeLineData) {
-            // console.log(timeLineData)
             let Data: any = timeLineData;
-            let filterRange: any = Data.filter((data: any) => { return data?._id == 'olderThan16Days' });
-            let filterRange2: any = Data.filter((data: any) => { return data?._id == 'withinLast16Days' });
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
 
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
 
-            const goodToGo = (filterRange.length) ? filterRange[0]['otherCount'] : 0;
-            const pending = (filterRange2.length) ? filterRange2[0]['group1Count'] : 0;
-            const urgent = (filterRange.length) ? filterRange[0]['group1Count'] : 0;
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
 
             const cards: any = [
                 {
@@ -183,42 +128,65 @@ export default function Home() {
         }
     }, [timeLineData, EnableView]);
 
-  
+    useEffect(() => {
+        setEnableView(false)
+       refreshTimelineData();
 
+        if (!isAuthLoading && userId) {
+            refresh();
+            getPurchaseOrdersByStatus(userId, "pending_approval")
+                .then(data => {
+                    // Assuming the data returned by getPoByStatus is in the format expected by PurchaseOrderTableExample
+                    setPendingApprovalPOs(transformPoByStatusData(data));
+                })
+                .catch(err => {
+                    console.error("Failed to fetch pending approval POs:", err);
+                });
+        }
+    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
+    const transformPoByStatusData = (data: any) => {
+        const POSTATUS: Record<POStatusType, string> = {
+            pending_approval: 'Pending',
+            rejected: 'Rejected',
+            approved: 'Approved'
+        }
+        return data?.map((item: any) => {
+            let formattedDate = "-";
+            try {
+                if (item.datePlanned) {
+                    // Try date-fns first
+                    try {
+                        formattedDate = format(new Date(item.datePlanned), 'dd MMM yy');
+                    } catch (dateFnsError) {
+                        // If date-fns fails, try moment
+                        formattedDate = moment(item.datePlanned).format('DD MMM YY');
+                    }
+                }
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                formattedDate = "-";
+            }
 
+            return {
+                id: item.odooId,
+                poNumber: item.odooId || "-",
+                brand: item.brand || "-",
+                shipByDate: formattedDate,
+                changeRequest: item.description || "-",
+                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
+                action: "Send Reminder",
+            };
+        });
+    }
 
-    // Update status card values based on purchase orders
-    const getStatusCardValues = () => {
-        const goodToGo = purchaseOrders?.filter(po => po.status === 'good_to_go').length;
-        const pending = purchaseOrders?.filter(po => po.status === 'pending').length;
-        const urgent = purchaseOrders?.filter(po => po.status === 'urgent').length;
+    if (isAuthLoading) {
+        return <FullPageSpinner message="Loading authentication..." />;
+    }
 
-        return [
-            {
-                value: goodToGo,
-                status: "success" as StatusType,
-                title: "Good To-go",
-                subtitle: "",
-                width: "170px",
-            },
-            {
-                value: pending,
-                status: "warning" as StatusType,
-                title: "Pending",
-                subtitle: "",
-                width: "170px",
-            },
-            {
-                value: urgent,
-                status: "error" as StatusType,
-                title: "Urgent",
-                subtitle: "",
-                additionalInfo: `${urgent} PO's at risk Need Action`,
-                widthError: "362px",
-            },
-        ];
-    };
+    if (!userId) {
+        return <div className="p-4 text-center text-red-500">Authentication required</div>;
+    }
 
     return (
         <DashboardLayout subtitle="Active Purchase Orders" title="Vendor">
@@ -296,7 +264,7 @@ export default function Home() {
                                 />
                             </div>
                                 {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
-                                <UrgentBookingTable timelineData={timeLineData}/>
+                                <UrgentBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
 
                         </div>
 
@@ -319,7 +287,7 @@ export default function Home() {
                             </div>
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
                                 {/* <DataChart height="400px" actionFlag={"ship_by_date_booking"} /> */}
-                                <PendingBookingTable timelineData={timeLineData}/>
+                                <PendingBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
                             </div>
 
                         </div>

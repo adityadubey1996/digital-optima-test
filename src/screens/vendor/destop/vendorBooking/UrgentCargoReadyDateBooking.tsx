@@ -49,25 +49,12 @@ export const UrgentDataTableForPo = ({ timelineData, onRefresh }: UrgentDataTabl
 
     // Filter urgent purchase orders
     const filterUrgentPurchaseOrders = useCallback((data: any[]) => {
-        // const urgentPOs: ActivePurchaseOrder[] = [];
-        
-        // data.forEach(timeline => {
-        //     if (timeline._id === "withinLast16Days") {
-        //         timeline.allItems.forEach(group => {
-        //             group.items.forEach(po => {
-        //                 if (po.po_status === "approved") {
-        //                     urgentPOs.push(po);
-        //                 }
-        //             });
-        //         });
-        //     }
-        // });
+      
         return data
                     .find((entry: any) => entry._id === 'olderThan16Days')
                     ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
                     ?.items || [];
 
-        // return urgentPOs;
     }, []);
 
     // Transform and set purchase orders

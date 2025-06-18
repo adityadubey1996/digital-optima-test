@@ -33,9 +33,10 @@ interface TimelineData {
 
 interface PendingDataTableForPoProps {
     timelineData: TimelineData[];
+    onRefresh?: () => Promise<void>;
 }
 
-export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoProps) => {
+export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTableForPoProps) => {
     const { theme } = useTheme()
     const { selectedDate } = useShipDate()
     const { userId, userRole } = useAuth()
@@ -46,21 +47,12 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
 
     // Filter pending purchase orders from olderThan16Days
     const filterPendingPurchaseOrders = useCallback((data: TimelineData[]) => {
-        const pendingPOs: ActivePurchaseOrder[] = [];
-        
-        data.forEach(timeline => {
-            if (timeline._id === "olderThan16Days") {
-                timeline.allItems.forEach(group => {
-                    group.items.forEach(po => {
-                        if (po.po_status === "approved") {
-                            pendingPOs.push(po);
-                        }
-                    });
-                });
-            }
-        });
+        return data
+                    .find((entry: any) => entry._id === 'withinLast16Days')
+                    ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
+                    ?.items || [];
 
-        return pendingPOs;
+       
     }, []);
 
     // Transform and set purchase orders
@@ -108,40 +100,13 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
             );
             toast.success(bookingResponse.message);
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "olderThan16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "booked",
-                                        dateBooked: data.cargoReadyDate,
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const pendingPOs = filterPendingPurchaseOrders(updatedTimelineData);
-            const transformedOrders = pendingPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
+            if (onRefresh) {
+                await onRefresh();
+            }
             
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+           
+
+           
         } catch (err) {
             console.error('Error booking cargo:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
@@ -159,39 +124,10 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "olderThan16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "rejected",
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const pendingPOs = filterPendingPurchaseOrders(updatedTimelineData);
-            const transformedOrders = pendingPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
-            
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');

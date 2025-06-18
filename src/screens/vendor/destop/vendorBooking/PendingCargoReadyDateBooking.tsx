@@ -47,19 +47,7 @@ export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTa
 
     // Filter pending purchase orders from olderThan16Days
     const filterPendingPurchaseOrders = useCallback((data: any[]) => {
-        const pendingPOs: ActivePurchaseOrder[] = [];
-        
-        data.forEach(timeline => {
-            if (timeline._id === "olderThan16Days") {
-                timeline.allItems.forEach((group: any) => {
-                    group.items.forEach((po: any) => {
-                        if (po.po_status === "approved") {
-                            pendingPOs.push(po);
-                        }
-                    });
-                });
-            }
-        });
+      
 
                    return data
                     .find((entry: any) => entry._id === 'withinLast16Days')
@@ -142,39 +130,7 @@ export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTa
                 await onRefresh();
             }
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "olderThan16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "rejected",
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const pendingPOs = filterPendingPurchaseOrders(updatedTimelineData);
-            const transformedOrders = pendingPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
-            
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+           
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');

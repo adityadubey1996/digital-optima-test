@@ -3,11 +3,10 @@ import DataChart from "@/components/desktop/dataChart"
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
 import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
-import { approvePurchaseOrder, bookCargoPurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
+import { bookCargoPurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
 import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
-import { getPendingOrders } from '@/utils/timelineDataUtils';
 import { format } from 'date-fns';
 
 interface ActionData {
