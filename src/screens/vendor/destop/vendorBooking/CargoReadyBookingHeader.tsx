@@ -16,6 +16,7 @@ import { useShipDate } from "@/context/ShipDateContext"
 import { useBookingWindow } from "@/hooks/useBookingWindow"
 import { ActivePurchaseOrder } from "@/types/purchaseOrder"
 import { toast } from "react-hot-toast"
+type StatusType = "error" | "success" | "warning";
 
 interface TimelineData {
     _id: string;
@@ -56,6 +57,9 @@ export default function OrderHeader({
     onRejectClickFromCalender
 }: OrderHeaderProps) {
     const { theme } = useTheme()
+    const { timeLineData,refreshTimelineData } = useShipDate()
+    const [statusCards, setStatusCards] = useState([]);
+    const [EnableView, setEnableView] = useState(false)
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
@@ -104,6 +108,54 @@ export default function OrderHeader({
             setSelectedDateForParent?.(singleDate)
         }
     }, [singleDate])
+
+    useEffect(() => {
+        if (timeLineData) {
+            let Data: any = timeLineData;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+        
+
+           const cards :any =  [
+                {
+                    value: goodToGo,
+                    status: "success" as const,
+                    title: "Booked",
+                    subtitle: "CFS Deliveries",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as const,
+                    title: "Pending",
+                    subtitle: "CFS Booking",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as const,
+                    title: "Urgent",
+                    subtitle: "CFS Booking",
+                    additionalInfo: '',
+                    widthError: "300px",
+                },
+            ]
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
 
     const {
         backgroundColor = "#E8EEFF",
@@ -192,30 +244,10 @@ export default function OrderHeader({
                     width: '60%',
                 }}
             >
-                <StatusDashboard cards={[
-                    {
-                        value: 12,
-                        status: "success" as const,
-                        title: "Booked",
-                        subtitle: "CFS Deliveries",
-                        width: "300px",
-                    },
-                    {
-                        value: 4,
-                        status: "warning" as const,
-                        title: "Pending",
-                        subtitle: "CFS Booking",
-                        width: "300px",
-                    },
-                    {
-                        value: 4,
-                        status: "error" as const,
-                        title: "Urgent",
-                        subtitle: "CFS Booking",
-                        additionalInfo: '',
-                        widthError: "300px",
-                    },
-                ]} />
+                <StatusDashboard 
+                cards={statusCards}
+              
+                 />
             </div>
         </div>
     )

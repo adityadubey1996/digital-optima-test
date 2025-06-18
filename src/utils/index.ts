@@ -32,6 +32,9 @@ function generateSKULabels(data: any) {
   return [...nonNumericLabels, ...numericLabels, 'Status'];
 }
 
+// Export timeline data utilities
+export * from './timelineDataUtils';
+
 module.exports = {
   generateSKULabels
 }; 

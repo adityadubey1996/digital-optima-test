@@ -38,6 +38,7 @@ export interface ActivePurchaseOrder {
     dateOrder: string;
     dateApprove: string | null;
     datePlanned: string;
+    dateBooked?: string;
     amountUntaxed: number;
     amountTax: number;
     amountTotal: number;

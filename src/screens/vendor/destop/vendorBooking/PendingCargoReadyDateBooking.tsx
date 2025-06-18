@@ -33,9 +33,10 @@ interface TimelineData {
 
 interface PendingDataTableForPoProps {
     timelineData: TimelineData[];
+    onRefresh?: () => Promise<void>;
 }
 
-export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoProps) => {
+export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTableForPoProps) => {
     const { theme } = useTheme()
     const { selectedDate } = useShipDate()
     const { userId, userRole } = useAuth()
@@ -45,13 +46,13 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([])
 
     // Filter pending purchase orders from olderThan16Days
-    const filterPendingPurchaseOrders = useCallback((data: TimelineData[]) => {
+    const filterPendingPurchaseOrders = useCallback((data: any[]) => {
         const pendingPOs: ActivePurchaseOrder[] = [];
         
         data.forEach(timeline => {
             if (timeline._id === "olderThan16Days") {
-                timeline.allItems.forEach(group => {
-                    group.items.forEach(po => {
+                timeline.allItems.forEach((group: any) => {
+                    group.items.forEach((po: any) => {
                         if (po.po_status === "approved") {
                             pendingPOs.push(po);
                         }
@@ -60,7 +61,12 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
             }
         });
 
-        return pendingPOs;
+                   return data
+                    .find((entry: any) => entry._id === 'withinLast16Days')
+                    ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
+                    ?.items || [];
+
+      
     }, []);
 
     // Transform and set purchase orders
@@ -101,54 +107,26 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
             };
 
             const bookingResponse = await bookCargoPurchaseOrder(
-                data.odooId,
+                data.id,
                 bookingPayload,
                 userId,
                 userRole
             );
             toast.success(bookingResponse.message);
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "olderThan16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "booked",
-                                        dateBooked: data.cargoReadyDate,
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const pendingPOs = filterPendingPurchaseOrders(updatedTimelineData);
-            const transformedOrders = pendingPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
             
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+            
         } catch (err) {
             console.error('Error booking cargo:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, selectedDate, timelineData, filterPendingPurchaseOrders]);
+    }, [userId, userRole, selectedDate, timelineData, filterPendingPurchaseOrders, onRefresh]);
 
     // Handle reject action from DataChart
     const handleReject = useCallback(async (data: ActionData) => {
@@ -158,6 +136,11 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
+            
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
             
             // Update the timeline data locally
             const updatedTimelineData = timelineData.map(timeline => {
@@ -198,7 +181,7 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, timelineData, filterPendingPurchaseOrders]);
+    }, [userId, userRole, timelineData, filterPendingPurchaseOrders, onRefresh]);
 
     // Handle selection change
     const handleSelectionChange = useCallback((selected: TransformedPurchaseOrder[]) => {
@@ -234,7 +217,6 @@ export const PendingDataTableForPo = ({ timelineData }: PendingDataTableForPoPro
 
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
-         
             <DataChart 
                 columns={columns}
                 data={transformedData}
