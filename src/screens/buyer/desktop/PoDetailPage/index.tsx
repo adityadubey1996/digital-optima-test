@@ -244,12 +244,12 @@ export default function Home() {
 
         <section className="mb-8">
           <VendorHeader
-            vendor="Vendor Name"
-            brand="Rubi"
-            shipByDate="4 Mar 25"
-            cargoReadyDate="26 Feb 25"
-            portOfLoading="CN-SHA"
-            destination="AU-MEL"
+            vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
+            brand={data && data.length && data[0].brand ? data[0].brand : "-"}
+            shipByDate={data && data.length && data[0]?.shipByDate ? data[0].shipByDate : "-"}
+            cargoReadyDate={data && data.length && data[0]?.cargoReadyDate ? data[0].cargoReadyDate : "-"}
+            portOfLoading={data && data.length && data[0]?.origin ? data[0].origin : "-"}
+            destination={data && data.length && data[0]?.destination ? data[0].destination : "-"}
             fontSize={{
               label: theme.fonts.web.venderDetialsPage.infoHeader.size, // 14px
               value: theme.fonts.web.venderDetialsPage.infoDescription.size, // 18px
@@ -280,7 +280,7 @@ export default function Home() {
                 className="w-20 h-20 object-contain"
               />
             }
-            title="SKU Change Request"
+            title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : data && data.length && (data[0]?.approvalStatus ==='cancelled' || data[0]?.approvalStatus ==='rejected') ? "Cancelled/Rejected PO" : ""}
             subtitle="SKU units are derived from the uploaded PO"
             showSeeMore={false}
             onSeeMoreClick={() => console.log("See More clicked")}
@@ -295,14 +295,14 @@ export default function Home() {
             <>
               <DataTableForPo
                 totalData={totalData}
-                showTotals={true}
+                showTotals={false}
                 showActions={false}
                 selectable={false}
                 data={data}
                 columns={previewColumns}
                 height="auto"
               />
-              {isPendingApprovalPO && <AcceptRejectButton onApprove={() => setShowAcceptModel(true)} onReject={() => setShowRejectModel(true)}/>}
+              {data && data.length && data[0]?.approvalStatus ==='pending_approval' && <AcceptRejectButton onApprove={() => setShowAcceptModel(true)} onReject={() => setShowRejectModel(true)}/>}
             </>
           )}
         </section>
