@@ -16,39 +16,158 @@ import { useNavigate } from "react-router-dom"
 import DocumentListPro from '@/components/ui/documentListNew'
 import VendorOptions from '@/components/desktop/vendorOptions'
 import { DataTableForPo } from './CargoReadyDateBooking'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useShipDate } from "@/context/ShipDateContext"
 import { useAuth } from "@/context/AuthContext"
 import { PurchaseOrderTimeline } from '@/api/purchaseOrders'
 import { format } from 'date-fns'
 import { UrgentDataTableForPo } from "./UrgentCargoReadyDateBooking"
 import { PendingDataTableForPo } from "./PendingCargoReadyDateBooking"
+import moment from "moment"
+import FullPageSpinner from "@/components/ui/FullPageSpinner"
+import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'
+import { usePackingList } from '@/hooks/usePackingList'
+
+type StatusType = "error" | "success" | "warning";
+
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
+
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const { selectedDate } = useShipDate()
-    const { userId } = useAuth()
-    const [timelineData, setTimelineData] = useState<any>(null)
+    const { selectedDate , timeLineData ,updateTheTimeLineValue, refreshTimelineData} = useShipDate()
+    const [EnableView, setEnableView] = useState(false)
+    const [statusCards, setStatusCards] = useState([]);
+
+    const { userId, isLoading: isAuthLoading } = useAuth();
+
+    const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
+    const [pendingApprovalPOs, setPendingApprovalPOs] = useState([]);
+
+    const initialFilters = useMemo(() => ({
+        vendorId: userId || undefined,
+        limit: 20
+    }), [userId]);
+    const {
+        data: purchaseOrders,
+        loading,
+        error,
+        refresh
+    } = usePurchaseOrders({
+        section: 'active_purchase_orders',
+        initialFilters
+    });
+
+    const transformPoByStatusData = (data: any) => {
+        const POSTATUS: Record<POStatusType, string> = {
+            pending_approval: 'Pending',
+            rejected: 'Rejected',
+            approved: 'Approved'
+        }
+        return data?.map((item: any) => {
+            let formattedDate = "-";
+            try {
+                if (item.datePlanned) {
+                    // Try date-fns first
+                    try {
+                        formattedDate = format(new Date(item.datePlanned), 'dd MMM yy');
+                    } catch (dateFnsError) {
+                        // If date-fns fails, try moment
+                        formattedDate = moment(item.datePlanned).format('DD MMM YY');
+                    }
+                }
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                formattedDate = "-";
+            }
+
+            return {
+                id: item.odooId,
+                poNumber: item.odooId || "-",
+                brand: item.brand || "-",
+                shipByDate: formattedDate,
+                changeRequest: item.description || "-",
+                status: POSTATUS[item.po_status as keyof typeof POSTATUS] || '-',
+                action: "Send Reminder",
+            };
+        });
+    }
+
 
     useEffect(() => {
-        const fetchTimelineData = async () => {
-            try {
-                const response = await PurchaseOrderTimeline({
-                    "givenDate": selectedDate
+        setEnableView(false)
+       
+        refreshTimelineData();
+
+        if (!isAuthLoading && userId) {
+            refresh();
+            getPurchaseOrdersByStatus(userId, "pending_approval")
+                .then(data => {
+                    // Assuming the data returned by getPoByStatus is in the format expected by PurchaseOrderTableExample
+                    setPendingApprovalPOs(transformPoByStatusData(data));
+                })
+                .catch(err => {
+                    console.error("Failed to fetch pending approval POs:", err);
                 });
-                setTimelineData(response?.data);
-            } catch (error) {
-                console.error('Error fetching timeline data:', error);
-            }
-        };
-
-        if (userId) {
-            fetchTimelineData();
         }
-    }, [userId, selectedDate]);
+    }, [isAuthLoading, userId, selectedDate, refresh, getPurchaseOrdersByStatus]);
 
-    console.log('timelineData', timelineData)
+    useEffect(() => {
+        if (timeLineData) {
+            let Data: any = timeLineData;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
+
+    console.log('timelineData', timeLineData)
+
+    if (isAuthLoading) {
+        return <FullPageSpinner message="Loading authentication..." />;
+    }
+
+    if (!userId) {
+        return <div className="p-4 text-center text-red-500">Authentication required</div>;
+    }
 
     return (
         <DashboardLayout headerName={'Cargo Ready Date Booking'}>
@@ -115,7 +234,7 @@ export default function Home() {
                     />
 
                     <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
-                        <DataTableForPo timelineData={timelineData}/>
+                        <DataTableForPo timelineData={timeLineData} onRefresh={refreshTimelineData}/>
                     </div>
                 </div>
             </section>
@@ -133,7 +252,7 @@ export default function Home() {
                         colorTheme={theme.colors.redHeaderText}
                     />
                    
-                    <UrgentDataTableForPo timelineData={timelineData} />
+                    <UrgentDataTableForPo timelineData={timeLineData} onRefresh={refreshTimelineData} />
                 </div>
             </section>
 
@@ -148,7 +267,7 @@ export default function Home() {
                         headerTextStyle={{ color: theme.colors.yellowHeaderText }}
                         colorTheme={theme.colors.yellowHeaderText}
                     />
-                    <PendingDataTableForPo timelineData={timelineData} />
+                    <PendingDataTableForPo timelineData={timeLineData} onRefresh={refreshTimelineData} />
                 </div>
             </section>
             <section className="mb-2">

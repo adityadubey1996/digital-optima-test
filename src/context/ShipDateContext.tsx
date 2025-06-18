@@ -1,5 +1,7 @@
 import React, { createContext, useState, useContext, ReactNode, useMemo } from "react";
 import { format, parseISO, addDays, isBefore } from 'date-fns';
+import { PurchaseOrderTimeline } from '@/api/purchaseOrders';
+import moment from 'moment';
 
 export interface ShipByDateFilters {
     startDate?: string;
@@ -18,6 +20,7 @@ type ShipDateContextType = {
         endDate: string;
     };
     updateTheTimeLineValue: (newDate: any) => void;
+    refreshTimelineData: () => Promise<void>;
     formatShipByDate: (date: string | Date, formatString?: string) => string;
     getDateRangeFilter: (filters: ShipByDateFilters) => Record<string, string>;
 };
@@ -38,6 +41,23 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
             
         }))
         setTimelineData(transformedData);
+    };
+
+    const refreshTimelineData = async () => {
+        try {
+            const isoDate = moment.utc(selectedDate)
+                .add(1, 'day')
+                .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+                .toISOString();
+
+            const response = await PurchaseOrderTimeline({
+                "givenDate": isoDate
+            });
+            
+            updateTheTimeLineValue(response?.data);
+        } catch (error) {
+            console.error('Error refreshing timeline data:', error);
+        }
     };
 
     const updateShipByDate = (newDate: Date) => {
@@ -88,6 +108,7 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
                 timeLineData,
                 setSelectedDate,
                 updateTheTimeLineValue,
+                refreshTimelineData,
                 updateShipByDate,
                 getDateRange,
                 formatShipByDate,

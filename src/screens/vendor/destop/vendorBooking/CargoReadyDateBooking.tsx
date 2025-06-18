@@ -32,7 +32,7 @@ interface ActionData {
     cargoReadyDate?: Date;
 }
 
-export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] }) => {
+export const DataTableForPo = ({ timelineData, onRefresh }: { timelineData: TimelineData[], onRefresh?: () => Promise<void> }) => {
     const { theme } = useTheme()
     const { selectedDate, setSelectedDate } = useShipDate()
     const [cargoReadyDate, setCargoReadyDate] = useState<Date | undefined>()
@@ -94,6 +94,11 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
             );
             toast.success(bookingResponse.message);
             
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
+            
             // Refresh the list after successful booking
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
             const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
@@ -113,7 +118,7 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, selectedDate]);
+    }, [userId, userRole, selectedDate, onRefresh]);
 
     // Handle reject action from DataChart
     const handleReject = useCallback(async (data: ActionData) => {
@@ -124,6 +129,11 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
+            
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');
@@ -182,6 +192,12 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
             }
             
             toast.success('Successfully booked cargo for selected purchase orders');
+            
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
+            
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
             const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
@@ -201,7 +217,7 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, selectedRows, selectedDate]);
+    }, [userId, userRole, selectedRows, selectedDate, cargoReadyDate, onRefresh]);
 
     // Handle bulk reject action
     const handleBulkReject = useCallback(async () => {
@@ -221,6 +237,12 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
             }
             
             toast.success('Successfully rejected selected purchase orders');
+            
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
+            
             // Refresh the list
             const formattedDate = format(new Date(selectedDate), 'yyyy-MM-dd')
             const response = await getAllAcceptedOrders(userRole, userId, {
@@ -239,7 +261,7 @@ export const DataTableForPo = ({ timelineData }: { timelineData: TimelineData[] 
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, selectedRows, selectedDate]);
+    }, [userId, userRole, selectedRows, selectedDate, onRefresh]);
 
     // Handle selection change
     const handleSelectionChange = useCallback((selected: TransformedPurchaseOrder[]) => {

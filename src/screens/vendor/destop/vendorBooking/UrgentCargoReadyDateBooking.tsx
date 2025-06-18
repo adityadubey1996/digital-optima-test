@@ -34,9 +34,10 @@ interface TimelineData {
 
 interface UrgentDataTableForPoProps {
     timelineData: TimelineData[];
+    onRefresh?: () => Promise<void>;
 }
 
-export const UrgentDataTableForPo = ({ timelineData }: UrgentDataTableForPoProps) => {
+export const UrgentDataTableForPo = ({ timelineData, onRefresh }: UrgentDataTableForPoProps) => {
     const { theme } = useTheme()
     const { selectedDate } = useShipDate()
     const [cargoReadyDate, setCargoReadyDate] = useState<Date | undefined>()
@@ -47,22 +48,26 @@ export const UrgentDataTableForPo = ({ timelineData }: UrgentDataTableForPoProps
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([])
 
     // Filter urgent purchase orders
-    const filterUrgentPurchaseOrders = useCallback((data: TimelineData[]) => {
-        const urgentPOs: ActivePurchaseOrder[] = [];
+    const filterUrgentPurchaseOrders = useCallback((data: any[]) => {
+        // const urgentPOs: ActivePurchaseOrder[] = [];
         
-        data.forEach(timeline => {
-            if (timeline._id === "withinLast16Days") {
-                timeline.allItems.forEach(group => {
-                    group.items.forEach(po => {
-                        if (po.po_status === "approved") {
-                            urgentPOs.push(po);
-                        }
-                    });
-                });
-            }
-        });
+        // data.forEach(timeline => {
+        //     if (timeline._id === "withinLast16Days") {
+        //         timeline.allItems.forEach(group => {
+        //             group.items.forEach(po => {
+        //                 if (po.po_status === "approved") {
+        //                     urgentPOs.push(po);
+        //                 }
+        //             });
+        //         });
+        //     }
+        // });
+        return data
+                    .find((entry: any) => entry._id === 'olderThan16Days')
+                    ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
+                    ?.items || [];
 
-        return urgentPOs;
+        // return urgentPOs;
     }, []);
 
     // Transform and set purchase orders
@@ -103,54 +108,26 @@ export const UrgentDataTableForPo = ({ timelineData }: UrgentDataTableForPoProps
             };
 
             const bookingResponse = await bookCargoPurchaseOrder(
-                data.odooId,
+                data.id,
                 bookingPayload,
                 userId,
                 userRole
             );
             toast.success(bookingResponse.message);
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "withinLast16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "booked",
-                                        dateBooked: data.cargoReadyDate,
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const urgentPOs = filterUrgentPurchaseOrders(updatedTimelineData);
-            const transformedOrders = urgentPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
             
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+            
         } catch (err) {
             console.error('Error booking cargo:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, selectedDate, timelineData, filterUrgentPurchaseOrders]);
+    }, [userId, userRole, selectedDate, timelineData, filterUrgentPurchaseOrders, onRefresh]);
 
     // Handle reject action from DataChart
     const handleReject = useCallback(async (data: ActionData) => {
@@ -161,46 +138,19 @@ export const UrgentDataTableForPo = ({ timelineData }: UrgentDataTableForPoProps
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
             
-            // Update the timeline data locally
-            const updatedTimelineData = timelineData.map(timeline => {
-                if (timeline._id === "withinLast16Days") {
-                    return {
-                        ...timeline,
-                        allItems: timeline.allItems.map(group => ({
-                            ...group,
-                            items: group.items.map(po => {
-                                if (po.odooId === data.odooId) {
-                                    return {
-                                        ...po,
-                                        po_status: "rejected",
-                                        notes: data.comment
-                                    };
-                                }
-                                return po;
-                            })
-                        }))
-                    };
-                }
-                return timeline;
-            });
-
-            // Filter and transform the updated data
-            const urgentPOs = filterUrgentPurchaseOrders(updatedTimelineData);
-            const transformedOrders = urgentPOs.map((order: ActivePurchaseOrder) => ({
-                ...order,
-                key: order.id,
-                expanded: false,
-                status: order.status || 'pending'
-            })) as TransformedPurchaseOrder[];
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
             
-            setPurchaseOrders(transformPurchaseOrderData(transformedOrders));
+           
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');
         } finally {
             setLoading(false);
         }
-    }, [userId, userRole, timelineData, filterUrgentPurchaseOrders]);
+    }, [userId, userRole, timelineData, filterUrgentPurchaseOrders, onRefresh]);
 
     // Handle selection change
     const handleSelectionChange = useCallback((selected: TransformedPurchaseOrder[]) => {

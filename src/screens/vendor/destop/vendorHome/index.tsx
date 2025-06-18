@@ -51,12 +51,11 @@ interface POStatusItem {
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate();
-    // const [timeLineData, setTimelineData] = useState(null)
     const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
     const { formatShipByDate, updateShipByDate } = useShipDate()
-    const { timeLineData, updateTheTimeLineValue } = useShipDate()
+    const { timeLineData,refreshTimelineData } = useShipDate()
 
     const { userId, isLoading: isAuthLoading } = useAuth();
     const initialFilters = useMemo(() => ({
@@ -124,17 +123,7 @@ export default function Home() {
 
     useEffect(() => {
         setEnableView(false)
-        const isoDate = moment.utc(selectedDate)
-            .add(1, 'day')
-            .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
-            .toISOString();
-
-        PurchaseOrderTimeline({
-            "givenDate": isoDate
-        }).then(response => {
-            updateTheTimeLineValue(response?.data);
-            // getStatusCardValues();
-        });
+       refreshTimelineData();
 
         if (!isAuthLoading && userId) {
             refresh();
@@ -302,7 +291,7 @@ export default function Home() {
                                 colorTheme={theme.colors.redHeaderText}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                {(EnableView) ? <UrgentBookingTable timelineData={timeLineData} /> : null}
+                                {(EnableView) ? <UrgentBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData} /> : null}
                             </div>
                         </div>
                     </section>
@@ -317,7 +306,7 @@ export default function Home() {
                                 onSeeMoreClick={() => console.log('See More clicked')}
                             />
                             <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                                {(EnableView) ? <PendingBookingTable data={null} /> : null}
+                                {(EnableView) ? <PendingBookingTable data={null} onRefresh={refreshTimelineData} /> : null}
 
                             </div>
                         </div>

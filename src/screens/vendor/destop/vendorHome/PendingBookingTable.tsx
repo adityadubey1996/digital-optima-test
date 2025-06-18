@@ -3,24 +3,29 @@ import DataChart from "@/components/desktop/dataChart"
 import { useAuth } from '@/context/AuthContext';
 import FullPageSpinner from '@/components/ui/FullPageSpinner';
 import { TransformedPurchaseOrder } from '@/types/purchaseOrder';
-import { approvePurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
+import { approvePurchaseOrder, bookCargoPurchaseOrder, rejectPurchaseOrder } from '@/utils/purchaseOrderActions';
 import { toast } from 'sonner';
 import { transformPurchaseOrderData, getPurchaseOrderColumns } from '@/utils/purchaseOrderTableUtils';
 import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
+import { getPendingOrders } from '@/utils/timelineDataUtils';
+import { format } from 'date-fns';
 
 interface ActionData {
     id: string;
     comment: string;
     odooId: string;
+    cargoReadyDate?: Date;
 }
 
 interface PendingBookingTableProps {
     data: any;
+    onRefresh?: () => Promise<void>;
 }
 
-export default function PendingBookingTable({ data }: PendingBookingTableProps) {
+export default function PendingBookingTable({ data, onRefresh }: PendingBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(false);
+    const { selectedDate } = useShipDate()
     const [error, setError] = useState<Error | null>(null);
     const [selectedRows, setSelectedRows] = useState<TransformedPurchaseOrder[]>([]);
     const { userId, userRole } = useAuth();
@@ -36,7 +41,7 @@ export default function PendingBookingTable({ data }: PendingBookingTableProps) 
                     ?.allItems.find((groupItem: any) => groupItem.group === 'group1')
                     ?.items || [];
                     
-                
+                    // const pendingOrders = getPendingOrders(timeLineData);
                 const transformedOrders = transformPurchaseOrderData(pendingOrders);
             setPurchaseOrders(transformedOrders);
         } catch (err) {
@@ -48,15 +53,33 @@ export default function PendingBookingTable({ data }: PendingBookingTableProps) 
 
     // Handle approve action from DataChart
     const handleApprove = useCallback(async (data: ActionData) => {
-        if (!userId || !userRole) return;
+        if (!userId || !userRole || !selectedDate) return;
 
         try {
             setLoading(true);
-            const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
-            toast.success(response.message);
+            const bookingPayload = {
+                shipByDate: format(new Date(selectedDate), 'yyyy-MM-dd'),
+                dateBooked: format(data.cargoReadyDate || new Date(), 'yyyy-MM-dd'),
+                notes: data.comment
+            };
+
+            const bookingResponse = await bookCargoPurchaseOrder(
+                data.id,
+                bookingPayload,
+                userId,
+                userRole
+            );
+            toast.success(bookingResponse.message);
+            
+            // Call refresh callback to update timeline data
+            if (onRefresh) {
+                await onRefresh();
+            }
+            
+            
         } catch (err) {
-            console.error('Error approving PO:', err);
-            toast.error(err instanceof Error ? err.message : 'Failed to approve purchase order');
+            console.error('Error booking cargo:', err);
+            toast.error(err instanceof Error ? err.message : 'Failed to book cargo');
         } finally {
             setLoading(false);
         }

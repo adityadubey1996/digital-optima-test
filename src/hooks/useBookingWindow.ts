@@ -1,151 +1,95 @@
+
+
 import { useState, useEffect } from 'react';
-import { startOfDay, addDays, isBefore, isAfter, isSunday } from 'date-fns';
+import {
+  startOfDay, addDays, isBefore, isAfter, isSunday, differenceInCalendarDays
+} from 'date-fns';
 
 interface BookingWindowConfig {
-    minDaysBeforeShipDate: number;
-    maxDaysBeforeShipDate: number;
+  minDaysBeforeShipDate: number;
+  maxDaysBeforeShipDate: number;
 }
+const LOOK_AHEAD_DAYS = 90;  
 
-// Default values that can be overridden by API
 const DEFAULT_BOOKING_WINDOW: BookingWindowConfig = {
-    minDaysBeforeShipDate: 11, // -11 days
-    maxDaysBeforeShipDate: 6,  // -6 days
+  minDaysBeforeShipDate: 12, // –11 days
+  maxDaysBeforeShipDate: 6   // –6 days
 };
 
 export const useBookingWindow = () => {
-    const [bookingWindow, setBookingWindow] = useState<BookingWindowConfig>(DEFAULT_BOOKING_WINDOW);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
+  const [bookingWindow, setBookingWindow] =
+    useState<BookingWindowConfig>(DEFAULT_BOOKING_WINDOW);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
-    // This function can be used to fetch booking window config from API
-    const fetchBookingWindowConfig = async () => {
-        try {
-            setIsLoading(true);
-            // TODO: Replace with actual API call
-            // const response = await api.getBookingWindowConfig();
-            // setBookingWindow(response.data);
-            
-            // For now, using default values
-            setBookingWindow(DEFAULT_BOOKING_WINDOW);
-        } catch (err) {
-            setError(err instanceof Error ? err : new Error('Failed to fetch booking window config'));
-        } finally {
-            setIsLoading(false);
-        }
-    };
+  /* ---------- 1️⃣ helper that produces ONE final window ---------- */
+  const resolveWindow = (shipByDate: Date) => {
+    const baseStart = addDays(shipByDate, -bookingWindow.minDaysBeforeShipDate);
+    const baseEnd   = addDays(shipByDate, -bookingWindow.maxDaysBeforeShipDate);
 
-    // Calculate available dates based on ship-by-date
-    const getAvailableDates = (shipByDate: Date): Date[] => {
-        const availableDates: Date[] = [];
-        const today = startOfDay(new Date()); // Start from beginning of current day
-        const maxDate = addDays(today, 30); // Look ahead 30 days
+    // Count Sundays inside the original window
+    let sundayCount = 0;
+    for (let d = baseStart; !isAfter(d, baseEnd); d = addDays(d, 1)) {
+      if (isSunday(d)) sundayCount += 1;
+    }
 
-        // Calculate the valid date range for booking
-        const minBookingDate = addDays(shipByDate, -bookingWindow.minDaysBeforeShipDate);
-        const maxBookingDate = addDays(shipByDate, -bookingWindow.maxDaysBeforeShipDate);
+    // Extend backwards by that many days
+    let start = addDays(baseStart, -sundayCount);
 
-        // First, get all dates within the booking window
-        const datesInWindow: Date[] = [];
-        for (let i = 0; i < 30; i++) {
-            const currentDate = addDays(today, i);
-            
-            // Skip if the date is before today or after maxDate
-            if (isBefore(currentDate, today) || isAfter(currentDate, maxDate)) {
-                continue;
-            }
+    // If the new start is still a Sunday, keep stepping back
+    while (isSunday(start)) start = addDays(start, -1);
 
-            // Check if the date falls within the booking window
-            if (!isBefore(currentDate, minBookingDate) && !isAfter(currentDate, maxBookingDate)) {
-                datesInWindow.push(currentDate);
-            }
-        }
+    return { start, end: baseEnd };
+  };
 
-        // Count Sundays in the window
-        const sundaysInWindow = datesInWindow.filter(date => isSunday(date)).length;
+  /* ---------- 2️⃣ available & blocked based on that window ---------- */
+  const buildCalendars = (shipByDate: Date) => {
+    const { start, end } = resolveWindow(shipByDate);
+    const today = startOfDay(new Date());
+    const horizonEnd = addDays(today, LOOK_AHEAD_DAYS);          // hard 30-day look-ahead
+    const available: Date[] = [];
+    const blocked  : Date[] = [];
 
-        // If we have Sundays, extend the window backward
-        if (sundaysInWindow > 0) {
-            const firstDateInWindow = datesInWindow[0];
-            for (let i = 1; i <= sundaysInWindow; i++) {
-                const extraDate = addDays(firstDateInWindow, -i);
-                if (!isSunday(extraDate)) {
-                    datesInWindow.unshift(extraDate);
-                }
-            }
-        }
+    for (let d = today; !isAfter(d, horizonEnd); d = addDays(d, 1)) {
+      const withinWindow = !isBefore(d, start) && !isAfter(d, end);
 
-        // Add all non-Sunday dates to available dates
-        datesInWindow.forEach(date => {
-            if (!isSunday(date)) {
-                availableDates.push(date);
-            }
-        });
+      if (!isSunday(d) && withinWindow) {
+        available.push(d);
+      } else {
+        blocked.push(d);             // every other day is blocked
+      }
+    }
 
-        return availableDates;
-    };
+    return { available, blocked };
+  };
 
-    // Calculate blocked dates based on ship-by-date
-    const getBlockedDates = (shipByDate: Date): Date[] => {
-        const blockedDates: Date[] = [];
-        const today = startOfDay(new Date()); // Start from beginning of current day
-        const maxDate = addDays(today, 30); // Look ahead 30 days
+  /* ---------- public helpers ---------- */
+  const getAvailableDates = (shipByDate: Date) =>
+    buildCalendars(shipByDate).available;
 
-        // Calculate the valid date range for booking
-        const minBookingDate = addDays(shipByDate, -bookingWindow.minDaysBeforeShipDate);
-        const maxBookingDate = addDays(shipByDate, -bookingWindow.maxDaysBeforeShipDate);
+  const getBlockedDates = (shipByDate: Date) =>
+    buildCalendars(shipByDate).blocked;
 
-        // First, get all dates within the booking window
-        const datesInWindow: Date[] = [];
-        for (let i = 0; i < 30; i++) {
-            const currentDate = addDays(today, i);
-            
-            // Skip if the date is before today or after maxDate
-            if (isBefore(currentDate, today) || isAfter(currentDate, maxDate)) {
-                continue;
-            }
+  /* ---------- (unchanged) config fetch ---------- */
+  const fetchBookingWindowConfig = async () => {
+    try {
+      setIsLoading(true);
+      // TODO fetch real config
+      setBookingWindow(DEFAULT_BOOKING_WINDOW);
+    } catch (err) {
+      setError(err instanceof Error ? err
+        : new Error('Failed to fetch booking window config'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-            // Check if the date falls within the booking window
-            if (!isBefore(currentDate, minBookingDate) && !isAfter(currentDate, maxBookingDate)) {
-                datesInWindow.push(currentDate);
-            }
-        }
-
-        // Count Sundays in the window
-        const sundaysInWindow = datesInWindow.filter(date => isSunday(date)).length;
-
-        // Calculate the extended min date if we have Sundays
-        let extendedMinDate = minBookingDate;
-        if (sundaysInWindow > 0) {
-            const firstDateInWindow = datesInWindow[0];
-            extendedMinDate = addDays(firstDateInWindow, -sundaysInWindow);
-        }
-
-        // Generate dates for the next 30 days
-        for (let i = 0; i < 30; i++) {
-            const currentDate = addDays(today, i);
-            
-            // Skip if the date is before today or after maxDate
-            if (isBefore(currentDate, today) || isAfter(currentDate, maxDate)) {
-                continue;
-            }
-
-            // Block Sundays and dates outside the extended booking window
-            if (isSunday(currentDate) || 
-                isBefore(currentDate, extendedMinDate) || 
-                isAfter(currentDate, maxBookingDate)) {
-                blockedDates.push(currentDate);
-            }
-        }
-
-        return blockedDates;
-    };
-
-    return {
-        bookingWindow,
-        isLoading,
-        error,
-        fetchBookingWindowConfig,
-        getAvailableDates,
-        getBlockedDates
-    };
-}; 
+  return {
+    bookingWindow,
+    isLoading,
+    error,
+    fetchBookingWindowConfig,
+    getAvailableDates,
+    getBlockedDates
+  };
+};

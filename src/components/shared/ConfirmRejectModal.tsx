@@ -58,6 +58,7 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
     const { theme } = useTheme()
     const [comment, setComment] = React.useState(initialComment)
+    const [error, setError] = React.useState<string>("")
 
     // Sync internal comment state if initialComment changes externally
     React.useEffect(() => {
@@ -69,6 +70,7 @@ export function ConfirmModal({
     const handleChange = (open: boolean) => {
         if (!open) {
             onClose()
+            setError("") // Clear error when modal is closed
         }
     }
 
@@ -77,8 +79,12 @@ export function ConfirmModal({
     const headingFontSize = useResponsiveSize(16, 22)
 
     const handleConfirm = () => {
+        if (!comment.trim()) {
+            setError("Please enter a comment before proceeding")
+            return
+        }
+        setError("")
         onConfirm(comment)
-       
     }
 
     return (
@@ -115,15 +121,22 @@ export function ConfirmModal({
                         id="confirm-comments"
                         placeholder="Please share the reason for this request"
                         value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        className="mt-1"
+                        onChange={(e) => {
+                            setComment(e.target.value)
+                            if (error) setError("") // Clear error when user starts typing
+                        }}
+                        className={`mt-1 ${error ? 'border-red-500' : ''}`}
                         style={{ fontSize: `${baseFontSize}px` }}
                     />
+                    {error && (
+                        <p className="mt-1 text-sm text-red-500" style={{ fontSize: `${baseFontSize - 2}px` }}>
+                            {error}
+                        </p>
+                    )}
                 </div>
 
                 {/* Footer Actions */}
                 <DialogFooter className="mt-4">
-
                     <Button
                         variant={confirmVariant}
                         size="desktop"
@@ -132,8 +145,6 @@ export function ConfirmModal({
                     >
                         {confirmLabel}
                     </Button>
-
-
                 </DialogFooter>
             </DialogContent>
         </Dialog>
