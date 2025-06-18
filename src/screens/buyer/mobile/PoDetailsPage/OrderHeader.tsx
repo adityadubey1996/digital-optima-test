@@ -1,6 +1,9 @@
 interface OrderHeaderProps {
-    totalPoQuantity: string | number | null,
-    totalPackedQuantity: string | number | null,
+    poNumber?: string | number | null,
+    shipByDate?: string | number | null,
+    shipper?: string | number | null,
+    buyer?: string | number | null,
+    brand?: string | number | null,
     styles?: {
         backgroundColor?: string
         textColor?: string
@@ -11,32 +14,44 @@ interface OrderHeaderProps {
     },
 }
 
-export default function OrderHeader({ totalPackedQuantity, totalPoQuantity}: OrderHeaderProps) {
+export default function OrderHeader({ poNumber = '-', shipByDate = '-', buyer = '-', brand = '-', shipper = '-'}: OrderHeaderProps) {
 
     return (
 
-        <div>
+        <div className="p-6" style={{paddingTop: 0, paddingBottom: 0}}>
             <div
                 style={{
                     backgroundColor: "#D0D7FF",
                     color: "#1E1E1E",
                     fontSize: `${16}px`,
-                    fontWeight: 700,
                     padding: "12px",
                     borderRadius: "8px",
                     position: "relative",
-                    display: 'flex',
-                    justifyContent: 'center'
+                    // display: 'flex',
+                    // justifyContent: 'center'
                 }}
             >
                 {/* Left Section */}
                 <div style={{ display: "flex", flexDirection: "row", gap: "16px", flexWrap: 'wrap', justifyContent: 'space-between' }}>
 
-                    <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
-                        <p>PO Quantity : {totalPackedQuantity}</p>
+                    <div style={{ display: "flex", flexDirection: "row", gap: "8px", fontWeight: 700, }}>
+                        <p>PO : {poNumber}</p>
                     </div>
                     <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
-                        <p>Vendor Quantity: {totalPoQuantity}</p>
+                        <p>Ship-by-Date: <span style={{fontWeight: 700,}}>{shipByDate}</span></p>
+                    </div>
+
+                </div>
+                <div style={{ display: "flex", flexDirection: "row", gap: "16px", flexWrap: 'wrap', justifyContent: 'space-between', fontSize: `${12}px`, }}>
+
+                    <div style={{ display: "flex", flexDirection: "row", gap: "8px" }}>
+                        <p>Shipper : {shipper}</p>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
+                        <p>Buyer: {buyer}</p>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "row", gap: "8px", }}>
+                        <p>Brand: {brand}</p>
                     </div>
 
                 </div>
