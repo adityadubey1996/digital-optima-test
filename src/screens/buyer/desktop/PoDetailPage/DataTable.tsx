@@ -26,12 +26,13 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
                 buyer={name || "-"}
                 brand={data && data.length && data[0].brand ? data[0].brand : "-"}
                 productName={data && data.length && data[0]?.name ? data[0].name : "-"}
+                vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
+                shipByDate={data && data.length && data[0]?.shipByDate ? data[0].shipByDate : "-"}
                 color="Navy"
 
                 colors={["Navy", "Black", "White", "Red"]}
                 orderDetails={orderDetails}
                 onAction={() => console.log("Action clicked")}
-                ActionButtonText={`Action Required, Approve Quantity Variation`}
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
                     textColor: "#1E1E1E",

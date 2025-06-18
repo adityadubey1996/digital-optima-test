@@ -13,7 +13,7 @@ export default function AcceptRejectButton({ onApprove, onReject} : ActionButton
     const baseFontSize = 16
     const headingFontSize = 16
     return (
-        <div style={{ display: 'flex', justifyContent: "flex-start", gap: '25px', alignItems: "center", flexDirection: "row", height: 'fit-content', padding: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: "center", gap: '25px', alignItems: "center", flexDirection: "row", height: 'fit-content', padding: '1rem' }}>
             <div style={{ paddingBottom: '1rem' }}>
                 <Button
                     onClick={onApprove}
