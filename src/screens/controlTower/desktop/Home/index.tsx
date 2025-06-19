@@ -33,11 +33,10 @@ type StatusType = "error" | "success" | "warning";
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const [timeLineData, setTimelineData] = useState(null)
     const { selectedDate, setSelectedDate } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
-    const { formatShipByDate, updateShipByDate } = useShipDate()
+    const { formatShipByDate, updateShipByDate, refreshTimelineData, timeLineData } = useShipDate()
     const { userId, isLoading: isAuthLoading } = useAuth();
 
     useEffect(() => {
@@ -91,12 +90,7 @@ export default function Home() {
     useEffect(() => {
         setEnableView(false)
         //  if (timeLineData) return;
-        PurchaseOrderTimeline({
-            "givenDate": selectedDate
-        }).then(response => {
-            setTimelineData(response?.data);
-            // getStatusCardValues();
-        });
+      refreshTimelineData();
 
       
     }, [isAuthLoading, userId, selectedDate]);
@@ -179,7 +173,7 @@ export default function Home() {
                         />
                         <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                             {/* <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton /> */}
-                            <UrgentBookingTable timelineData={timeLineData} />
+                            <UrgentBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
 
                         </div>
 
@@ -202,7 +196,7 @@ export default function Home() {
                         />
                         <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
                             {/* <DataChart height="400px" actionFlag={"send_reminder_with_shipping_information"} showDownloadButton /> */}
-                            <PendingBookingTable timelineData={timeLineData} />
+                            <PendingBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
 
                         </div>
 

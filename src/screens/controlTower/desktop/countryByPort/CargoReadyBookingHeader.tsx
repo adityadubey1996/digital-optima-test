@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
@@ -10,8 +10,15 @@ import StatusDashboard from "@/components/desktop/statusCardContainer"
 import { Calendar } from "@/components/ui/calendar"
 import { useTheme } from "@/context/ThemeContext"
 import { format } from "date-fns"
+
+type StatusType = "error" | "success" | "warning";
+
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
 interface OrderHeaderProps {
     poNumber: string
+    calendarDate: Date
+    setCalendarDate: (date: Date) => void
+    timelineDataForCalenderSelected: any
     buyer?: string
     brand?: string
     productName: string
@@ -38,6 +45,9 @@ interface OrderHeaderProps {
 }
 
 export default function OrderHeader({
+    calendarDate,
+    setCalendarDate,
+    timelineDataForCalenderSelected,
     poNumber,
     buyer,
     brand,
@@ -51,8 +61,9 @@ export default function OrderHeader({
 }: OrderHeaderProps) {
     const { theme } = useTheme()
     const [selectedColor, setSelectedColor] = useState(color)
+    const [statusCards, setStatusCards] = useState([]);
+    const [EnableView, setEnableView] = useState(false)
     const fontSize = useResponsiveSize(14, 16)
-    const [singleDate, setSingleDate] = useState<Date | undefined>()
     const availableDates = [
         new Date(2025, 1, 10),
         new Date(2025, 1, 11),
@@ -86,6 +97,53 @@ export default function OrderHeader({
         actionButtonTextColor = "#1E1E1E",
     } = styles
 
+    useEffect(() => {
+        if (timelineDataForCalenderSelected) {
+            console.log("timelineDataForCalenderSelected", timelineDataForCalenderSelected)
+            let Data: any = timelineDataForCalenderSelected;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "CFS Deliveries",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "CFS Booking",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "CFS Booking",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timelineDataForCalenderSelected[1], EnableView, statusCards)
+
+        }
+    }, [timelineDataForCalenderSelected])
+
     return (
         <div
             style={{
@@ -118,10 +176,10 @@ export default function OrderHeader({
 
                         <Calendar
                             mode="single"
-                            selected={singleDate}
+                            selected={calendarDate}
                             onSelect={(val: any) => {
                                 if (val instanceof Date) {
-                                    setSingleDate(val)
+                                    setCalendarDate(val)
                                 }
                             }}
                             blockedDates={blockedDates}
@@ -139,7 +197,7 @@ export default function OrderHeader({
                         <>
                             <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
 
-                                {singleDate ? format(singleDate, "dd MMM yy") : "None"}
+                                {calendarDate ? format(calendarDate, "dd MMM yy") : "None"}
                             </p>
                             <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
                         </>
@@ -160,7 +218,7 @@ export default function OrderHeader({
 
                 }}
             >
-                <StatusDashboard />
+                {calendarDate ? (EnableView ? <StatusDashboard cards={statusCards} /> : "Loading...") : "Select a date"}
             </div >
             {/* Left Section */}
 

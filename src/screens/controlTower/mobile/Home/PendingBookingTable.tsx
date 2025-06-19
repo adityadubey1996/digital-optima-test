@@ -15,9 +15,10 @@ interface ActionData {
 
 interface PendingBookingTableProps {
     timelineData: any;
+    onRefresh: () => void;
 }
 
-export default function PendingBookingTable({ timelineData }: PendingBookingTableProps) {
+export default function PendingBookingTable({ timelineData , onRefresh}: PendingBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
@@ -30,8 +31,8 @@ export default function PendingBookingTable({ timelineData }: PendingBookingTabl
                 // Filter for withinLast16Days and po_status is imported
                 const pendingOrders = timelineData
                     .find((data: any) => data._id === 'withinLast16Days')
-                    ?.allItems?.[0]?.items
-                    .filter((po: any) => po.po_status === 'imported') || [];
+                    ?.allItems?.find((groupItem: any) => groupItem.group === 'group1')?.items|| [];
+
                 
                 const transformedOrders = transformPurchaseOrderData(pendingOrders);
             setPurchaseOrders(transformedOrders);
@@ -50,6 +51,9 @@ export default function PendingBookingTable({ timelineData }: PendingBookingTabl
             setLoading(true);
             const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
             toast.success(response.message);
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error approving PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to approve purchase order');
@@ -66,7 +70,10 @@ export default function PendingBookingTable({ timelineData }: PendingBookingTabl
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
-        } catch (err) {
+            if (onRefresh) {
+                await onRefresh();
+            }
+            } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');
         } finally {

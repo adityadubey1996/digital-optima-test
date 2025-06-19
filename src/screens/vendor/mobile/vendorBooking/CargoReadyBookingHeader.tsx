@@ -58,6 +58,10 @@ export default function OrderHeader({
 }: OrderHeaderProps) {
     const { theme } = useTheme()
     const fontSize = useResponsiveSize(14, 16)
+    const { fetchTimelineData, setIsoDate } = useShipDate()
+    const [statusCards, setStatusCards] = useState([]);
+    const [EnableView, setEnableView] = useState(false)
+    const [timeLineData, setTimeLineData] = useState<any>(null)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
     const [isDateConfirmed, setIsDateConfirmed] = useState(false)
     const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
@@ -98,12 +102,67 @@ export default function OrderHeader({
         onRejectClickFromCalender?.()
     }
 
-
+    useEffect(() => {
+        if (singleDate) {
+            const isoDate = setIsoDate(singleDate);
+            fetchTimelineData(isoDate).then((data) => {
+                setTimeLineData(data);
+            });
+        }
+    }, [singleDate]);
     useEffect(() => {
         if (singleDate) {
             setSelectedDateForParent?.(singleDate)
         }
     }, [singleDate])
+
+    useEffect(() => {
+        if (timeLineData) {
+            let Data: any = timeLineData;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+        
+
+           const cards :any =  [
+                {
+                    value: goodToGo,
+                    status: "success" as const,
+                    title: "Booked",
+                    subtitle: "CFS Deliveries",
+                    width: "170px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as const,
+                    title: "Pending",
+                    subtitle: "CFS Booking",
+                    width: "170px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as const,
+                    title: "Urgent",
+                    subtitle: "CFS Booking",
+                    additionalInfo: '',
+                    widthError: "362px",
+                },
+            ]
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
     const {
         backgroundColor = "#E8EEFF",
         textColor = "#1E1E1E",
@@ -142,30 +201,12 @@ export default function OrderHeader({
 
                 }}
             >
-                <StatusDashboard cards={[
-                    {
-                        value: 12,
-                        status: "success",
-                        title: "Booked",
-                        subtitle: "CFS Shipment",
-                        width: "170px",
-                    },
-                    {
-                        value: 14,
-                        status: "warning",
-                        title: "Pending",
-                        subtitle: "CFS Shipment",
-                        width: "170px",
-                    },
-                    {
-                        value: 4,
-                        status: "error",
-                        title: "Urgent",
-                        subtitle: "CFS Shipment",
-                        additionalInfo: "20 PO's at risk Need Action",
-                        widthError: "362px",
-                    },
-                ]} />
+               
+               {statusCards && statusCards.length > 0 ?  <StatusDashboard 
+                cards={statusCards}
+              
+                 />
+                 : singleDate ? "Loading..." : "Select a date"}
             </div >
             {/* Left Section */}
             <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>

@@ -25,16 +25,19 @@ import { useEffect, useState } from "react";
 import { useShipDate } from "@/context/ShipDateContext";
 import UrgentBookingTable from "./UrgentBookingTable";
 import PendingBookingTable from "./PendingBookingTable";
+import { useAuth } from "@/context/AuthContext";
+import FullPageSpinner from "@/components/ui/FullPageSpinner";
 
 
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const [timeLineData, setTimelineData] = useState(null)
-    const { selectedDate, setSelectedDate } = useShipDate()
+    const { selectedDate, setSelectedDate, timeLineData, refreshTimelineData } = useShipDate()
     const [EnableView, setEnableView] = useState(false)
     const [statusCards, setStatusCards] = useState([]);
+    const { userId, isLoading: isAuthLoading } = useAuth();
+
 
     type StatusType = "error" | "success" | "warning";
 
@@ -165,6 +168,25 @@ text-align : center;
         },
     ]
 
+    useEffect(() => {
+        setEnableView(false)
+        //  if (timeLineData) return;
+      refreshTimelineData();
+
+      
+    }, [isAuthLoading, userId, selectedDate]);
+
+
+
+
+    if (isAuthLoading) {
+        return <FullPageSpinner message="Loading authentication..." />;
+    }
+
+    if (!userId) {
+        return <div className="p-4 text-center text-red-500">Authentication required</div>;
+    }
+
 
     return (
         <DashboardLayout subtitle="Command Center Overview" title="Command Center">
@@ -195,7 +217,7 @@ text-align : center;
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                    <UrgentBookingTable timelineData={timeLineData} />
+                    <UrgentBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
 
                     </div>
 
@@ -220,7 +242,7 @@ text-align : center;
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                        <PendingBookingTable timelineData={timeLineData} />
+                        <PendingBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
 
                     </div>
 

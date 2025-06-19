@@ -57,16 +57,15 @@ export default function OrderHeader({
     onRejectClickFromCalender
 }: OrderHeaderProps) {
     const { theme } = useTheme()
-    const { timeLineData,refreshTimelineData } = useShipDate()
+    const [timeLineData, setTimeLineData] = useState<any>(null)
+    const { fetchTimelineData, selectedDate, setIsoDate } = useShipDate()
     const [statusCards, setStatusCards] = useState([]);
     const [EnableView, setEnableView] = useState(false)
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
     const [isDateConfirmed, setIsDateConfirmed] = useState(false)
-    const { selectedDate } = useShipDate()
     const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
-    console.log('selectedDate', selectedDate)
     // Calculate available and blocked dates based on ship-by-date
     const { availableDates, blockedDates } = useMemo(() => {
         if (!selectedDate) return { availableDates: [], blockedDates: [] };
@@ -157,6 +156,16 @@ export default function OrderHeader({
         }
     }, [timeLineData, EnableView]);
 
+    useEffect(() => {
+        if (singleDate) {
+            const isoDate = setIsoDate(singleDate);
+            fetchTimelineData(isoDate).then((data) => {
+                console.log("data from here", data)
+                setTimeLineData(data);
+            });
+        }
+    }, [singleDate]);
+
     const {
         backgroundColor = "#E8EEFF",
         textColor = "#1E1E1E",
@@ -244,10 +253,11 @@ export default function OrderHeader({
                     width: '60%',
                 }}
             >
-                <StatusDashboard 
+              {statusCards && statusCards.length > 0 ?  <StatusDashboard 
                 cards={statusCards}
               
                  />
+                 : singleDate ? "Loading..." : "Select a date"}
             </div>
         </div>
     )

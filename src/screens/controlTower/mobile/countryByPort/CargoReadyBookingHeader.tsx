@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
@@ -10,8 +10,14 @@ import StatusDashboard from "@/components/mobile/statusContainerMobile"
 import { Calendar } from "@/components/ui/calendar"
 import { useTheme } from "@/context/ThemeContext"
 import { format } from "date-fns"
+
+type StatusType = "error" | "success" | "warning";
+
 interface OrderHeaderProps {
     poNumber: string
+    calendarDate: Date
+    setCalendarDate: (date: Date) => void
+    timelineDataForCalenderSelected: any
     buyer?: string
     brand?: string
     productName: string
@@ -38,6 +44,9 @@ interface OrderHeaderProps {
 }
 
 export default function OrderHeader({
+    calendarDate,
+    setCalendarDate,
+    timelineDataForCalenderSelected,
     poNumber,
     buyer,
     brand,
@@ -50,6 +59,8 @@ export default function OrderHeader({
     ActionButtonText,
 }: OrderHeaderProps) {
     const { theme } = useTheme()
+    const [statusCards, setStatusCards] = useState([]);
+    const [EnableView, setEnableView] = useState(false)
     const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
     const [singleDate, setSingleDate] = useState<Date | undefined>()
@@ -86,6 +97,53 @@ export default function OrderHeader({
         actionButtonTextColor = "#1E1E1E",
     } = styles
 
+    useEffect(() => {
+        if (timelineDataForCalenderSelected) {
+            console.log("timelineDataForCalenderSelected", timelineDataForCalenderSelected)
+            let Data: any = timelineDataForCalenderSelected;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "CFS Deliveries",
+                    width: "170px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "CFS Booking",
+                    width: "170px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "CFS Booking",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "362px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timelineDataForCalenderSelected[1], EnableView, statusCards)
+
+        }
+    }, [timelineDataForCalenderSelected])
+
     return (
         <div
             style={{
@@ -115,7 +173,8 @@ export default function OrderHeader({
 
                 }}
             >
-                <StatusDashboard />
+                             {calendarDate ? (EnableView ? <StatusDashboard cards={statusCards} /> : "Loading...") : "Select a date"}
+
             </div >
             {/* Left Section */}
             <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
