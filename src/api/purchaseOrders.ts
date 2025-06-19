@@ -447,7 +447,7 @@ export const getDocumentCount = async (): Promise<DocumentCount> => {
 
 // Update document label status
 export const updateLabels = async (label: string, status: boolean, odooId: string | number): Promise<any> => {
-    const response = await axiosInstance.post(
+    const response = await axiosInstance.get(
         `${ENDPOINTS.updateLabels}?label=${encodeURIComponent(label)}&status=${status}&odooId=${odooId}`
     );
     return response.data;

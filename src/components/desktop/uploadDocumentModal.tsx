@@ -34,7 +34,7 @@ export function DocumentsDialogExample({
   open,
   setOpen,
   showDownloadButton = false,
-  poId = '6832b9f2c3dab88ea871358f',
+  poId = '13',
   setOpenedRow,
   name = 'XYZ'
 }: DocumentsDialogExampleProps) {

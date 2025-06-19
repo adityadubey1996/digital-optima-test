@@ -61,7 +61,7 @@ export default function OrderHeader({
   onAction,
   styles = {},
   ActionButtonText,
-  showActionButton = true,
+  showActionButton,
   showPo = true,
   showBrand = true,
   showBuyer = true,
