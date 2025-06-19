@@ -13,7 +13,7 @@ import ProgressChart from "@/components/ui/progressChart";
 import DataChart from "@/components/mobile/DataChartMobile";
 import { PurchaseOrderTimeline } from "@/api/purchaseOrders";
 import { ShipDateProvider, useShipDate } from "@/context/ShipDateContext";
-import { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 type StatusType = "error" | "success" | "warning";
 
 import CancelledPoList from "./CancelledPoList";
@@ -25,6 +25,7 @@ import moment from "moment";
 import SectionLoader from "@/components/ui/SectionLoader";
 import { useAuth } from "@/context/AuthContext";
 import { format } from 'date-fns'
+import { usePODocuments } from "@/hooks/usePODocuments";
 
 type POStatus = 'pending_approval' | 'cancelled' | 'rejected';
 
@@ -56,6 +57,18 @@ export default function Home() {
 
   const { theme } = useTheme();
   const navigate = useNavigate();
+
+  const { 
+          documentCount,
+          isLoadingDocumentCount,
+          fetchDocumentCount 
+      } = usePODocuments('')
+
+      useEffect(() => {
+        fetchDocumentCount()
+      }, [])
+
+
   useEffect(() => {
     if (timeLineData) {
       // console.log(timeLineData)
@@ -280,24 +293,29 @@ export default function Home() {
             showSeeMore
             onSeeMoreClick={() => console.log("See More clicked")}
           />
-
-          <DocumentListPro
+          {isLoadingDocumentCount ? (
+                <SectionLoader />
+            ) : (
+              <DocumentListPro
             documents={[
               {
                 title: "Commercial Invoice",
-                submissionDate: "19 Feb 2025",
+                submissionDate: "",
+                count: documentCount?.commercialInvoice || 0,
                 onDownload: () => console.log("Downloading Commercial Invoice"),
                 onView: () => console.log("Viewing Commercial Invoice"),
               },
               {
                 title: "Marks and Numbers",
                 submissionDate: "19 Feb 2025",
+                count: documentCount?.marks_Numbers || 0,
                 onDownload: () => console.log("Downloading Marks and Numbers"),
                 onView: () => console.log("Viewing Marks and Numbers"),
               },
               {
                 title: "Booking Confirmations",
                 submissionDate: "19 Feb 2025",
+                count: documentCount?.bookingConfirmations || 0,
                 onDownload: () =>
                   console.log("Downloading Booking Confirmations"),
                 onView: () => console.log("Viewing Booking Confirmations"),
@@ -336,6 +354,7 @@ export default function Home() {
               },
             }}
           />
+            )}
         </div>
       </section>
 

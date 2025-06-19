@@ -6,7 +6,9 @@ import {
     getPODocumentViewUrl,
     listPODocuments,
     DocumentMetadata,
-    getPODocumentDownload
+    getPODocumentDownload,
+    getDocumentCount,
+    DocumentCount
 } from '@/api/purchaseOrders';
 import axiosInstance from '@/api/axios';
 import ENDPOINTS from '@/api/endpoints';
@@ -20,12 +22,15 @@ interface UsePODocumentsReturn {
     isDownloading: boolean;
     isGettingViewUrl: boolean;
     error: Error | null;
+    documentCount: DocumentCount | null;
+    isLoadingDocumentCount: boolean;
 
     // Document operations
     uploadDocument: (purchaseOrderid: string, file: File, docType: PODocumentType) => Promise<void>;
     downloadDocument: (documentId: string) => Promise<void>;
     getViewUrl: (documentId: string) => Promise<string>;
     refreshDocuments: (purchaseOrderid: string) => Promise<void>;
+    fetchDocumentCount: () => Promise<void>;
 }
 
 // Maximum file size in bytes (25MB as per backend)
@@ -38,6 +43,8 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
     const [isDownloading, setIsDownloading] = useState(false);
     const [isGettingViewUrl, setIsGettingViewUrl] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+    const [documentCount, setDocumentCount] = useState<DocumentCount | null>(null);
+    const [isLoadingDocumentCount, setIsLoadingDocumentCount] = useState(false);
     const { userId, tenantId } = useAuth();
 
     // Validate file before upload
@@ -62,6 +69,22 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
             toast.error('Failed to fetch documents');
         } finally {
             setIsLoadingDocuments(false);
+        }
+    }, [poId]);
+
+    // Fetch document count for the purchase order
+    const fetchDocumentCount = useCallback(async () => {
+        try {
+            setIsLoadingDocumentCount(true);
+            setError(null);
+            const count = await getDocumentCount();
+            setDocumentCount(count);
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('Failed to fetch document count'));
+            toast.error('Failed to fetch document count');
+            setDocumentCount(null);
+        } finally {
+            setIsLoadingDocumentCount(false);
         }
     }, [poId]);
 
@@ -153,8 +176,9 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
     useEffect(() => {
         if (userId && poId) {
             fetchDocuments(poId);
+            fetchDocumentCount();
         }
-    }, [fetchDocuments, poId, userId]);
+    }, [fetchDocuments, fetchDocumentCount, poId, userId]);
 
     return {
         documents,
@@ -163,9 +187,12 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
         isDownloading,
         isGettingViewUrl,
         error,
+        documentCount,
+        isLoadingDocumentCount,
         uploadDocument,
         downloadDocument,
         getViewUrl,
-        refreshDocuments: fetchDocuments
+        refreshDocuments: fetchDocuments,
+        fetchDocumentCount
     };
 }; 
