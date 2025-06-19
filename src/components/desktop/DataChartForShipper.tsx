@@ -380,7 +380,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                     open={isDocumentListupload}
                     setOpen={setIsDocumentListupload}
                     showDownloadButton={showDownloadButton} 
-                    poId={openedRow.purchseOrderId || openedRow.id || openedRow._id}
+                    poId={openedRow.odooId}
                     setOpenedRow={setOpenedRow}
                     name={openedRow.name}
                 />
