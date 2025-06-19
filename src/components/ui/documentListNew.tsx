@@ -245,7 +245,7 @@ export default function DocumentList({
                                         color: mergedStyles.countColor,
                                     }}
                                 >
-                                    {doc.count || 85}
+                                    {doc.count || 0}
                                 </div>
                             )}
                         </div>

@@ -8,7 +8,8 @@ const ENDPOINTS = {
         upload: '/documents/upload',
         list: '/documents/purchase-order/:purchaseOrderId',
         download: '/documents/download/:documentId',
-        view: '/documents/url/:documentId'
+        view: '/documents/url/:documentId',
+        count: '/getDocumentCount'
     },
     // Packing list endpoints
     packingList: {
