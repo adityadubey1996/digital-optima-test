@@ -23,6 +23,8 @@ type ShipDateContextType = {
     refreshTimelineData: () => Promise<void>;
     formatShipByDate: (date: string | Date, formatString?: string) => string;
     getDateRangeFilter: (filters: ShipByDateFilters) => Record<string, string>;
+    setIsoDate: (isoDate: Date) => string;
+    fetchTimelineData: (isoDate: string) => Promise<any>;
 };
 
 const ShipDateContext = createContext<ShipDateContextType | undefined>(undefined);
@@ -43,18 +45,28 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
         setTimelineData(transformedData);
     };
 
+    const fetchTimelineData = async (isoDate: string) => {
+        const response = await PurchaseOrderTimeline({
+            "givenDate": isoDate
+        });
+      return response?.data;
+    }
+
+    const setIsoDate = (isoDate: Date) => {
+       return moment.utc(isoDate)
+       .add(1, 'day')
+       .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
+       .toISOString();
+    }
+
+
     const refreshTimelineData = async () => {
         try {
-            const isoDate = moment.utc(selectedDate)
-                .add(1, 'day')
-                .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
-                .toISOString();
+            const isoDate = setIsoDate(selectedDate);
 
-            const response = await PurchaseOrderTimeline({
-                "givenDate": isoDate
-            });
+            const response = await fetchTimelineData(isoDate);
             
-            updateTheTimeLineValue(response?.data);
+            updateTheTimeLineValue(response);
         } catch (error) {
             console.error('Error refreshing timeline data:', error);
         }
@@ -112,7 +124,10 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
                 updateShipByDate,
                 getDateRange,
                 formatShipByDate,
-                getDateRangeFilter
+                getDateRangeFilter,
+                setIsoDate,
+                fetchTimelineData,
+
             }}
         >
             {children}

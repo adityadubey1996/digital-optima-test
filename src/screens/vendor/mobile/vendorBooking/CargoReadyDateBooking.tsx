@@ -101,7 +101,6 @@ export const DataTableForPo = ({ showDetailedPackingList = false, timelineData }
             const ordersResponse = await getAllAcceptedOrders(userRole, userId, {
                 shipByDate: formattedDate
             })
-            console.log('ordersResponse from here', ordersResponse)
             const orders = ordersResponse?.data || []
             const transformedOrders = orders?.map((order: ActivePurchaseOrder) => ({
                 ...order,

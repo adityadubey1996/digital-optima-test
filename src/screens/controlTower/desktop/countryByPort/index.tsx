@@ -20,12 +20,25 @@ import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import OrderHeader from "./CargoReadyBookingHeader"
 import ExampleScrollableTable from '@/components/desktop/DataChartForShipper'
+import UrgentBookingTable from "./UrgentBookingTable"
+import PendingBookingTable from "./PendingBookingTable"
+import { useShipDate } from "@/context/ShipDateContext"
+import { useEffect, useState } from "react"
+import { useAuth } from "@/context/AuthContext"
+
+type StatusType = "error" | "success" | "warning";
+
+type POStatusType = 'pending_approval' | 'rejected' | 'approved';
 
 
 export default function Home() {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const orderDetails = {
+    const [statusCards, setStatusCards] = useState([]);
+    const [EnableView, setEnableView] = useState(false)
+    const [timelineDataForCalenderSelected, setTimelineDataForCalenderSelected] = useState<any>(null)
+    const [calendarDate, setCalendarDate] = useState<any>(null)
+    const orderDetails = {  
         totalPoQuantity: 1545,
         totalPackedQuantity: 1545,
         netWeight: 1545,
@@ -33,6 +46,73 @@ export default function Home() {
         cartonQuantity: 20,
         cartonMeasurement: 20,
     }
+    const { formatShipByDate, updateShipByDate,refreshTimelineData , timeLineData,  selectedDate, setIsoDate, fetchTimelineData} = useShipDate()
+    const { userId, isLoading: isAuthLoading } = useAuth();
+
+
+
+    useEffect(() => {
+      refreshTimelineData();
+
+      
+    }, [isAuthLoading, userId, selectedDate]);
+
+    useEffect(() => {
+
+        if (calendarDate) {
+            const isoDate = setIsoDate(calendarDate);
+            fetchTimelineData(isoDate).then((data) => {
+                setTimelineDataForCalenderSelected(data);
+            });
+        }
+    }, [calendarDate]);
+
+    useEffect(() => {
+        if (timeLineData) {
+            let Data: any = timeLineData;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
+
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
+    }, [timeLineData, EnableView]);
+    
     return (
         <DashboardLayout headerName={'Country by Port of Loading Status'}>
 
@@ -74,7 +154,7 @@ export default function Home() {
 
             </section>
             <section className="mb-2">
-                <StatusCardContainer />
+                <StatusCardContainer cards={statusCards} />
 
 
 
@@ -93,7 +173,8 @@ export default function Home() {
                         colorTheme={theme.colors.redHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" />
+                        <UrgentBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
+                        {/* <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" /> */}
 
                     </div>
 
@@ -115,7 +196,8 @@ export default function Home() {
                         colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" />
+                        <PendingBookingTable timelineData={timeLineData} onRefresh={refreshTimelineData}/>
+                        {/* <DataChart height="400px" actionFlag="send_reminder_with_shipping_information" /> */}
 
                     </div>
 
@@ -149,6 +231,9 @@ export default function Home() {
             </section>
             <section>
                 <OrderHeader
+                    calendarDate={calendarDate}
+                    setCalendarDate={setCalendarDate}
+                    timelineDataForCalenderSelected={timelineDataForCalenderSelected}
                     poNumber="2846395275"
                     buyer="Sample Buyer"
                     brand="Sample Brand"

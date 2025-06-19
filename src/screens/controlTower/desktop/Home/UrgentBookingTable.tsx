@@ -15,9 +15,10 @@ interface ActionData {
 
 interface UrgentBookingTableProps {
     timelineData: any;
+    onRefresh: () => void;
 }
 
-export default function UrgentBookingTable({ timelineData }: UrgentBookingTableProps) {
+export default function UrgentBookingTable({ timelineData , onRefresh}: UrgentBookingTableProps) {
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
@@ -30,8 +31,7 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
                 // Filter for olderThan16Days and po_status is imported
                 const urgentOrders = timelineData
                     .find((data: any) => data._id === 'olderThan16Days')
-                    ?.allItems?.[0]?.items
-                    .filter((po: any) => po.po_status === 'imported') || [];
+                    ?.allItems?.find((groupItem: any) => groupItem.group === 'group1')?.items|| [];
                 
                 const transformedOrders = transformPurchaseOrderData(urgentOrders);
             setPurchaseOrders(transformedOrders);
@@ -50,6 +50,9 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
             setLoading(true);
             const response = await approvePurchaseOrder(data.odooId, data.comment, userId, userRole);
             toast.success(response.message);
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error approving PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to approve purchase order');
@@ -66,6 +69,9 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
             setLoading(true);
             const response = await rejectPurchaseOrder(data.id, data.comment, userId, userRole);
             toast.success(response.message);
+            if (onRefresh) {
+                await onRefresh();
+            }
         } catch (err) {
             console.error('Error rejecting PO:', err);
             toast.error(err instanceof Error ? err.message : 'Failed to reject purchase order');
@@ -100,7 +106,7 @@ export default function UrgentBookingTable({ timelineData }: UrgentBookingTableP
             <DataChart
                 columns={columns}
                 data={transformedData}
-                actionFlag="ship_by_date_booking"
+                actionFlag="send_reminder_with_shipping_information"
                 fixedColumns={[]}
                 isLoading={loading}
                 onSelectionChange={handleSelectionChange}
