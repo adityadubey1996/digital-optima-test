@@ -428,4 +428,19 @@ export const getUnimportedPurchaseOrders = async (filters?: {
         console.error('Error fetching unimported purchase orders:', error);
         throw new Error('Failed to fetch unimported purchase orders');
     }
+};
+
+// Get document count for a purchase order
+export interface DocumentCount {
+    bookingConfirmations: number;
+    commercialInvoice: number;
+    marks_Numbers: number;
+}
+
+export const getDocumentCount = async (): Promise<DocumentCount> => {
+    const response = await axiosInstance.get(
+        ENDPOINTS.files.count
+    );
+    // Response: { success: true, data: [ { ... } ] }
+    return response.data.data[0];
 }; 
