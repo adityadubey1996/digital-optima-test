@@ -11,6 +11,7 @@ const ENDPOINTS = {
         view: '/documents/url/:documentId',
         count: '/getDocumentCount'
     },
+    updateLabels: '/updateLabes',
     // Packing list endpoints
     packingList: {
         get: '/purchaseData',
