@@ -29,7 +29,7 @@ interface DocumentsStatus {
     bookingConfirm: boolean
 }
 
-interface POData {
+export interface POData {
     ssccLabel: string
     poNumber: string
     brand: string

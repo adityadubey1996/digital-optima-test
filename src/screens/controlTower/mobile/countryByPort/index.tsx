@@ -17,7 +17,7 @@ import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import Vector from "@/assets/Vector.svg"
 import Hazard from "@/assets/fluent_approvals-app-24-filled.svg"
 import OrderHeader from "./CargoReadyBookingHeader"
-import ExampleScrollableTable from '@/components/desktop/DataChartForShipper'
+import ExampleScrollableTable, { POData } from '@/components/desktop/DataChartForShipper'
 
 import PurchaseOrderTableExample from '../../../vendor/mobile/vendorHome/ChangeRequestPendingApproval'
 import { useEffect, useState } from "react"
@@ -119,6 +119,70 @@ export default function Home() {
             });
         }
     }, [calendarDate]);
+
+    const [tableData, setTableData] = useState<POData[]>([
+            {
+                ssccLabel: "SSCC-001",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "AU-MEL",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: true, bookingConfirm: false },
+            },
+            {
+                ssccLabel: "SSCC-002",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "SG-SIN",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+            },
+            {
+                ssccLabel: "SSCC-002",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "SG-SIN",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+            },
+            {
+                ssccLabel: "SSCC-002",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "SG-SIN",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+            },
+            {
+                ssccLabel: "SSCC-002",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "SG-SIN",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+            },
+            {
+                ssccLabel: "SSCC-002",
+                poNumber: "2846395275",
+                brand: "Brand",
+                shipByDate: "4 Mar 2025",
+                mode: "Sea",
+                pod: "SG-SIN",
+                totalQuantity: 5678,
+                documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+            },
+            // ... more rows ...
+        ])
 
 
     return (
@@ -263,7 +327,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={false}
+                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={false} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
@@ -289,7 +353,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
+                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
@@ -315,7 +379,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true}
+                        <ExampleScrollableTable showDocuments={true} showDocumentsSubcolumns={true} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 

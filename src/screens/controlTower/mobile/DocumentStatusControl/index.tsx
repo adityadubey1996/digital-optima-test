@@ -21,7 +21,8 @@ import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import DocumentHeader from "@/components/mobile/sectionHeaderMobile"
 import Building from "@assets/boxes_with_labels.svg"
 import VendorHeader from '../../../../components/mobile/VendorDetails'
-import ExampleScrollableTable from '@/components/desktop/DataChartForShipper'
+import ExampleScrollableTable, { POData } from '@/components/desktop/DataChartForShipper'
+import { useState } from "react";
 
 
 
@@ -192,7 +193,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"ship_by_date_booking"}
+                        <ExampleScrollableTable showDocumentsSubcolumns={true} showDocuments={true} actionFlag={"ship_by_date_booking"} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
