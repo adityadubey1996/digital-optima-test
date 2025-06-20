@@ -8,7 +8,8 @@ import {
     DocumentMetadata,
     getPODocumentDownload,
     getDocumentCount,
-    DocumentCount
+    DocumentCount,
+    updateLabels
 } from '@/api/purchaseOrders';
 import axiosInstance from '@/api/axios';
 import ENDPOINTS from '@/api/endpoints';
@@ -31,6 +32,7 @@ interface UsePODocumentsReturn {
     getViewUrl: (documentId: string) => Promise<string>;
     refreshDocuments: (purchaseOrderid: string) => Promise<void>;
     fetchDocumentCount: () => Promise<void>;
+    updateLabel: (label: PODocumentType, status: boolean, odooId: string | number) => Promise<any>;
 }
 
 // Maximum file size in bytes (25MB as per backend)
@@ -98,6 +100,7 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
             const uploadToast = toast.loading('Uploading PDF document...');
             
             await uploadPODocument(purchaseOrderid, docType, file, tenantId);
+            await updateLabel(docType, true, purchaseOrderid)
             
             toast.success('PDF document uploaded successfully', {
                 id: uploadToast
@@ -173,6 +176,26 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
         }
     }, []);
 
+    // Update document label status
+    const updateLabel = useCallback(async (label: PODocumentType, status: boolean, odooId: string | number) => {
+        // Map PODocumentType to API label
+        const labelMap: Record<PODocumentType, string> = {
+            COMMERCIAL_INVOICE: 'commercialInvoice',
+            MARKS_AND_NUMBERS: 'marks_Numbers',
+            BOOKING_CONFIRMATION: 'bookingConfirmations',
+        };
+        const apiLabel = labelMap[label];
+        try {
+            const result = await updateLabels(apiLabel, status, odooId);
+            toast.success('Label updated successfully');
+            return result;
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('Failed to update label'));
+            toast.error('Failed to update label');
+            throw err;
+        }
+    }, []);
+
     useEffect(() => {
         if (userId && poId) {
             fetchDocuments(poId);
@@ -193,6 +216,7 @@ export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
         downloadDocument,
         getViewUrl,
         refreshDocuments: fetchDocuments,
-        fetchDocumentCount
+        fetchDocumentCount,
+        updateLabel
     };
 }; 

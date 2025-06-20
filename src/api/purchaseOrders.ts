@@ -443,4 +443,23 @@ export const getDocumentCount = async (): Promise<DocumentCount> => {
     );
     // Response: { success: true, data: [ { ... } ] }
     return response.data.data[0];
+};
+
+// Update document label status
+export const updateLabels = async (label: string, status: boolean, odooId: string | number): Promise<any> => {
+    const response = await axiosInstance.get(
+        `${ENDPOINTS.updateLabels}?label=${encodeURIComponent(label)}&status=${status}&odooId=${odooId}`
+    );
+    return response.data;
+};
+
+// Get overall logistic data for a given date
+export const getOverallData = async (givenDate: string): Promise<any> => {
+    try {
+        const response = await axiosInstance.post(ENDPOINTS.logisticsGetOverallData, { givenDate });
+        return response.data.data;
+    } catch (error) {
+        console.error('Error fetching overall logistic data:', error);
+        throw new Error('Failed to fetch overall logistic data');
+    }
 }; 

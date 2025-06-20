@@ -29,6 +29,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
                 vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
                 shipByDate={data && data.length && data[0]?.shipByDate ? data[0].shipByDate : "-"}
                 color="Navy"
+                showActionButton={data && data.length && data[0]?.approvalStatus ==='pending_approval'}
 
                 colors={["Navy", "Black", "White", "Red"]}
                 orderDetails={orderDetails}

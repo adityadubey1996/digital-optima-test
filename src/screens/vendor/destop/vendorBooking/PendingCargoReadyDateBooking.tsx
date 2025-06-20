@@ -34,9 +34,10 @@ interface TimelineData {
 interface PendingDataTableForPoProps {
     timelineData: TimelineData[];
     onRefresh?: () => Promise<void>;
+    selectable?: boolean;
 }
 
-export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTableForPoProps) => {
+export const PendingDataTableForPo = ({ timelineData, onRefresh, selectable }: PendingDataTableForPoProps) => {
     const { theme } = useTheme()
     const { selectedDate } = useShipDate()
     const { userId, userRole } = useAuth()
@@ -182,6 +183,7 @@ export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTa
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                selectable={selectable}
             />
         </div>
     )

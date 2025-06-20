@@ -271,7 +271,7 @@ export default function Home() {
               position: "relative",
             }}
           >
-            <div
+            {data && data.length && data[0]?.approvalStatus ==='pending_approval' && <div
               style={{
                 display: "flex",
                 justifyContent: "center",
@@ -314,7 +314,7 @@ export default function Home() {
                 </div>
                 {`Action Required: Approve Quantity Variation`}
               </Button>
-            </div>
+            </div>}
             <DocumentHeader
               Icon={
                 <img
@@ -323,7 +323,7 @@ export default function Home() {
                   className="w-10 h-10 object-contain"
                 />
               }
-              title="SKU Change Request"
+              title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : "Cancelled/Rejected PO"}
               subtitle="SKU units are derived from the uploaded PO"
               showSeeMore={false}
               onSeeMoreClick={() => console.log("See More clicked")}
@@ -347,7 +347,7 @@ export default function Home() {
                   data={data}
                   columns={previewColumns}
                   height="auto"
-                  isPendingApprovalPO={isPendingApprovalPO}
+                  isPendingApprovalPO={data && data.length && data[0]?.approvalStatus ==='pending_approval'}
                   onApprove={() => setShowAcceptModel(true)} 
                   onReject={() => setShowRejectModel(true)}
                 />

@@ -29,7 +29,7 @@ interface DocumentsStatus {
     bookingConfirm: boolean
 }
 
-interface POData {
+export interface POData {
     ssccLabel: string
     poNumber: string
     brand: string
@@ -52,76 +52,76 @@ interface POData {
 }
 
 /** Example parent component that uses the multi‐row “Documents” header. */
-export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubcolumns = false, showDocuments = false, actionFlag = 'ship_by_date_booking', showTotals = false, showDownloadButton }: {
-    showDocumentsSubcolumns: boolean, showDocuments: boolean, actionFlag?: string, showTotals?: boolean, showDownloadButton?: boolean
+export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubcolumns = false, showDocuments = false, actionFlag = 'ship_by_date_booking', showTotals = false, showDownloadButton, tableData, setTableData, refreshData, selectable }: {
+    showDocumentsSubcolumns: boolean, showDocuments: boolean, actionFlag?: string, showTotals?: boolean, showDownloadButton?: boolean, tableData: any, setTableData: (ars: any) => void, refreshData?: () => void, selectable: boolean
 }) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
 
     // Example data
-    const [tableData, setTableData] = useState<POData[]>([
-        {
-            ssccLabel: "SSCC-001",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "AU-MEL",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: true, bookingConfirm: false },
-        },
-        {
-            ssccLabel: "SSCC-002",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "SG-SIN",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
-        },
-        {
-            ssccLabel: "SSCC-002",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "SG-SIN",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
-        },
-        {
-            ssccLabel: "SSCC-002",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "SG-SIN",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
-        },
-        {
-            ssccLabel: "SSCC-002",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "SG-SIN",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
-        },
-        {
-            ssccLabel: "SSCC-002",
-            poNumber: "2846395275",
-            brand: "Brand",
-            shipByDate: "4 Mar 2025",
-            mode: "Sea",
-            pod: "SG-SIN",
-            totalQuantity: 5678,
-            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
-        },
-        // ... more rows ...
-    ])
+    // const [tableData, setTableData] = useState<POData[]>([
+    //     {
+    //         ssccLabel: "SSCC-001",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "AU-MEL",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: true, bookingConfirm: false },
+    //     },
+    //     {
+    //         ssccLabel: "SSCC-002",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "SG-SIN",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+    //     },
+    //     {
+    //         ssccLabel: "SSCC-002",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "SG-SIN",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+    //     },
+    //     {
+    //         ssccLabel: "SSCC-002",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "SG-SIN",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+    //     },
+    //     {
+    //         ssccLabel: "SSCC-002",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "SG-SIN",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+    //     },
+    //     {
+    //         ssccLabel: "SSCC-002",
+    //         poNumber: "2846395275",
+    //         brand: "Brand",
+    //         shipByDate: "4 Mar 2025",
+    //         mode: "Sea",
+    //         pod: "SG-SIN",
+    //         totalQuantity: 5678,
+    //         documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+    //     },
+    //     // ... more rows ...
+    // ])
 
     // Example “selection” & “modal” states
     const [selectedRows, setSelectedRows] = useState<any[]>([])
@@ -140,8 +140,8 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
 
     // Called when a row is updated
     const handleRowChange = (updatedRow: POData) => {
-        setTableData((prev) =>
-            prev.map((row) => (row.ssccLabel === updatedRow.ssccLabel ? updatedRow : row))
+        setTableData((prev: any) =>
+            prev.map((row: any) => (row.ssccLabel === updatedRow.ssccLabel ? updatedRow : row))
         )
     }
 
@@ -278,6 +278,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                 // Pass the new prop "showDocumentsSubcolumns" => true
                 showDocumentsSubcolumns={showDocumentsSubcolumns}
                 showDocuments={showDocuments}
+                selectable={selectable}
                 tableStyles={{
                     headerFontSize: `${headerFontSize}px`,
                     headerFontWeight: "600",
@@ -378,11 +379,14 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
             {isDocumentListupload && (
                 <DocumentsDialogExample
                     open={isDocumentListupload}
-                    setOpen={setIsDocumentListupload}
+                    setOpen={(v) => {
+                        setIsDocumentListupload(v);
+                        if(refreshData) refreshData()
+                    }}
                     showDownloadButton={showDownloadButton} 
-                    poId={openedRow.purchseOrderId || openedRow.id || openedRow._id}
+                    poId={openedRow.odooId}
                     setOpenedRow={setOpenedRow}
-                    name={openedRow.name}
+                    name={openedRow.odooId}
                 />
             )}
 
@@ -403,7 +407,10 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
             {uploadPackinglistModal && (
                 <UploadPackingListModal
                     open={uploadPackinglistModal}
-                    setOpen={setUploadPackinglistModal}
+                    setOpen={(v) => {
+                        setUploadPackinglistModal(v);
+                        if(refreshData) refreshData()
+                    }}
                     poId={openedRow.odooId}
                     setOpenRow={setOpenedRow}
                 />

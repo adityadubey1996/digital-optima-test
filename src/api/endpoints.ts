@@ -3,6 +3,7 @@ const ENDPOINTS = {
     tenants: '/tenants',
     purchaseOrders: '/purchase-orders',
     logistics: '/logistic/timeline',
+    logisticsGetOverallData: '/logistic/getOverallData',
     // Document endpoints
     files: {
         upload: '/documents/upload',
@@ -11,6 +12,7 @@ const ENDPOINTS = {
         view: '/documents/url/:documentId',
         count: '/getDocumentCount'
     },
+    updateLabels: '/updateLabes',
     // Packing list endpoints
     packingList: {
         get: '/purchaseData',

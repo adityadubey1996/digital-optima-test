@@ -362,7 +362,7 @@ export default function Home() {
                 className="w-10 h-10 object-contain"
               />
             }
-            title="Cancelled/declined POs"
+            title="Cancelled/Declined POs"
             subtitle="PO's declined by vendor"
             showSeeMore={false}
             onSeeMoreClick={() => console.log("See More clicked")}

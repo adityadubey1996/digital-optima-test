@@ -449,8 +449,8 @@ export default function ExampleScrollableTable({
                 <DocumentsDialogExample 
                     open={isDocumentListupload} 
                     setOpen={setIsDocumentListupload}
-                    poId={openedRow.id || openedRow._id}
-                    showDownloadButton={true}
+                    poId={openedRow.odooId}
+                    showDownloadButton={false}
                     setOpenedRow={setOpenedRow}
                     name={openedRow.name}
                 />

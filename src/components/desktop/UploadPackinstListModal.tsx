@@ -450,7 +450,7 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
+                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
                     />
                   </section>
                   <div
@@ -496,7 +496,7 @@ export function UploadPackingListModal({
                       height="auto"
                       showDetailedPackingList={true}
                       name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
+                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
                     />
                   </section>
                   <div
@@ -594,7 +594,7 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
+                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
                     />
                   </section>
                   <div
@@ -640,7 +640,7 @@ export function UploadPackingListModal({
                       height="auto"
                       showDetailedPackingList={true}
                       name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].orderRef ? data[0].orderRef : '-'}
+                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
                     />
                   </section>
                   <div

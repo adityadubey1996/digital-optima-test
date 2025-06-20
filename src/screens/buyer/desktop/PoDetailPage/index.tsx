@@ -280,7 +280,8 @@ export default function Home() {
                 className="w-20 h-20 object-contain"
               />
             }
-            title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : data && data.length && (data[0]?.approvalStatus ==='cancelled' || data[0]?.approvalStatus ==='rejected') ? "Cancelled/Rejected PO" : ""}
+            title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : "Cancelled/Rejected PO"}
+            // title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : data && data.length && (data[0]?.approvalStatus ==='cancelled' || data[0]?.approvalStatus ==='rejected') ? "Cancelled/Rejected PO" : ""}
             subtitle="SKU units are derived from the uploaded PO"
             showSeeMore={false}
             onSeeMoreClick={() => console.log("See More clicked")}

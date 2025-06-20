@@ -105,7 +105,7 @@ export default function DocumentList({
     // We won't use showIcons in this new version
     showIcons = false,
     showSubmittedText = true,
-    showDownloadButton = true,
+    showDownloadButton = false,
     isUploading = false,
     isDownloading = false
 }: DocumentListProps) {

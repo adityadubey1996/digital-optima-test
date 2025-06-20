@@ -68,7 +68,7 @@ export default function Home() {
         data: purchaseOrders,
         loading,
         error,
-        refresh
+        refresh,
     } = usePurchaseOrders({
         section: 'active_purchase_orders',
         initialFilters
@@ -259,6 +259,14 @@ export default function Home() {
                     <section className="mb-0">
                         {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
                     </section>
+
+                    {/* --- OVERALL DATA SECTION --- */}
+                    <section className="mb-8">
+                        <div className="w-full max-w-7xl mx-auto p-4">
+                            <h2 className="text-xl font-bold mb-2">Logistics Overview</h2>
+                        </div>
+                    </section>
+                    {/* --- END OVERALL DATA SECTION --- */}
 
                     {/* Tasks Section Placeholder */}
                     {<section className="mb-0">
