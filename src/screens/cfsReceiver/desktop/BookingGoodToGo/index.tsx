@@ -20,7 +20,8 @@ import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 import Building from "@assets/boxes_with_labels.svg"
 import VendorHeader from "./vendorDetials"
 import OrderHeader from "./CargoReadyBookingHeader"
-import ExampleScrollableTable from '@/components/desktop/DataChartForShipper'
+import ExampleScrollableTable, { POData } from '@/components/desktop/DataChartForShipper'
+import { useState } from "react"
 
 
 
@@ -36,6 +37,70 @@ export default function Home() {
         cartonQuantity: 20,
         cartonMeasurement: 20,
     }
+
+    const [tableData, setTableData] = useState<POData[]>([
+        {
+            ssccLabel: "SSCC-001",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "AU-MEL",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: true, bookingConfirm: false },
+        },
+        {
+            ssccLabel: "SSCC-002",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "SG-SIN",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+        },
+        {
+            ssccLabel: "SSCC-002",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "SG-SIN",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+        },
+        {
+            ssccLabel: "SSCC-002",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "SG-SIN",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+        },
+        {
+            ssccLabel: "SSCC-002",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "SG-SIN",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+        },
+        {
+            ssccLabel: "SSCC-002",
+            poNumber: "2846395275",
+            brand: "Brand",
+            shipByDate: "4 Mar 2025",
+            mode: "Sea",
+            pod: "SG-SIN",
+            totalQuantity: 5678,
+            documents: { commInvoice: true, marksNumbers: false, bookingConfirm: true },
+        },
+        // ... more rows ...
+    ])
 
 
     return (
@@ -126,7 +191,7 @@ export default function Home() {
                     // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'}
+                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
@@ -150,7 +215,7 @@ export default function Home() {
                     // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'}
+                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
@@ -174,7 +239,7 @@ export default function Home() {
                     // colorTheme={theme.colors.yellowHeaderText}
                     />
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'}
+                        <ExampleScrollableTable showDocuments={false} showDocumentsSubcolumns={false} showTotals actionFlag={'send_reminder_only'} tableData={tableData} setTableData={setTableData} refreshData={() => "void"} selectable={false}
 
                         />
 
