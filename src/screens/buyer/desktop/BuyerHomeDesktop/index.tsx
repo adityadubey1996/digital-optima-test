@@ -254,7 +254,7 @@ export default function Home() {
                 {poByStatus['pending_approval'].map((task) => (
                     <NotificationCard
                         key={task.id}
-                        poNumber={task.poNumber}
+                        poNumber={task.id}
                         shipByDate={task.shipByDate}
                         fromLocation={task.origin}
                         toLocation={task.destination}
@@ -285,7 +285,7 @@ export default function Home() {
             title="Documentation Overview"
             subtitle="Documents uploaded in the portal"
             showSeeMore
-            onSeeMoreClick={() => console.log("See More clicked")}
+            onSeeMoreClick={() => navigate("/buyer/documentList")}
           />
           {isLoadingDocumentCount ? (
                 <SectionLoader />

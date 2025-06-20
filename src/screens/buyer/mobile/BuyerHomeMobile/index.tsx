@@ -25,6 +25,7 @@ import SectionLoader from "@/components/ui/SectionLoader";
 import { TabletSmartphone } from "lucide-react";
 import moment from "moment";
 import { format } from "date-fns";
+import { usePODocuments } from "@/hooks/usePODocuments";
 
 type POStatus = 'pending_approval' | 'cancelled' | 'rejected';
 interface PendingApprovalPO {
@@ -50,6 +51,17 @@ export default function Home() {
     });
   const { userId } = useAuth();
   const [error, setError] = useState<string | null>(null);
+
+  const { 
+            documentCount,
+            isLoadingDocumentCount,
+            fetchDocumentCount 
+        } = usePODocuments('')
+  
+        useEffect(() => {
+          fetchDocumentCount()
+        }, [])
+
 
   useEffect(() => {
       const fetchAllPOStatuses = async () => {
@@ -201,7 +213,7 @@ export default function Home() {
                     {poByStatus['pending_approval'].map((task) => (
                         <NotificationCard
                         key={task.id}
-                        poNumber={task.poNumber}
+                        poNumber={task.id}
                         shipByDate={task.shipByDate}
                         fromLocation={task.origin}
                         toLocation={task.destination}
@@ -259,23 +271,29 @@ export default function Home() {
             }}
             containerStyle={{ paddingBottom: "1rem" }}
           />
+          {isLoadingDocumentCount ? (
+                          <SectionLoader />
+                      ) : (
           <DocumentListPro
             documents={[
               {
                 title: "Commercial Invoice",
-                submissionDate: "19 Feb 2025",
+                submissionDate: "",
+                count: documentCount?.commercialInvoice || 0,
                 onDownload: () => console.log("Downloading Commercial Invoice"),
                 onView: () => console.log("Viewing Commercial Invoice"),
               },
               {
                 title: "Marks and Numbers",
                 submissionDate: "19 Feb 2025",
+                count: documentCount?.marks_Numbers || 0,
                 onDownload: () => console.log("Downloading Marks and Numbers"),
                 onView: () => console.log("Viewing Marks and Numbers"),
               },
               {
                 title: "Booking Confirmations",
                 submissionDate: "19 Feb 2025",
+                count: documentCount?.bookingConfirmations || 0,
                 onDownload: () =>
                   console.log("Downloading Booking Confirmations"),
                 onView: () => console.log("Viewing Booking Confirmations"),
@@ -313,7 +331,7 @@ export default function Home() {
                 iconContainer: "0.5rem",
               },
             }}
-          />
+          />)}
         </div>
       </section>
 

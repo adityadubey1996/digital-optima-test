@@ -140,7 +140,7 @@ export default function Home() {
                 {pendingApprovalPOs.map((task) => (
                   <NotificationCard
                     key={task.id}
-                    poNumber={task.poNumber}
+                    poNumber={task.id}
                     shipByDate={task.shipByDate}
                     fromLocation={task.origin}
                     toLocation={task.destination}
