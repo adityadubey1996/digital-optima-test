@@ -689,7 +689,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{ width: styles.checkboxSize, height: styles.checkboxSize }}
@@ -732,7 +732,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{
@@ -831,7 +831,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{

@@ -78,14 +78,14 @@ export default function Home() {
                     status: "success" as StatusType,
                     title: "Good To-go",
                     subtitle: "",
-                    width: "300px",
+                    width: "170px",
                 },
                 {
                     value: pending,
                     status: "warning" as StatusType,
                     title: "Pending",
                     subtitle: "",
-                    width: "300px",
+                    width: "170px",
                 },
                 {
                     value: urgent,
@@ -93,7 +93,7 @@ export default function Home() {
                     title: "Urgent",
                     subtitle: "",
                     additionalInfo: `${urgent} PO's at risk Need Action`,
-                    widthError: "520px",
+                    widthError: "362px",
                 },
             ];
             setStatusCards(cards);
@@ -130,14 +130,14 @@ export default function Home() {
 
             {/* Metrics Section Placeholder */}
             <section className="mb-1 p-4" style={{ paddingBottom: '1rem' }}>
-                <PoBookingCard />
+                {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}       
 
             </section>
 
             {/* Tasks Section Placeholder */}
             <section className="mb-2 p-4">
 
-                <StatusCardContainer />
+            {(EnableView) ?<StatusCardContainer cards={statusCards} /> : null}
             </section>
 
             <section className="mb-2">
@@ -213,7 +213,7 @@ export default function Home() {
                         />
                     </div>
                     <div style={{ background: theme.colors.secondary, borderRadius: '25px', paddingTop: "1.5rem", marginTop: '1rem' }}>
-                        <PurchaseOrderTableExample />
+                        {/* <PurchaseOrderTableExample /> */}
 
 
                     </div>

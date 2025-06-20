@@ -173,7 +173,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
                         <th className="p-4 sticky left-0 z-30" style={{ width: "40px", backgroundColor: mergedStyles.header?.backgroundColor }}>
                             <input
                                 type="checkbox"
-                                checked={selectedRows.size === data.length}
+                                checked={selectedRows?.size === data?.length}
                                 onChange={(e) => handleSelectAll(e.target.checked)}
                                 className="rounded border-gray-300"
                                 style={{ width: mergedStyles.header?.fontSize, height: mergedStyles.header?.fontSize }}
