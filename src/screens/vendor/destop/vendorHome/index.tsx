@@ -66,7 +66,9 @@ export default function Home() {
         data: purchaseOrders,
         loading,
         error,
-        refresh
+        refresh,
+        overallData,
+        loadingOverallData
     } = usePurchaseOrders({
         section: 'active_purchase_orders',
         initialFilters
@@ -257,6 +259,23 @@ export default function Home() {
                     <section className="mb-0">
                         {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
                     </section>
+
+                    {/* --- OVERALL DATA SECTION --- */}
+                    <section className="mb-8">
+                        <div className="w-full max-w-7xl mx-auto p-4">
+                            <h2 className="text-xl font-bold mb-2">Logistics Overview</h2>
+                            {loadingOverallData ? (
+                                <div>Loading overall data...</div>
+                            ) : overallData ? (
+                                <pre style={{ background: "#f5f5f5", padding: 16, borderRadius: 8 }}>
+                                    {JSON.stringify(overallData, null, 2)}
+                                </pre>
+                            ) : (
+                                <div>No overall data available for this date.</div>
+                            )}
+                        </div>
+                    </section>
+                    {/* --- END OVERALL DATA SECTION --- */}
 
                     {/* Tasks Section Placeholder */}
                     {<section className="mb-0">

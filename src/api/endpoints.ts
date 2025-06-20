@@ -3,6 +3,7 @@ const ENDPOINTS = {
     tenants: '/tenants',
     purchaseOrders: '/purchase-orders',
     logistics: '/logistic/timeline',
+    logisticsGetOverallData: '/logistic/getOverallData',
     // Document endpoints
     files: {
         upload: '/documents/upload',

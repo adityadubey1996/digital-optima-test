@@ -47,6 +47,8 @@ interface DocumentsType {
     commInvoice?: boolean
     marksNumbers?: boolean
     bookingConfirm?: boolean
+    packingList?: boolean
+    ssccLabel?: boolean
 }
 
 interface Column<T> {
@@ -1058,7 +1060,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                 width: "80px",
                                             }}
                                         >
-                                            <DotIndicator isFilled={!!row.documents?.marksNumbers} size={12} filledColor="green" emptyColor="gray" />
+                                            <DotIndicator isFilled={!!row.documents?.packingList} size={12} filledColor="green" emptyColor="gray" />
                                         </td>
                                         <td
                                             style={{
@@ -1069,7 +1071,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                                 width: "80px",
                                             }}
                                         >
-                                            <DotIndicator isFilled={!!row.documents?.bookingConfirm} size={12} filledColor="green" emptyColor="gray" />
+                                            <DotIndicator isFilled={!!row.documents?.ssccLabel} size={12} filledColor="green" emptyColor="gray" />
                                             =                                        </td>
                                     </>
                                 )}
