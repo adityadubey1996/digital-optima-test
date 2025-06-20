@@ -1,11 +1,12 @@
 "use client"
 
-import React from "react"
+import React, { useEffect } from "react"
 import {
     MapContainer,
     TileLayer,
     CircleMarker,
-    Tooltip
+    Tooltip,
+    useMap
 } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
 import { LatLngExpression } from "leaflet"
@@ -13,6 +14,13 @@ import useResponsiveSize from "@/hooks/useResponsiveSize"
 import { useTheme } from "@/context/ThemeContext"
 import styled from "styled-components"
 import { useIsMobile } from "@/hooks/useMobile"
+import { useTwoFingerMapLock } from "@/hooks/useTwoFingerMapLock"
+
+
+function TwoFingerLock() {
+    useTwoFingerMapLock(true);
+    return null;
+  }
 
 
 interface InfoCardProps {
@@ -184,10 +192,23 @@ const Value = styled.span<{ $fontSize?: string; $fontWeight?: string }>`
   font-weight: ${(props) => props.$fontWeight || "600"};
 `
 
+function TouchLogger() {
+    const map = useMap();
+    useEffect(() => {
+      const cnt = map.getContainer();
+      cnt.addEventListener("touchstart", (e) => {
+        console.log("touches:", e.touches.length);
+      });
+      return () => cnt.removeEventListener("touchstart", console.log);
+    }, [map]);
+    return null;
+  }
+
 
 export default function WorldMap({ vendors, height, width }: WorldMapProps) {
     const isMobile = useIsMobile()
     const { theme } = useTheme()
+
     // Center the map using Leaflet's LatLngExpression
     const center: LatLngExpression = [20, 0]
     const zoom = 2
@@ -208,9 +229,15 @@ export default function WorldMap({ vendors, height, width }: WorldMapProps) {
     return (
         <div style={{ width: "100%", height: height || "600px" }}>
             <MapContainer
-                // Cast props as any so that TypeScript accepts them
-                {...({ center, zoom, style: { width: "100%", height: "100%" }, scrollWheelZoom: true } as any)}
-            >
+  center={center}
+  zoom={zoom}
+  style={{ width: "100%", height: "100%" }}
+  dragging={!isMobile}        // desktop free, mobile locked at mount
+  touchZoom={true}
+  scrollWheelZoom={!isMobile}
+>
+{isMobile && <TwoFingerLock />}
+
                 {/* TileLayer: using a type assertion for attribution */}
                 <TileLayer
                     {...({

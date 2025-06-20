@@ -1,0 +1,17 @@
+.leaflet-twofinger-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 400; /* above tiles, below pop-ups */
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 14px/18px system-ui, sans-serif;
+    border-radius: 4px;
+    pointer-events: none;
+    transition: opacity 0.6s;
+  }
+  .leaflet-twofinger-hint.fade {
+    opacity: 0;
+  }
