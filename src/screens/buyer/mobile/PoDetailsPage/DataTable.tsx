@@ -14,7 +14,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
     return (
         <div style={{ background: theme.colors.dataTableBackground }}>
             <OrderHeader
-                poNumber={data && data.length ? data[0]?.orderRef : "-"}
+                poNumber={data && data.length ? data[0]?.odooId : "-"}
                 shipByDate={data && data.length ? data[0]?.shipByDate : "-"}
                 shipper={data && data.length ? data[0]?.vendorName : "-"}
                 buyer={name || "-"}
