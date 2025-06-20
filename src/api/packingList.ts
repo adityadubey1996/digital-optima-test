@@ -3,7 +3,7 @@ import { PackingListItem } from '@/hooks/usePackingList';
 import ENDPOINTS from './endpoints';
 
 // Get packing list items for a purchase order
-export const getPackingListItems = async (poId: string | number, approvalStatus?: boolean): Promise<PackingListItem[]> => {
+export const getPackingListItems = async (poId: string | number | undefined, approvalStatus?: boolean): Promise<PackingListItem[]> => {
     const response = await axiosInstance.get(`${ENDPOINTS.packingList.get}?id=${poId}${approvalStatus ? '&approvalStatus=true' : ''}`);
     return response.data.data;
 };
