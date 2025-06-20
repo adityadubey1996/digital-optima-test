@@ -14,11 +14,11 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
     return (
         <div style={{ background: theme.colors.dataTableBackground }}>
             <OrderHeader
-                poNumber={data && data.length ? data[0]?.odooId : "-"}
-                shipByDate={data && data.length ? data[0]?.shipByDate : "-"}
-                shipper={data && data.length ? data[0]?.vendorName : "-"}
+                poNumber={data && data.length && data[0]?.odooId ? data[0]?.odooId : "-"}
+                shipByDate={data && data.length && data[0]?.datePlanned ? data[0]?.datePlanned : "-"}
+                shipper={data && data.length && data[0]?.vendorName ? data[0]?.vendorName : "-"}
                 buyer={name || "-"}
-                brand={data && data.length ? data[0]?.brand : "-"}
+                brand={data && data.length && data[0]?.brand ? data[0]?.brand : "-"}
             />
             <DataChart height={height} totalData={totalData} handleChange={handleChange} showTotals={showTotals} showActions={showActions} selectable={selectable} data={data} columns={columns}/>
             {isPendingApprovalPO && <AcceptRejectButton onApprove={onApprove} onReject={onReject} approveText="Approve" rejectText="Reject" />}

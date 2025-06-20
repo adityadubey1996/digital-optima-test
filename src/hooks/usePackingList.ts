@@ -56,7 +56,7 @@ export function usePackingList(poId: string | number): UsePackingListReturn {
     const [error, setError] = useState<Error | null>(null);
 
     // Fetch packing list items
-    const fetchItems = useCallback(async (purchaseOrderId: string | number, approvalStatus?: boolean) => {
+    const fetchItems = useCallback(async (purchaseOrderId: string | number | undefined, approvalStatus?: boolean) => {
         try {
             setIsLoadingItems(true);
             setError(null);

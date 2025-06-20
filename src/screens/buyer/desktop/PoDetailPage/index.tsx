@@ -247,7 +247,7 @@ export default function Home() {
           <VendorHeader
             vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
             brand={data && data.length && data[0].brand ? data[0].brand : "-"}
-            shipByDate={data && data.length && data[0]?.shipByDate ? data[0].shipByDate : "-"}
+            shipByDate={data && data.length && data[0]?.datePlanned ? data[0].datePlanned : "-"}
             cargoReadyDate={data && data.length && data[0]?.cargoReadyDate ? data[0].cargoReadyDate : "-"}
             portOfLoading={data && data.length && data[0]?.origin ? data[0].origin : "-"}
             destination={data && data.length && data[0]?.destination ? data[0].destination : "-"}
