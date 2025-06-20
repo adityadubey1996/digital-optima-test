@@ -140,8 +140,8 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
 
     // Called when a row is updated
     const handleRowChange = (updatedRow: POData) => {
-        setTableData((prev) =>
-            prev.map((row) => (row.ssccLabel === updatedRow.ssccLabel ? updatedRow : row))
+        setTableData((prev: any) =>
+            prev.map((row: any) => (row.ssccLabel === updatedRow.ssccLabel ? updatedRow : row))
         )
     }
 
