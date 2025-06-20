@@ -51,13 +51,13 @@ export default function StepFlow({
             styleType: "outline",
             route: "/shipper/booking_good_to_go",
         },
-         {
-            icon: Package,
-            title: "PO Tracking",
-            subTitle: "Po Tracking",
-            styleType: "outline",
-            route: "/shipper/po_tracking"
-        }
+        //  {
+        //     icon: Package,
+        //     title: "PO Tracking",
+        //     subTitle: "Po Tracking",
+        //     styleType: "outline",
+        //     route: "/shipper/po_tracking"
+        // }
     ]
 
     // Responsive sizes
