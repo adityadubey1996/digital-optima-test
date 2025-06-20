@@ -217,7 +217,7 @@ export default function Home() {
                             colorTheme={theme.colors.yellowHeaderText}
                         />
                         <div style={{ background: theme.colors.secondary, borderRadius: '25px' }}>
-                            <PurchaseOrderTableExample />
+                            {/* <PurchaseOrderTableExample /> */}
 
 
                         </div>
