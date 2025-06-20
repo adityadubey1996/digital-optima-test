@@ -1,5 +1,6 @@
 import DashboardLayout from "@/components/desktop/Layout";
 import StatusDashboard from "@/components/desktop/StatusDashboard";
+
 import PoBookingCard from "@/components/desktop/PoBookingCard";
 import StatusCardContainer from "@/components/desktop/statusCardContainer";
 import DocumentHeader from "@/components/desktop/sectionHeader";
@@ -42,16 +43,18 @@ interface PendingApprovalPO {
 }
 
 export default function Home() {
-  const [timeLineData, setTimelineData] = useState(null);
+  // const [timeLineData, setTimelineData] = useState(null);
   const { selectedDate, setSelectedDate } = useShipDate();
   const [EnableView, setEnableView] = useState(false);
   const [statusCards, setStatusCards] = useState([]);
+    const { timeLineData, refreshTimelineData } = useShipDate();
   const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
   const [poByStatus, setPoByStatus] = useState<Record<POStatus, PendingApprovalPO[]>>({
     pending_approval: [],
     cancelled: [],
     rejected: []
   });
+
   const { userId } = useAuth();
   const [error, setError] = useState<string | null>(null);
 
@@ -70,63 +73,54 @@ export default function Home() {
 
 
   useEffect(() => {
-    if (timeLineData) {
-      // console.log(timeLineData)
-      let Data: any = timeLineData;
-      let filterRange: any = Data.filter((data: any) => {
-        return data?._id == "olderThan16Days";
-      });
-      let filterRange2: any = Data.filter((data: any) => {
-        return data?._id == "withinLast16Days";
-      });
+     if (timeLineData) {
+            let Data: any = timeLineData;
+            const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+            const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
 
-      const goodToGo = filterRange.length ? filterRange[0]["otherCount"] : 0;
-      const pending = filterRange2.length ? filterRange2[0]["group1Count"] : 0;
-      const urgent = filterRange.length ? filterRange[0]["group1Count"] : 0;
+            const goodToGo =
+                (older?.otherCount || 0) + (recent?.otherCount || 0);
 
-      const cards: any = [
-        {
-          value: goodToGo,
-          status: "success" as StatusType,
-          title: "Good To-go",
-          subtitle: "",
-          width: "300px",
-        },
-        {
-          value: pending,
-          status: "warning" as StatusType,
-          title: "Pending",
-          subtitle: "",
-          width: "300px",
-        },
-        {
-          value: urgent,
-          status: "error" as StatusType,
-          title: "Urgent",
-          subtitle: "",
-          additionalInfo: `${urgent} PO's at risk Need Action`,
-          widthError: "520px",
-        },
-      ];
-      setStatusCards(cards);
-      setEnableView(true);
-      console.log(
-        "timeLineDatatimeLineData",
-        timeLineData[1],
-        EnableView,
-        statusCards
-      );
-    }
+            const pending =
+                recent?.group1Count || 0;
+
+            const urgent =
+                older?.group1Count || 0;
+
+            const cards: any = [
+                {
+                    value: goodToGo,
+                    status: "success" as StatusType,
+                    title: "Good To-go",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: pending,
+                    status: "warning" as StatusType,
+                    title: "Pending",
+                    subtitle: "",
+                    width: "300px",
+                },
+                {
+                    value: urgent,
+                    status: "error" as StatusType,
+                    title: "Urgent",
+                    subtitle: "",
+                    additionalInfo: `${urgent} PO's at risk Need Action`,
+                    widthError: "520px",
+                },
+            ];
+            setStatusCards(cards);
+            setEnableView(true);
+            console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+
+        }
   }, [timeLineData, EnableView]);
 
   useEffect(() => {
-    //  if (timeLineData) return;
-    PurchaseOrderTimeline({
-      givenDate: selectedDate,
-    }).then((response) => {
-      setTimelineData(response?.data);
-      // getStatusCardValues();
-    });
+        refreshTimelineData();
+
   }, [selectedDate]);
 
   useEffect(() => {

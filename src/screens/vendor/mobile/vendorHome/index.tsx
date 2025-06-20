@@ -26,7 +26,7 @@ import Hazard from "@/assets/fluent_approvals-app-24-filled.svg"
 import checkbox from "@/assets/ic_twotone-pending-actions.svg"
 
 import NotificationTable from "../vendorHome/NotificationTable"
-import PurchaseOrderTableExample from '../vendorHome/ChangeRequestPendingApproval'
+import PurchaseOrderTableExample from './ChangeRequestPendingApproval'
 import Building from '@/assets/NotificationIcon2.svg'
 import Bill from '@/assets/bill.svg'
 import { usePurchaseOrders } from '@/hooks/usePurchaseOrders'

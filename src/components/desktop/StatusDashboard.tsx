@@ -5,7 +5,7 @@ import Ship from '@assets/Ship.svg';
 import CalendarIcon from '@assets/Calendar.svg';
 import useResponsiveSize from "@/hooks/useResponsiveSize";
 import { useLocation, useNavigate } from "react-router-dom";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { format } from "date-fns";
 import moment from 'moment';
@@ -49,6 +49,16 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
         };
     }, [userRole, location.pathname]);
     
+useEffect(() => {
+    if (selectedDate) {
+        const isoDate = selectedDate.toISOString();
+            const currentDate = moment().startOf('day'); // now
+
+            const diffInDays = moment(isoDate).diff(currentDate, 'days')
+
+            setRemainDate(diffInDays); // Calculate remaining days
+    }},[])
+
 
     const handleDateSelect = (date: Date | undefined) => {
         if (date) {
