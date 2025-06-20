@@ -22,10 +22,10 @@ export default function Home() {
     const navigate = useNavigate()
 
     return (
-        <DashboardLayout headerName={'Bookings Good To-Go'} >
+        <DashboardLayout headerName={'PO Tracking'} >
             {/* Today's Status Section Placeholder */}
             < section className="mb-0" style={{ paddingBottom: "0px" }} >
-                <StatusDashboard showAddPoButton={false} loggedInAstext="Vendor" />
+                <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
             </section>
 
             {/* Metrics Section Placeholder

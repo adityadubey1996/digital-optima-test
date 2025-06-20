@@ -96,6 +96,7 @@ export function useMenuLinks(location: any) {
                 <div className="flex flex-col">
                     <MenuLink icon={Home} label="Dashboard" onClick={() => navigate("/control-tower/home")} />
                     <MenuLink icon={ClipboardCheck} label="Good-to-Go Bookings" onClick={() => navigate("/control-tower/bookingGoodToGo")} />
+                    <MenuLink icon={ClipboardCheck} label="PO Tracking" onClick={() => navigate("/control-tower/po_tracking")} />    
                     <MenuLink icon={FileBarChart} label="Reports" onClick={() => navigate("/control-tower/reports")} />
                     <MenuLink icon={User} label="Profile" onClick={() => navigate("/control-tower/profile")} />
                     <MenuLink icon={Settings} label="Settings" onClick={() => navigate("/control-tower/settings")} />

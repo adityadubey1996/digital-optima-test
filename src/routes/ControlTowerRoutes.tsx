@@ -10,6 +10,8 @@ import CFSShippingInformationDesktop from '../screens/controlTower/desktop/Shipp
 import CFSShippingInformationMobile from '../screens/controlTower/mobile/ShippingInformation';
 import CFSCountryByPortMobile from '../screens/controlTower/mobile/countryByPort';
 import CFSCountryByPortDesktop from '../screens/controlTower/desktop/countryByPort';
+import PoTracking from '../screens/controlTower/desktop/PoTracking'
+
 
 export function ControlTowerRoutes() {
   const isMobile = window.innerWidth <= 768;
@@ -20,6 +22,7 @@ export function ControlTowerRoutes() {
       <Route index element={<Navigate to="home" replace />} />
       <Route path="/" element={<Navigate to="home" replace />} />
       <Route path="home" element={isMobile ? <CFSHomeScreenMobile /> : <CFSHomeScreenDesktop />} />
+      <Route path="po_tracking" element={isMobile ? <PoTracking /> : <PoTracking />} />
       <Route path="documentList" element={isMobile ? <CFSDocumentListScreenMobile /> : <CFSDocumentListScreenDesktop />} />
       <Route path="bookingGoodToGo" element={isMobile ? <CFSBookinGoodToGoScreenMobile /> : <CFSBookinGoodToGoScreenDesktop />} />
       <Route path="shippingInformation" element={isMobile ? <CFSShippingInformationMobile /> : <CFSShippingInformationDesktop />} />

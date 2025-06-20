@@ -412,6 +412,8 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
     const mobileCellPadding = "p-2"
     const desktopCellPadding = "p-3"
 
+    console.log(data, "data")
+    console.log(selectedRows, "selectedRows")
     // Merge table styles
     const defaultStyles = {
         headerFontSize: isMobile ? mobileHeaderFontSize : theme.fonts.web.heading.size,
@@ -463,7 +465,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
     }
 
     const handleSelectAll = () => {
-        if (selectedRows.size === data.length) {
+        if (selectedRows?.size === data?.length) {
             setSelectedRows(new Set())
             onSelectionChange?.([])
         } else {
@@ -639,6 +641,10 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
         )
     }
 
+    if(!data){
+        return <div>No data</div>
+    }
+
     return (
         <div
             className="overflow-auto"
@@ -689,7 +695,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{ width: styles.checkboxSize, height: styles.checkboxSize }}
@@ -732,7 +738,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{
@@ -831,7 +837,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 >
                                     <input
                                         type="checkbox"
-                                        checked={selectedRows.size === data.length}
+                                        checked={selectedRows?.size === data?.length}
                                         onChange={handleSelectAll}
                                         className="rounded border-gray-300"
                                         style={{
