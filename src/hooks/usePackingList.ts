@@ -42,7 +42,7 @@ interface UsePackingListReturn {
     updateItem: (id: number,  approval: boolean, description: string, updates: Partial<any>) => Promise<void>;
     approveItem: (id: string | number | null | undefined, comment: string, data: Partial<any>) => Promise<void>;
     rejectItem: (id: string | number | null | undefined, comment: string, data: Partial<any>) => Promise<void>;
-    refreshItems: (purchaseOrderId: string | number, isPendingApprovalPO?: boolean) => Promise<void>;
+    refreshItems: (purchaseOrderId: string | number | undefined, isPendingApprovalPO?: boolean) => Promise<void>;
     getPurchaseOrdersByStatus: (userId: string, status: string) => Promise<any[]>;
 }
 

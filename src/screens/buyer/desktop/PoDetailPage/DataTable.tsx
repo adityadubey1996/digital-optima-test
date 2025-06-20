@@ -22,7 +22,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
     return (
         <div style={{ background: theme.colors.thertiary, borderRadius: '25px' }}>
             <OrderHeader
-                poNumber={data && data.length ? data[0]?.orderRef : "-"}
+                poNumber={data && data.length ? data[0]?.odooId : "-"}
                 buyer={name || "-"}
                 brand={data && data.length && data[0].brand ? data[0].brand : "-"}
                 productName={data && data.length && data[0]?.name ? data[0].name : "-"}

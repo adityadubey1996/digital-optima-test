@@ -82,6 +82,7 @@ export default function Home() {
       } else {
           approveItem(id, comment, items);
       }
+      refreshItems(id, isPendingApprovalPO)
       setShowAcceptModel(false);
       setShowRejectModel(false);
       navigate(`/buyer/poDetails/${id}`)
