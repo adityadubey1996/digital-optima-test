@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ChevronDown } from "lucide-react"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
@@ -10,6 +10,16 @@ import StatusDashboard from "@/components/mobile/statusContainerMobile"
 import { Calendar } from "@/components/ui/calendar"
 import { useTheme } from "@/context/ThemeContext"
 import { format } from "date-fns"
+import { useBookingWindow } from "@/hooks/useBookingWindow"
+import { useShipDate } from "@/context/ShipDateContext"
+
+// Add CSS animation for loading spinner
+const spinAnimation = `
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+`;
 
 type StatusType = "error" | "success" | "warning";
 
@@ -59,35 +69,23 @@ export default function OrderHeader({
     ActionButtonText,
 }: OrderHeaderProps) {
     const { theme } = useTheme()
+    const { selectedDate, setSelectedDate } = useShipDate()
     const [statusCards, setStatusCards] = useState([]);
     const [EnableView, setEnableView] = useState(false)
-    const [selectedColor, setSelectedColor] = useState(color)
     const fontSize = useResponsiveSize(14, 16)
-    const [singleDate, setSingleDate] = useState<Date | undefined>()
-    const availableDates = [
-        new Date(2025, 1, 10),
-        new Date(2025, 1, 11),
-        new Date(2025, 1, 12),
-        new Date(2025, 1, 15),
-        new Date(2025, 1, 16),
-        new Date(2025, 1, 17),
-        new Date(2025, 1, 18),
-        new Date(2025, 1, 21),
-        new Date(2025, 1, 22),
-        new Date(2025, 1, 24),
-        new Date(2025, 1, 25),
-        new Date(2025, 1, 26),
-    ]
+    const { bookingWindow, getAvailableDates, getBlockedDates } = useBookingWindow()
+    const availableDates: Date[] = []
+    const blockedDates: Date[] = [] 
+//     // Calculate available and blocked dates based on ship-by-date
+//     const { availableDates, blockedDates } = useMemo(() => {
+//        if (!selectedDate) return { availableDates: [], blockedDates: [] };
 
-    const blockedDates = [
-        new Date(2025, 1, 13),
-        new Date(2025, 1, 14),
-        new Date(2025, 1, 19),
-        new Date(2025, 1, 20),
-        new Date(2025, 1, 23),
-        new Date(2025, 1, 27),
-        new Date(2025, 1, 28),
-    ]
+//        const shipByDate = new Date(selectedDate);
+//        return {
+//            availableDates: getAvailableDates(shipByDate),
+//            blockedDates: getBlockedDates(shipByDate)
+//        };
+//    }, [selectedDate, getAvailableDates, getBlockedDates]);
     const {
         backgroundColor = "#E8EEFF",
         textColor = "#1E1E1E",
@@ -145,86 +143,141 @@ export default function OrderHeader({
     }, [timelineDataForCalenderSelected])
 
     return (
-        <div
-            style={{
-                backgroundColor,
-                color: textColor,
-                fontSize: customFontSize,
-                fontWeight,
-                padding: "6px",
-                borderRadius: "8px",
-                position: "relative",
-                display: 'flex',
-                flexDirection: 'column',
-
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '100%',
-            }}
-        >
-
-            {/* Right Section */}
+        <>
+            <style>{spinAnimation}</style>
             <div
                 style={{
+                    backgroundColor,
+                    color: textColor,
+                    fontSize: customFontSize,
+                    fontWeight,
+                    padding: "6px",
+                    borderRadius: "8px",
+                    position: "relative",
+                    display: 'flex',
+                    flexDirection: 'column',
 
-
+                    justifyContent: 'center',
+                    alignItems: 'center',
                     width: '100%',
-                    paddingBottom: '1.5rem'
-
                 }}
             >
-                             {calendarDate ? (EnableView ? <StatusDashboard cards={statusCards} /> : "Loading...") : "Select a date"}
+
+                {/* Right Section */}
+                <div
+                    style={{
+                        width: '100%',
+                        paddingBottom: '1.5rem',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        minHeight: '150px'
+                    }}
+                >
+                    {calendarDate ? (
+                        EnableView ? (
+                            <StatusDashboard cards={statusCards} />
+                        ) : (
+                            <div style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '12px',
+                                padding: '20px',
+                                borderRadius: '12px',
+                                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                border: '1px solid rgba(0, 0, 0, 0.1)',
+                                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+                                width: '90%',
+                                maxWidth: '300px'
+                            }}>
+                                <div style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    border: '3px solid #e5e7eb',
+                                    borderTop: '3px solid #3b82f6',
+                                    borderRadius: '50%',
+                                    animation: 'spin 1s linear infinite'
+                                }} />
+                                <span style={{
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    color: '#6b7280',
+                                    textAlign: 'center'
+                                }}>
+                                    Loading dashboard data...
+                                </span>
+                            </div>
+                        )
+                    ) : (
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            minHeight: '150px'
+                        }}>
+                            <span style={{
+                                fontSize: '16px',
+                                fontWeight: '500',
+                                color: '#6b7280',
+                                textAlign: 'center'
+                            }}>
+                                Select a date
+                            </span>
+                        </div>
+                    )}
+                </div>
+                {/* Left Section */}
+                <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "16px", minWidth: '200px', width: '70%', flexWrap: 'wrap', justifyContent: 'center ' }}>
+                        <div className="flex items-center gap-2" style={{ justifyContent: 'center' }}>
+                            <div className="w-4 h-4 bg-green-300 rounded" style={{ background: theme.colors.calendarAvailable }} />
+                            <span className="text-sm" style={{ fontSize: `${useResponsiveSize(0.85, 1.15)}rem`, fontWeight: 500, color: theme.colors.calendarText }}>Days Available to Book</span>
+                        </div>
+
+
+
+                        <div className="p-0" style={{}}>
+
+                            <Calendar
+                                mode="single"
+                                selected={calendarDate}
+                                onSelect={(val: any) => {
+                                    if (val instanceof Date) {
+                                        setCalendarDate(val)
+                                    }
+                                }}
+                                blockedDates={blockedDates}
+                                // Mark a couple of days in the next 1-2 weeks as "available"
+                                availableDates={availableDates}
+                            />
+
+
+
+                        </div>
+
+                        {/* Show the selected date (or range) below the calendar */}
+                        <div className="mt-1 text-center">
+
+                            <>
+                                <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
+
+                                    {calendarDate ? format(calendarDate, "dd MMM yy") : "None"}
+                                </p>
+                                <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
+                            </>
+
+
+                        </div>
+
+
+                    </div>
+                </div>
+
 
             </div >
-            {/* Left Section */}
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "16px", minWidth: '200px', width: '70%', flexWrap: 'wrap', justifyContent: 'center ' }}>
-                    <div className="flex items-center gap-2" style={{ justifyContent: 'center' }}>
-                        <div className="w-4 h-4 bg-green-300 rounded" style={{ background: theme.colors.calendarAvailable }} />
-                        <span className="text-sm" style={{ fontSize: `${useResponsiveSize(0.85, 1.15)}rem`, fontWeight: 500, color: theme.colors.calendarText }}>Days Available to Book</span>
-                    </div>
-
-
-
-                    <div className="p-0" style={{}}>
-
-                        <Calendar
-                            mode="single"
-                            selected={singleDate}
-                            onSelect={(val: any) => {
-                                if (val instanceof Date) {
-                                    setSingleDate(val)
-                                }
-                            }}
-                            blockedDates={blockedDates}
-                            // Mark a couple of days in the next 1-2 weeks as "available"
-                            availableDates={availableDates}
-                        />
-
-
-
-                    </div>
-
-                    {/* Show the selected date (or range) below the calendar */}
-                    <div className="mt-1 text-center">
-
-                        <>
-                            <p className="text-lg text-green-800 font-bold mb-1" style={{ fontSize: `${useResponsiveSize(0.75, 1.05)}rem`, fontWeight: 600 }}>
-
-                                {singleDate ? format(singleDate, "dd MMM yy") : "None"}
-                            </p>
-                            <p className="text-sm" style={{ fontSize: `${useResponsiveSize(0.75, 1.15)}rem`, fontWeight: 600 }}>Your Selected Cargo Ready Date</p>
-                        </>
-
-
-                    </div>
-
-
-                </div>
-            </div>
-
-
-        </div >
+        </>
     )
 }
 

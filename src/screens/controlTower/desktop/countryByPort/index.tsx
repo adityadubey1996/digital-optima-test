@@ -147,14 +147,14 @@ export default function Home() {
 
 
             <section className="mb-2">
-                <PoBookingCard />
+                  {(EnableView) ? <PoBookingCard data={timeLineData} /> : null}
 
 
 
 
             </section>
             <section className="mb-2">
-                <StatusCardContainer cards={statusCards} />
+            {(EnableView) ?  <StatusCardContainer cards={statusCards} /> : null}
 
 
 
