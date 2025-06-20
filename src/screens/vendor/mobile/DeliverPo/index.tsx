@@ -49,7 +49,7 @@ export default function Home() {
     }
   }, [overallData]);
 
-  const formatDate = (date) => {
+  const formatDate = (date: any) => {
     let formattedDate = "-";
     if (date) {
       // Try date-fns first

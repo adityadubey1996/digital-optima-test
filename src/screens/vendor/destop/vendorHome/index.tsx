@@ -67,8 +67,6 @@ export default function Home() {
         loading,
         error,
         refresh,
-        overallData,
-        loadingOverallData
     } = usePurchaseOrders({
         section: 'active_purchase_orders',
         initialFilters
