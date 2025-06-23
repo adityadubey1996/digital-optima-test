@@ -48,6 +48,7 @@ export function getNavItems(
                     isActive: activeItem === "documentList",
                     onClick: () => navigate("/buyer/documentList"),
                 },
+               
                 {
                     icon: Settings,
                     label: "Settings",

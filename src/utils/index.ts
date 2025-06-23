@@ -3,7 +3,7 @@
  * @param {Array<Array<Object>>} data - The input array of SKU data
  * @returns {Array<string>} - Array of labels in the specified order
  */
-function generateSKULabels(data: any) {
+export function generateSKULabels(data: any) {
   // Define the order of numeric fields that should be at the end
   const numericFieldsOrder = [
     'po_quantity',
@@ -32,7 +32,18 @@ function generateSKULabels(data: any) {
   return [...nonNumericLabels, ...numericLabels, 'Status'];
 }
 
-
-module.exports = {
-  generateSKULabels
-}; 
+/**
+ * Creates an abbreviation from a person's name (first letter of first and last name)
+ * @param name - The full name string
+ * @returns Two-letter abbreviation or 'N/A' if invalid
+ */
+export function getNameAbbreviation(name: string): string {
+    if (!name) return 'N/A'
+    try {
+        const nameParts = name.split(' ')
+        if (nameParts.length < 2) return nameParts[0]?.[0] || 'N/A'
+        return nameParts[0][0] + nameParts[1][0]
+    } catch (error) {
+        return 'N/A'
+    }
+} 
