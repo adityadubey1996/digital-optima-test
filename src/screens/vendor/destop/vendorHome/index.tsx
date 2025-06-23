@@ -337,7 +337,7 @@ export default function Home() {
                         </div>
                     </section>
 
-                    <section className="mb-2"  >Add commentMore actions
+                    <section className="mb-2"  >
                         <div className="w-full max-w-7xl mx-auto p-4" style={{ borderRadius: '30px', position: 'relative', background: theme.colors.dataTableBackground }}>
                             <DocumentHeader
                                 Icon={<img
