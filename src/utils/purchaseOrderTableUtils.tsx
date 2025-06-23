@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatDateToMMDDYYYY } from './dateUtils';
+import { formatDateToDDMMMYYYY } from './dateUtils';
 import { TransformedPurchaseOrder } from '../types/purchaseOrder';
 
 export const transformPurchaseOrderData = (purchaseOrders: any[]) => {
@@ -28,17 +28,17 @@ export const getPurchaseOrderColumns = () => [
         )
     },
     {
-        header: 'Order Date (MM-DD-YYYY)',
+        header: 'Order Date (DD-MMM-YYYY)',
         accessor: 'dateOrder',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
-            <span>{formatDateToMMDDYYYY(row?.dateOrder)}</span>
+            <span>{formatDateToDDMMMYYYY(row?.dateOrder)}</span>
         )
     },
     {
-        header: 'Planned Date (MM-DD-YYYY)',
+        header: 'Planned Date (DD-MMM-YYYY)',
         accessor: 'datePlanned',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
-            <span>{formatDateToMMDDYYYY(row?.datePlanned)}</span>
+            <span>{formatDateToDDMMMYYYY(row?.datePlanned)}</span>
         )
     },
     {

@@ -51,6 +51,7 @@ import CottonOn from "@/assets/cotton-on-logo-freelogovectors.net_ 1.svg"
 import { useAuth } from "@/context/AuthContext"
 import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
 import { getNavItems } from "@/utils/navigation"
+import { getNameAbbreviation } from "@/utils"
 
 
 interface HeaderProps {
@@ -141,7 +142,7 @@ export function useMenuLinks(location: any) {
 export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Date Overview" }: HeaderProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const { userRole, isAuthenticated, isLoading: authLoading } = useAuth()
+    const { userRole, isAuthenticated, isLoading: authLoading, name } = useAuth()
     const location = useLocation()
     
     // Memoize the role-based UI elements
@@ -244,7 +245,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                                     <span className="sr-only">Open menu</span>
                                 </Button>
                             </SheetTrigger>
-                            <SheetContent side="left" className="w-[300px] sm:w-[400px] p-0" style={{ zIndex: '99999999999999' }}>
+                            <SheetContent side="left" className="w-[300px] sm:w-[400px] p-0" style={{ zIndex: '99999999999999', backgroundColor: theme.colors.thertiary }}>
                                 <SheetHeader className="p-4 border-b">
                                     <div className="flex items-center justify-between">
                                         <SheetTitle className="text-2xl font-bold">Menu</SheetTitle>
@@ -266,14 +267,13 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                                     {useMenuLinks(location)}
                                 </div>
 
-                                <div className="absolute bottom-16 left-0 right-0 p-4 border-t">
+                                <div className="absolute bottom-0 left-0 right-0 p-4 border-t">
                                     <div className="flex items-center space-x-4 mb-4">
-                                        <Avatar className="h-10 w-10">
-                                            <AvatarImage src={''} alt={''} />
-                                            <AvatarFallback>{'TN'}</AvatarFallback>
-                                        </Avatar>
+                                        <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                            {getNameAbbreviation(name || '')}
+                                        </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-medium truncate">testName</p>
+                                            <p className="text-sm font-medium truncate">{name || 'N/A'}</p>
                                             <p className="text-xs text-gray-500 truncate">test@gmail.com</p>
                                         </div>
                                     </div>

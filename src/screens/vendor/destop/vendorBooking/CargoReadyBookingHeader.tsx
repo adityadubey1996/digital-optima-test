@@ -257,7 +257,53 @@ export default function OrderHeader({
                 cards={statusCards}
               
                  />
-                 : singleDate ? "Loading..." : "Select a date"}
+                 : singleDate ?  <div style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '12px',
+                    padding: '24px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                    border: '1px solid rgba(0, 0, 0, 0.1)',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+                }}>
+                    <div style={{
+                        width: '32px',
+                        height: '32px',
+                        border: '3px solid #e5e7eb',
+                        borderTop: '3px solid #3b82f6',
+                        borderRadius: '50%',
+                        animation: 'spin 1s linear infinite'
+                    }} />
+                    <span style={{
+                        fontSize: '16px',
+                        fontWeight: '500',
+                        color: '#6b7280',
+                        textAlign: 'center'
+                    }}>
+                        Loading dashboard data...
+                    </span>
+                </div>
+            
+         : 
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: '200px'
+            }}>
+                <span style={{
+                    fontSize: '18px',
+                    fontWeight: '500',
+                    color: '#6b7280',
+                    textAlign: 'center'
+                }}>
+                    Select a date
+                </span>
+            </div>
+        }
             </div>
         </div>
     )

@@ -18,7 +18,6 @@ interface ActionData {
 }
 
 export default function ActivePurchaseOrders() {
-    console.log('[ActivePurchaseOrders] Component rendering');
 
     const [purchaseOrders, setPurchaseOrders] = useState<TransformedPurchaseOrder[]>([]);
     const [loading, setLoading] = useState(true);
