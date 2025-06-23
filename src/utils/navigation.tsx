@@ -49,13 +49,6 @@ export function getNavItems(
                     onClick: () => navigate("/buyer/documentList"),
                 },
                 {
-                    icon: ClipboardList,
-                    label: "Reports",
-                    href: "/buyer/reports",
-                    isActive: activeItem === "reports",
-                    onClick: () => navigate("/buyer/reports"),
-                },
-                {
                     icon: Settings,
                     label: "Settings",
                     href: "/buyer/settings",
