@@ -317,7 +317,8 @@ export type PODocumentType = 'COMMERCIAL_INVOICE' | 'MARKS_AND_NUMBERS' | 'BOOKI
 
 // Document metadata type
 export interface DocumentMetadata {
-    id?: string
+    id?: string;
+    _id?: string;
     type: string;
     documentId: string;
     documentType: PODocumentType;
@@ -326,6 +327,7 @@ export interface DocumentMetadata {
     uploadedAt: string;
     uploadedBy: string;
     purchaseOrderId: string;
+    odooId?: string;
 }
 
 // Document upload response type
@@ -462,4 +464,10 @@ export const getOverallData = async (givenDate: string): Promise<any> => {
         console.error('Error fetching overall logistic data:', error);
         throw new Error('Failed to fetch overall logistic data');
     }
+};
+
+// Get all documents (new API)
+export const getAllDocuments = async (): Promise<DocumentMetadata[]> => {
+    const response = await axiosInstance.get(ENDPOINTS.files.getAll);
+    return response.data.data;
 }; 

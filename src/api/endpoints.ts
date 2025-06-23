@@ -10,7 +10,8 @@ const ENDPOINTS = {
         list: '/documents/purchase-order/:purchaseOrderId',
         download: '/documents/download/:documentId',
         view: '/documents/url/:documentId',
-        count: '/getDocumentCount'
+        count: '/getDocumentCount',
+        getAll: '/documents/getAll'
     },
     updateLabels: '/updateLabes',
     // Packing list endpoints
