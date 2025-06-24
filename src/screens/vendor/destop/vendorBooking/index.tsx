@@ -382,7 +382,7 @@ export default function Home() {
           />
         </div>
       </section>
-      <section className="mb-2">
+      {/* <section className="mb-2">
         <div className="w-full max-w-7xl mx-auto p-4">
           <DocumentHeader
             Icon={
@@ -407,13 +407,6 @@ export default function Home() {
             ) : overAllTableData.length === 0 ? (
               <div className="text-gray-500 p-4">No data found</div>
             ) : (
-              // <>
-              //   <PendingDataTableForPo
-              //     timelineData={timeLineData}
-              //     onRefresh={refreshTimelineData}
-              //     selectable={false}
-              //   />
-              // </>
               <ExampleScrollableTable
                 showDocuments={false}
                 showDocumentsSubcolumns={true}
@@ -425,7 +418,7 @@ export default function Home() {
             )}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="mb-2">
         <div className="w-full max-w-7xl mx-auto p-4">
@@ -452,8 +445,7 @@ export default function Home() {
               <div className="text-gray-500 p-4">No data found</div>
             ) : (
               <ExampleScrollableTable
-                showDocuments={true}
-                showDocumentsSubcolumns={true}
+                showDocumentsAllColumns={true}
                 tableData={overAllTableData}
                 setTableData={setOverAllTableData}
                 refreshData={() => fetchOverall(selectedDate)}
