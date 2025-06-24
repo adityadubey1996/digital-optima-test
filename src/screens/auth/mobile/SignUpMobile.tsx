@@ -328,6 +328,7 @@ export default function SignupPageMobile() {
 
   const singUpLinkStyle: React.CSSProperties = {
     textAlign: "center",
+    color: theme.colors.primary,
     textDecoration: "none",
     fontSize: theme.fonts.mobile.signupPageLink.size,
     fontWeight: theme.fonts.mobile.signupPageLink.weight,
@@ -349,8 +350,8 @@ export default function SignupPageMobile() {
 
   const signupTextStyle: React.CSSProperties = {
     textAlign: "center",
-    fontSize: theme.fonts.mobile.body.size,
-    marginBottom: "1rem",
+    fontSize: theme.fonts.mobile.signupPageLink.size,
+    fontWeight: theme.fonts.mobile.signupPageLink.weight,
   }
 
   const termsTextStyle: React.CSSProperties = {
