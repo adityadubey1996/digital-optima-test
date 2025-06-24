@@ -180,7 +180,6 @@ export default function SigninPageMobile() {
     textAlign: "center",
     fontSize: theme.fonts.mobile.signupPageLink.size,
     fontWeight: theme.fonts.mobile.signupPageLink.weight,
-    marginBottom: "1rem",
   }
 
   const termsTextStyle: React.CSSProperties = {

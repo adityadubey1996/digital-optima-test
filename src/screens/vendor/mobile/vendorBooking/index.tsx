@@ -365,7 +365,7 @@ export default function Home() {
           <PendingDataTableForPo timelineData={timeLineData} />
         </div>
       </section>
-      <section className="mb-2">
+      {/* <section className="mb-2">
         <div className="w-full max-w-7xl mx-auto">
           <div className="p-4">
             <DocumentHeader
@@ -403,7 +403,7 @@ export default function Home() {
             )}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <section className="mb-2">
         <div className="w-full max-w-7xl mx-auto">
@@ -434,8 +434,7 @@ export default function Home() {
               <div className="text-gray-500 p-4">No data found</div>
             ) : (
               <ExampleScrollableTable
-                showDocuments={true}
-                showDocumentsSubcolumns={true}
+                showDocumentsAllColumns={true}
                 tableData={overAllTableData}
                 setTableData={setOverAllTableData}
                 refreshData={() => fetchOverall(selectedDate)}
