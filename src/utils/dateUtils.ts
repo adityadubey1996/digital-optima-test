@@ -1,11 +1,11 @@
 import { parse, format, isValid, parseISO, startOfDay } from 'date-fns';
 
 /**
- * Formats a date string to MM-DD-YYYY format
+ * Formats a date string to DD-MMM-YYYY format
  * @param dateString - The date string to format (supports multiple formats)
- * @returns Formatted date string in MM-DD-YYYY format or 'N/A' if invalid
+ * @returns Formatted date string in DD-MMM-YYYY format or 'N/A' if invalid
  */
-export const formatDateToMMDDYYYY = (dateString: string | null | undefined): string => {
+export const formatDateToDDMMMYYYY = (dateString: string | null | undefined): string => {
     if (!dateString) return 'N/A';
     
     try {
@@ -29,7 +29,7 @@ export const formatDateToMMDDYYYY = (dateString: string | null | undefined): str
             }
         }
 
-        return isValid(date) ? format(date, 'MM-dd-yyyy') : 'Invalid Date';
+        return isValid(date) ? format(date, 'dd-MMM-yyyy') : 'Invalid Date';
     } catch (err) {
         return 'Invalid Date';
     }

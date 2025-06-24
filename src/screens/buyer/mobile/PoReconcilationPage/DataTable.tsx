@@ -11,6 +11,7 @@ import PackingListSummary from "@/components/mobile/requestByAirOrderHeader"
 import { Button } from "@/components/ui/button"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
 import { useEmailApprove } from '@/hooks/useEmailApprove'
+import { formatDateToDDMMMYYYY } from "@/utils/dateUtils"
 
 interface DataTableForPoProps {
     showTotal?: boolean;
@@ -25,7 +26,7 @@ const columns = [
     { header: "PO ID", accessor: "name", width: "80px" },
     { header: "Vendor Name", accessor: "vendorName", width: "150px" },
     { header: "Total Quantity", accessor: "totalQuantity", width: "120px" },
-    { header: "Ship By Date (MM-DD-YYYY)", accessor: "shipByDate", width: "150px" },
+    { header: "Ship By Date (DD-MMM-YYYY)", accessor: "shipByDate", width: "150px" },
 ];
 
 export const DataTableForPo = ({
@@ -57,7 +58,7 @@ export const DataTableForPo = ({
             vendorId: d.vendorId,
             vendorName: d.vendorName,
             totalQuantity: d.totalQuantities?.ordered,
-            shipByDate: d.datePlanned ? format(parseISO(d.datePlanned), 'MM-dd-yyyy') : '',
+            shipByDate: d.datePlanned ? formatDateToDDMMMYYYY(d.datePlanned) : '',
             odooId: d.odooId,
             poLines: d.poLines,
             vendorEmail: d.vendorEmail

@@ -8,6 +8,8 @@ import ProfileDialog from '../ui/profilePage'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'react-hot-toast'
 import { getNavItems } from '@/utils/navigation'
+import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
+import { getNameAbbreviation } from '@/utils'
 
 // A simple hook to get window size
 function useWindowSize() {
@@ -30,7 +32,7 @@ export default function Sidebar() {
     const { theme } = useTheme()
     const { width } = useWindowSize()
     const [opnProfile, setOpenProfile] = useState(false)
-    const { logout } = useAuth()
+    const { logout, name } = useAuth()
     const navItems = getNavItems(location.pathname, navigate, "home")
 
     // We'll show the static sidebar only if the width is 1200px or more.
@@ -49,10 +51,14 @@ export default function Sidebar() {
     // User profile section with logout button
     const UserProfileSection = () => (
         <div className="w-full">
-            <div className="flex items-center space-x-3 mb-3 cursor-pointer" onClick={() => setOpenProfile(true)}>
-                <div className="w-10 h-10 rounded-full bg-gray-300"></div>
+            <div className="flex bg items-center space-x-3 mb-3 cursor-pointer"
+            //  onClick={() => setOpenProfile(true)}
+             >
+                <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+                    {getNameAbbreviation(name || '')}
+                </div>
                 <div>
-                    <p className="font-medium">John Doe</p>
+                    <p className="font-medium">{name ? name : 'N/A'}</p>
                 </div>
             </div>
             <Button
@@ -75,6 +81,7 @@ export default function Sidebar() {
                     style={{
                         margin: '10px',
                         borderRadius: theme.borderRadius.borderRadius,
+                        backgroundColor: theme.colors.secondary,
                     }}
                 >
                     <div className="p-4 space-y-4">
@@ -103,9 +110,11 @@ export default function Sidebar() {
                             })}
                         </nav>
                     </div>
-                    <div className="absolute bottom-0 w-full p-4 border-t border-[#E5E1FF]" onClick={() => {
-                        setOpenProfile(true)
-                    }}>
+                    <div className="absolute bottom-0 w-full p-4 border-t border-[#E5E1FF]" 
+                    // onClick={() => {
+                    //     setOpenProfile(true)
+                    // }}
+                    >
                         <UserProfileSection />
                     </div>
                 </aside>
@@ -152,9 +161,7 @@ export default function Sidebar() {
                                     )}
                                 </nav>
                             </div>
-                            <div className="absolute bottom-0 w-full p-4" onClick={() => {
-                                setOpenProfile(true)
-                            }}>
+                            <div className="absolute bottom-0 w-full p-4">
                                 <UserProfileSection />
                             </div>
                         </SheetContent>

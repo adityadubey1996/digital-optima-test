@@ -48,13 +48,7 @@ export function getNavItems(
                     isActive: activeItem === "documentList",
                     onClick: () => navigate("/buyer/documentList"),
                 },
-                {
-                    icon: ClipboardList,
-                    label: "Reports",
-                    href: "/buyer/reports",
-                    isActive: activeItem === "reports",
-                    onClick: () => navigate("/buyer/reports"),
-                },
+               
                 {
                     icon: Settings,
                     label: "Settings",
@@ -146,13 +140,13 @@ export function getNavItems(
                     isActive: activeItem === "booking_good_to_go",
                     onClick: () => navigate("/control-tower/documentList"),
                 },
-                {
-                    icon: ClipboardList,
-                    label: "Reports",
-                    href: "/control-tower/reports",
-                    isActive: activeItem === "reports",
-                    onClick: () => navigate("/control-tower/reports"),
-                },
+                // {
+                //     icon: ClipboardList,
+                //     label: "Reports",
+                //     href: "/control-tower/reports",
+                //     isActive: activeItem === "reports",
+                //     onClick: () => navigate("/control-tower/reports"),
+                // },
                 {
                     icon: Settings,
                     label: "Settings",
