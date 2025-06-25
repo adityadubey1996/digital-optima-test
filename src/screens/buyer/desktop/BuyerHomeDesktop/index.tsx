@@ -173,7 +173,7 @@ export default function Home() {
 
             return {
                 id: item.odooId,
-                poNumber: item.name || "-",
+                poNumber: item.odooId || "-",
                 brand: item.brand || "-",
                 shipByDate: formattedDate,
                 changeRequest: item.description || "-",

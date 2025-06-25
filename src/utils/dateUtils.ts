@@ -1,4 +1,5 @@
 import { parse, format, isValid, parseISO, startOfDay } from 'date-fns';
+import moment from 'moment';
 
 /**
  * Formats a date string to DD-MMM-YYYY format
@@ -45,3 +46,17 @@ export const convertToUTCStartOfDay = (date: Date | string): string => {
     const startOfDayDate = startOfDay(localDate);
     return startOfDayDate.toISOString()
 }; 
+
+export const formatDate = (date: any) => {
+    let formattedDate = "-";
+    if (date) {
+      // Try date-fns first
+      try {
+        formattedDate = moment(date).format("DD MMM YY");
+      } catch (dateFnsError) {
+        // If date-fns fails, try moment
+        formattedDate = moment(new Date(date), "dd MMM yy").toString();
+      }
+    }
+    return formattedDate;
+  };
