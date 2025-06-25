@@ -109,6 +109,8 @@ interface ScrollableDataTableProps<
 
     /** If true, we show the 2-row "Documents" heading with 3 sub-columns and a single-level approach for "Packing List" & "SSCC Label" columns. */
     showDocumentsAllColumns?: boolean
+
+    ref?: React.RefObject<HTMLDivElement>;
 }
 
 /** Renders the action cell (unchanged). */
@@ -399,7 +401,8 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
 
     showDocumentsSubcolumns = false,
     showDocuments = false,
-    showDocumentsAllColumns = false
+    showDocumentsAllColumns = false,
+    ref,
 }: ScrollableDataTableProps<T>) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -662,7 +665,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                 borderRadius: "15px",
                 boxShadow: "0px 17.989px 26.983px 8.994px rgba(0, 0, 0, 0.15)",
             }}
-            ref={tableRef}
+            ref={ref}
         >
             <table className="w-full border-collapse">
                 {/* 

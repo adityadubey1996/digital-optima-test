@@ -62,6 +62,7 @@ interface ExampleScrollableTableProps {
     selectable?:boolean;
     handleChange?: (row: any) => void;
     totalData?: any[];
+    ref?: React.RefObject<HTMLDivElement>;
 }
 
 const columns = [
@@ -99,6 +100,7 @@ const generateRandomData = (): ProductData => ({
 })
 
 export default function ExampleScrollableTable({ 
+
     showActions = true,
     showTotals = true,
     height = "400px",
@@ -116,7 +118,8 @@ export default function ExampleScrollableTable({
     onReject,
     selectable = true,
     handleChange,
-    totalData
+    totalData,
+    ref,
 }: ExampleScrollableTableProps): React.ReactElement {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -227,7 +230,7 @@ export default function ExampleScrollableTable({
     if (data && data.length === 0) {
         return <div className="bg-white rounded-lg shadow p-6">No data available.</div>;
     }
-    console.log('columns',columns)
+
 
     return (
         <div className="p-6" style={isMobile ? {
@@ -239,6 +242,7 @@ export default function ExampleScrollableTable({
             ...customContainerStyle,
         }}>
             <ScrollableDataTable
+                ref={ref}
                 columns={columns && columns.length > 0 ? columns : columns as any}
                 data={tableData.map((data: any) => ({
                     
