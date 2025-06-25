@@ -26,6 +26,9 @@ import SectionLoader from "@/components/ui/SectionLoader";
 import AcceptRejectButton from "./AcceptRejectButton";
 import { ConfirmModal } from "@/components/shared/ConfirmRejectModal";
 import toast from "react-hot-toast";
+import { formatDate } from "@/utils/dateUtils";
+import { usePODocuments } from "@/hooks/usePODocuments";
+import { PODocumentType } from "@/api/purchaseOrders";
 export default function Home() {
   const { theme } = useTheme();
   const { id } = useParams();
@@ -44,7 +47,33 @@ export default function Home() {
   const [showRejectModel, setShowRejectModel] = useState(false);
 
   // Use the packing list hook
-  const { items, isLoadingItems, refreshItems, approveItem, rejectItem } = usePackingList(id || "");
+  const { items, isLoadingItems, refreshItems, approveItem, rejectItem } =
+    usePackingList(id || "");
+  const { documents, isLoadingDocuments, downloadDocument, getViewUrl } =
+    usePODocuments(id);
+
+  const documentTypes: { type: PODocumentType; title: string }[] = [
+    { type: "COMMERCIAL_INVOICE", title: "Commercial Invoice" },
+    { type: "MARKS_AND_NUMBERS", title: "Marks and Numbers" },
+    { type: "BOOKING_CONFIRMATION", title: "Booking Confirmation" },
+  ];
+
+  const handleDownload = async (documentId: string) => {
+    try {
+      await downloadDocument(documentId);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
+
+  const handleView = async (documentId: string) => {
+    try {
+      const viewUrl = await getViewUrl(documentId);
+      window.open(viewUrl, "_blank");
+    } catch (error) {
+      console.error("View failed:", error);
+    }
+  };
 
   useLayoutEffect(() => {
     if (id) {
@@ -77,15 +106,15 @@ export default function Home() {
   }, [items]);
 
   const handleConfirmAction = (comment: string, isReject: boolean) => {
-      if (isReject) {
-          rejectItem(id, comment, items);
-      } else {
-          approveItem(id, comment, items);
-      }
-      refreshItems(id, isPendingApprovalPO)
-      setShowAcceptModel(false);
-      setShowRejectModel(false);
-      navigate(`/buyer/poDetails/${id}`)
+    if (isReject) {
+      rejectItem(id, comment, items);
+    } else {
+      approveItem(id, comment, items);
+    }
+    refreshItems(id, isPendingApprovalPO);
+    setShowAcceptModel(false);
+    setShowRejectModel(false);
+    navigate(`/buyer/poDetails/${id}`);
   };
 
   // Merge table styles
@@ -245,12 +274,30 @@ export default function Home() {
 
         <section className="mb-8">
           <VendorHeader
-            vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
+            vendor={
+              data && data.length && data[0]?.vendorName
+                ? data[0].vendorName
+                : "-"
+            }
             brand={data && data.length && data[0].brand ? data[0].brand : "-"}
-            shipByDate={data && data.length && data[0]?.datePlanned ? data[0].datePlanned : "-"}
-            cargoReadyDate={data && data.length && data[0]?.cargoReadyDate ? data[0].cargoReadyDate : "-"}
-            portOfLoading={data && data.length && data[0]?.origin ? data[0].origin : "-"}
-            destination={data && data.length && data[0]?.destination ? data[0].destination : "-"}
+            shipByDate={
+              data && data.length && data[0]?.datePlanned
+                ? formatDate(data[0].datePlanned)
+                : "-"
+            }
+            cargoReadyDate={
+              data && data.length && data[0]?.cargoReadyDate
+                ? data[0].cargoReadyDate
+                : "-"
+            }
+            portOfLoading={
+              data && data.length && data[0]?.origin ? data[0].origin : "-"
+            }
+            destination={
+              data && data.length && data[0]?.destination
+                ? data[0].destination
+                : "-"
+            }
             fontSize={{
               label: theme.fonts.web.venderDetialsPage.infoHeader.size, // 14px
               value: theme.fonts.web.venderDetialsPage.infoDescription.size, // 18px
@@ -281,7 +328,13 @@ export default function Home() {
                 className="w-20 h-20 object-contain"
               />
             }
-            title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : "Cancelled/Rejected PO"}
+            title={
+              data &&
+              data.length &&
+              data[0]?.approvalStatus === "pending_approval"
+                ? "SKU Change Request" : data[0]?.approvalStatus === "rejected"
+                ? "Cancelled/Rejected PO" : data[0]?.approvalStatus === "approved" ? "SKU Approved Request" : "-"
+            }
             // title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : data && data.length && (data[0]?.approvalStatus ==='cancelled' || data[0]?.approvalStatus ==='rejected') ? "Cancelled/Rejected PO" : ""}
             subtitle="SKU units are derived from the uploaded PO"
             showSeeMore={false}
@@ -304,12 +357,19 @@ export default function Home() {
                 columns={previewColumns}
                 height="auto"
               />
-              {data && data.length && data[0]?.approvalStatus ==='pending_approval' && <AcceptRejectButton onApprove={() => setShowAcceptModel(true)} onReject={() => setShowRejectModel(true)}/>}
+              {data &&
+                data.length &&
+                data[0]?.approvalStatus === "pending_approval" && (
+                  <AcceptRejectButton
+                    onApprove={() => setShowAcceptModel(true)}
+                    onReject={() => setShowRejectModel(true)}
+                  />
+                )}
             </>
           )}
         </section>
 
-        <section className="mb-8 mt-8">
+        {/* <section className="mb-8 mt-8">
           <DocumentHeader
             Icon={
               <img
@@ -326,9 +386,9 @@ export default function Home() {
           <div>
             <GuageComponetForPo />
           </div>
-        </section>
+        </section> */}
 
-        <section className="mb-8">
+        {/* <section className="mb-8">
           <DocumentHeader
             Icon={
               <img
@@ -343,7 +403,7 @@ export default function Home() {
             onSeeMoreClick={() => console.log("See More clicked")}
           />
           <DataTableForPo />
-        </section>
+        </section> */}
 
         <section className="mb-8">
           <div
@@ -362,110 +422,104 @@ export default function Home() {
               subtitle="Documents uploaded in the portal"
               onSeeMoreClick={() => console.log("See More clicked")}
             />
-            <DocumentListPro
-              documents={[
-                {
-                  title: "Commercial Invoice",
-                  submissionDate: "19 Feb 2025",
-                  onDownload: () =>
-                    console.log("Downloading Commercial Invoice"),
-                  onView: () => console.log("Viewing Commercial Invoice"),
-                },
-                {
-                  title: "Marks and Numbers",
-                  submissionDate: "19 Feb 2025",
-                  onDownload: () =>
-                    console.log("Downloading Marks and Numbers"),
-                  onView: () => console.log("Viewing Marks and Numbers"),
-                },
-                {
-                  title: "Booking Confirmations",
-                  submissionDate: "19 Feb 2025",
-                  onDownload: () =>
-                    console.log("Downloading Booking Confirmations"),
-                  onView: () => console.log("Viewing Booking Confirmations"),
-                },
-              ]}
-              showIcons={false}
-              showSubmittedText={false}
-              styles={{
-                backgroundColor: "#E2E2FC",
-                textColor: "#1E1E1E",
-                borderColor: "#D1D5DB",
-                buttonBackground: theme.colors.secondary,
-                iconColor: "#2563EB",
-                fontSize: {
-                  title: {
-                    mobile: "1rem",
-                    desktop: "1.125rem",
+            {isLoadingDocuments ? (
+              <div className="flex justify-center items-center p-4">
+                <SectionLoader message="Loading documents..." />
+              </div>
+            ) : documents.length === 0 ? (
+              <div className="text-gray-500 p-4">Sorry no documents found</div>
+            ) : (
+              <DocumentListPro
+                documents={documents.map((doc) => {
+                  const docType = documentTypes.find(
+                    (d) => d.type === doc.type
+                  );
+                  return {
+                    title: docType?.title || "-",
+                    submissionDate: formatDate(doc.uploadedAt),
+                    onView: () => handleView(doc.id || ""),
+                    onDownload: () => handleDownload(doc.id || ""),
+                  };
+                })}
+                showIcons={true}
+                showSubmittedText={false}
+                styles={{
+                  backgroundColor: "#E2E2FC",
+                  textColor: "#1E1E1E",
+                  borderColor: "#D1D5DB",
+                  buttonBackground: theme.colors.secondary,
+                  iconColor: "#2563EB",
+                  fontSize: {
+                    title: {
+                      mobile: "1rem",
+                      desktop: "1.125rem",
+                    },
+                    date: {
+                      mobile: "0.75rem",
+                      desktop: "0.875rem",
+                    },
                   },
-                  date: {
-                    mobile: "0.75rem",
-                    desktop: "0.875rem",
+                  fontWeight: {
+                    title: {
+                      mobile: "550",
+                      desktop: "550",
+                    },
+                    date: {
+                      mobile: "300",
+                      desktop: "300",
+                    },
                   },
-                },
-                fontWeight: {
-                  title: {
-                    mobile: "550",
-                    desktop: "550",
+                  padding: {
+                    iconContainer: "0.5rem",
                   },
-                  date: {
-                    mobile: "300",
-                    desktop: "300",
-                  },
-                },
-                padding: {
-                  iconContainer: "0.5rem",
-                },
-              }}
-            />
+                }}
+              />
+            )}
           </div>
         </section>
 
         {showAcceptModel && (
           <ConfirmModal
-              showModal={showAcceptModel}
-              title="Are you sure you want to approve this request?"
-              onClose={() => {
-                  setShowAcceptModel(false)
-              }}
-              description="This action cannot be undone."
-              confirmLabel="Approve"
-              confirmVariant="approve"
-              onConfirm={(comment) => {
-                  if(comment && comment.length > 0 && comment.trim() !== ''){
-                      handleConfirmAction(comment, false)
-                  }
-                  else{
-                      toast.error('Please enter a comment to approve')
-                  }
-                  }}
-              headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
+            showModal={showAcceptModel}
+            title="Are you sure you want to approve this request?"
+            onClose={() => {
+              setShowAcceptModel(false);
+            }}
+            description="This action cannot be undone."
+            confirmLabel="Approve"
+            confirmVariant="approve"
+            onConfirm={(comment) => {
+              if (comment && comment.length > 0 && comment.trim() !== "") {
+                handleConfirmAction(comment, false);
+              } else {
+                toast.error("Please enter a comment to approve");
+              }
+            }}
+            headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
           />
-      )}
+        )}
 
-      {showRejectModel && (
+        {showRejectModel && (
           <ConfirmModal
-              showModal={showRejectModel}
-              onClose={() => {setShowRejectModel(false)}}
-              title="Are you sure you want to reject this request?"
-              description="This action cannot be undone."
-              confirmLabel="Reject"
-              confirmVariant="reject"
-              isReject
-              onConfirm={(comment) => {
-                  if(comment && comment.length > 0 && comment.trim() !== ''){
-                      handleConfirmAction(comment, true)
-                  }
-                  else{
-                      toast.error('Please enter a comment to reject')
-                  }
-                
-                  
-                  }}
-              headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
+            showModal={showRejectModel}
+            onClose={() => {
+              setShowRejectModel(false);
+            }}
+            title="Are you sure you want to reject this request?"
+            description="This action cannot be undone."
+            confirmLabel="Reject"
+            confirmVariant="reject"
+            isReject
+            onConfirm={(comment) => {
+              if (comment && comment.length > 0 && comment.trim() !== "") {
+                handleConfirmAction(comment, true);
+              } else {
+                toast.error("Please enter a comment to reject");
+              }
+            }}
+            headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
           />
-      )}
+        )}
       </DashboardLayout>
     </>
   );

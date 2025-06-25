@@ -2,6 +2,7 @@ import DataChart from "@/components/desktop/dataChart"
 import OrderHeader from "../../../../components/desktop/DataTableInfoSection"
 import { useTheme } from "@/context/ThemeContext"
 import { useAuth } from "@/context/AuthContext"
+import { formatDate } from "@/utils/dateUtils"
 
 
 export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
@@ -27,7 +28,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
                 brand={data && data.length && data[0].brand ? data[0].brand : "-"}
                 productName={data && data.length && data[0]?.name ? data[0].name : "-"}
                 vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
-                shipByDate={data && data.length && data[0]?.datePlanned ? data[0].datePlanned : "-"}
+                shipByDate={data && data.length && data[0]?.datePlanned ? formatDate(data[0].datePlanned) : "-"}
                 color="Navy"
                 showActionButton={data && data.length && data[0]?.approvalStatus ==='pending_approval'}
 

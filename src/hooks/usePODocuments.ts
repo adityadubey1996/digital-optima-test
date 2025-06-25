@@ -41,7 +41,7 @@ interface UsePODocumentsReturn {
 // Maximum file size in bytes (25MB as per backend)
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
-export const usePODocuments = (poId: string | null): UsePODocumentsReturn => {
+export const usePODocuments = (poId: string | null | undefined): UsePODocumentsReturn => {
     const [documents, setDocuments] = useState<DocumentMetadata[]>([]);
     const [isLoadingDocuments, setIsLoadingDocuments] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
