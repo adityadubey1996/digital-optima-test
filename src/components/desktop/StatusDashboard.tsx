@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Calendar, Edit2, Plus, CirclePlus } from "lucide-react"
+import { Calendar, Edit2, Plus, CirclePlus, Loader2 } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext" // Adjust the import path as needed
 import Ship from '@assets/Ship.svg';
 import CalendarIcon from '@assets/Calendar.svg';
@@ -14,6 +14,8 @@ import { useUser } from "@/context/UserContext";
 import { getRoleDisplayText, isPathMatchingRole, ROLES } from "@/constants/roles";
 import "react-day-picker/dist/style.css";
 import { useAuth } from "@/context/AuthContext";
+import { ingestPurchaseOrders, getSyncStatus } from "@/api/purchaseOrders";
+import { toast } from "react-hot-toast";
 
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
 
@@ -35,9 +37,19 @@ export default function StatusDashboard({ ImportPoButton = false, showAddPoButto
 
     const [isEditing, setIsEditing] = useState(false);
     const [remainDate, setRemainDate] = useState(0);
-    const { userRole, isAuthenticated, isLoading: authLoading } = useAuth()
+    const [isIngesting, setIsIngesting] = useState(false);
+    const [syncStatus, setSyncStatus] = useState<any>(null);
+    const [isLoadingSyncStatus, setIsLoadingSyncStatus] = useState(false);
+    const { userRole, isAuthenticated, isLoading: authLoading, tenantId } = useAuth()
 
     const { selectedDate, setSelectedDate } = useShipDate();
+console.log('syncStatus from here',syncStatus)
+    // Format last sync time for display
+    const lastSyncTimeDisplay = syncStatus?.lastSyncAt 
+        ? new Date(syncStatus.lastSyncAt).toLocaleString() 
+        : null;
+
+console.log(lastSyncTimeDisplay,"lastSyncTimeDisplay fro here")
 
       // Memoize the role-based UI elements
       const roleBasedUI = useMemo(() => {
@@ -86,7 +98,43 @@ useEffect(() => {
         }
     };
 
+    const handleIngestPurchaseOrders = async () => {
+        if (!tenantId) {
+            toast.error('Tenant ID is required for ingestion');
+            return;
+        }
 
+        setIsIngesting(true);
+        try {
+            await ingestPurchaseOrders(tenantId);
+            toast.success('Purchase orders ingested successfully');
+            // Refresh sync status after successful ingestion
+            await fetchSyncStatus();
+        } catch (error) {
+            console.error('Error ingesting purchase orders:', error);
+            toast.error('Failed to ingest purchase orders');
+        } finally {
+            setIsIngesting(false);
+        }
+    };
+
+    // Fetch sync status
+    const fetchSyncStatus = async () => {
+        setIsLoadingSyncStatus(true);
+        try {
+            const status = await getSyncStatus(tenantId || '');
+            setSyncStatus(status?.data);
+        } catch (error) {
+            console.error('Error fetching sync status:', error);
+            toast.error('Failed to fetch sync status');
+        } finally {
+            setIsLoadingSyncStatus(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchSyncStatus();
+    }, []);
 
     return (
         <div className="w-full max-w-7xl mx-auto p-4" style={{ background: 'transparent', justifyContent: 'space-between', paddingBottom: '0px', paddingTop: '0px' }}>
@@ -283,26 +331,37 @@ useEffect(() => {
                             height: "100%",
                             borderRadius: theme.borderRadius.borderRadius,
                         }}
-                        onClick={() => { !ImportPoButton ? navigate('/buyer/poReconcilation') : console.log('import PO') }}
+                        onClick={() => { 
+                            if (!ImportPoButton) {
+                                navigate('/buyer/poReconcilation');
+                            } else {
+                                handleIngestPurchaseOrders();
+                            }
+                        }}
+                        disabled={isIngesting}
                     >
-                        <CirclePlus
-                            className="h-5 w-5"
-                            style={{ height: "25px", width: "25px" }}
-                        />
+                        {isIngesting ? (
+                            <Loader2 
+                                className="h-5 w-5 animate-spin" 
+                                style={{ height: "25px", width: "25px" }}
+                            />
+                        ) : (
+                            <CirclePlus
+                                className="h-5 w-5"
+                                style={{ height: "25px", width: "25px" }}
+                            />
+                        )}
                         <span
                             style={{
                                 fontSize: theme.fonts.web.secondaryHeading.size,
                                 fontWeight: theme.fonts.web.secondaryHeading.weight,
                             }}
                         >
-                            {!ImportPoButton ? `Add PO` : `Import PO`}
+                            {!ImportPoButton ? `Add PO` : isIngesting ? 'Importing...' : 'Import PO'}
                         </span>
                     </Button>
                 </div>}
             </div>
-
-
         </div>
     )
 }
-
