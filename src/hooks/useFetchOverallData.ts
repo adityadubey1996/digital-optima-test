@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { getOverallData } from '@/api/purchaseOrders';
+import { useShipDate } from '@/context/ShipDateContext';
 
 // New hook for fetching overall logistic data
 type UseFetchOverallDataReturn = {
@@ -11,13 +12,13 @@ type UseFetchOverallDataReturn = {
 export function useFetchOverallData(date: Date | undefined): UseFetchOverallDataReturn {
     const [overallData, setOverallData] = useState<any>(null);
     const [loadingOverallData, setLoadingOverallData] = useState(false);
+    const { setIsoDate } = useShipDate();
 
-    const fetchOverall = useCallback(async (targetDate?: Date) => {
+    const fetchOverall = useCallback(async (targetDate: Date) => {
         setLoadingOverallData(true);
         try {
-            const dateToSend = (targetDate || date)?.toISOString();
-            if (dateToSend) {
-                const data = await getOverallData(dateToSend);
+            if (targetDate) {
+                const data = await getOverallData(setIsoDate(targetDate || date));
                 setOverallData(data);
             }
         } catch (err) {
