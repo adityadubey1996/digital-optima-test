@@ -226,7 +226,7 @@ export const DataTableForPo = ({
 
     return (
         <div 
-            ref={containerRef} 
+            
             style={{ 
                 background: theme.colors.dataTableBackground, 
                 borderRadius: '30px',
@@ -261,6 +261,7 @@ export const DataTableForPo = ({
             
             <div style={{ paddingBottom: '2rem' }}>
             <DataChart
+                 ref={containerRef as React.RefObject<HTMLDivElement>}
                     showTotals={showTotal}
                     showActions={showActions}
                     data={rows}

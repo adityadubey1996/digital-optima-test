@@ -103,7 +103,6 @@ export const DataTableForPo = ({
     /* infinite-scroll handler */
     const onScroll = useCallback(() => {
         if (!containerRef.current || loadingMore || loading || !hasMore) return;
-
         const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
         if (scrollHeight - scrollTop <= clientHeight * 1.5) {
             const next = page + 1;
@@ -211,7 +210,7 @@ export const DataTableForPo = ({
 
     /* ───────────── UI  ─────────────────────────────────────── */
     return (
-        <div ref={containerRef} style={{ height: 'auto', overflow: 'auto' }}>
+        <div  style={{ height: 'auto', overflow: 'auto' }}>
             <OrderHeader
                 styles={{
                     backgroundColor: theme.colors.dataTableBackground,
@@ -225,6 +224,7 @@ export const DataTableForPo = ({
             />
             <div style={{ paddingBottom: '2rem' }}>
                 <DataChart
+                ref={containerRef as React.RefObject<HTMLDivElement>}
                     showTotals={showTotal}
                     showActions={showActions}
                     data={rows}
