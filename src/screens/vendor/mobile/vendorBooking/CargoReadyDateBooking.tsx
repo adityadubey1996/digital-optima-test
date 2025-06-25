@@ -311,6 +311,8 @@ export const DataTableForPo = ({ showDetailedPackingList = false, timelineData }
                             <AcceptRejectButton
                         onApproveClick={handleBulkApprove}
                         onRejectClick={handleBulkReject}
+                        approveText="Accept All"
+                        rejectText="Reject All"
                     />
                         </div>
             )}
