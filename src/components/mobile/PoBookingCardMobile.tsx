@@ -11,7 +11,7 @@ import { Weight } from "lucide-react"
 import { useShipDate } from "@/context/ShipDateContext"
 import { useEffect, useState } from "react"
 
-export default function PoBookingCard({ data }: { data: any }) {
+export default function PoBookingCard({ data }: { data?: any }) {
     const { theme } = useTheme()
     const [progressPercentage, setProgressPercentage] = useState(0);    
     const { timeLineData, updateTheTimeLineValue } = useShipDate()
