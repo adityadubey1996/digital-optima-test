@@ -16,7 +16,6 @@ export default function PoBookingCard(data: any) {
 
 
     useEffect(() => {
-        console.log("test")
         let Data = timeLineData || [];
         console.log(timeLineData, "data in PoBookingCard",Data);
 
