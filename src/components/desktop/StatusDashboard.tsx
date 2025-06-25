@@ -16,6 +16,7 @@ import "react-day-picker/dist/style.css";
 import { useAuth } from "@/context/AuthContext";
 import { ingestPurchaseOrders, getSyncStatus } from "@/api/purchaseOrders";
 import { toast } from "react-hot-toast";
+import { Tooltip } from 'react-tooltip';
 
 // import shipIcon from "../assets/ship-icon.png" // Make sure this path is correct
 
@@ -324,6 +325,8 @@ useEffect(() => {
                     }}
                 >
                     <Button
+                     data-tooltip-id="syncTooltip"
+                     data-tooltip-content={lastSyncTimeDisplay}
                         className="text-white p-0 rounded-lg flex flex-col items-center justify-center"
                         style={{
                             backgroundColor: theme.colors.primary,
@@ -360,6 +363,13 @@ useEffect(() => {
                             {!ImportPoButton ? `Add PO` : isIngesting ? 'Importing...' : 'Import PO'}
                         </span>
                     </Button>
+                    {ImportPoButton && lastSyncTimeDisplay && (   <Tooltip
+      id="syncTooltip"
+      place="bottom"      // same as before
+      variant="dark"      // replaces type="dark"
+      float={false}       // solid behavior
+      delayShow={200}     // ms
+    />)}
                 </div>}
             </div>
         </div>
