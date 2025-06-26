@@ -8,10 +8,38 @@ import { Card } from "@/components/ui/card"
 import { useTheme } from "@/context/ThemeContext"
 import Medal from '@/assets/Medal.svg'
 import { Weight } from "lucide-react"
+import { useShipDate } from "@/context/ShipDateContext"
+import { useEffect, useState } from "react"
 
-export default function PoBookingCard() {
+export default function PoBookingCard({ data }: { data?: any }) {
     const { theme } = useTheme()
-    const progressPercentage = 60
+    const [progressPercentage, setProgressPercentage] = useState(0);    
+    const { timeLineData, updateTheTimeLineValue } = useShipDate()
+
+    useEffect(() => {
+        let Data = timeLineData || [];
+        console.log(timeLineData, "data in PoBookingCard",Data);
+
+        const findtheOverallCount = Data.reduce(
+            (acc: { otherCount: number; group1Count: number }, item: any) => {
+                return {
+                    otherCount: acc.otherCount + (item?.otherCount || 0),
+                    group1Count: acc.group1Count + (item?.group1Count || 0),
+                };
+            },
+            { otherCount: 0, group1Count: 0 }
+        );
+        const total = findtheOverallCount.otherCount + findtheOverallCount.group1Count;
+
+         let avg:any = total > 0
+            ? ((findtheOverallCount.otherCount / total) * 100)
+            : 0;
+            setProgressPercentage(avg.toFixed(1))
+            // setProgressPercentage(10)
+
+        // progressPercentage = 10;
+
+    }, [timeLineData]);
 
     // Define variables for font sizes and weights for the card
     const bookingCardFonts = {
@@ -55,7 +83,7 @@ export default function PoBookingCard() {
                                     fontWeight: bookingCardFonts.heading.weight,
                                 }}
                             >
-                                80%
+                                {progressPercentage}%
 
                                 <span
                                     style={{

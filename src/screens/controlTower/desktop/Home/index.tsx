@@ -251,16 +251,13 @@ export default function Home() {
     },
   ];
 
-  try {
-    return (
-      <DashboardLayout headerName={"Control Tower Overview"}>
-        {/* Today's Status Section Placeholder */}
-        <section className="mb-2">
-          <StatusDashboard
-            showAddPoButton={false}
-            loggedInAstext="Command Center"
-          />
-        </section>
+    try {
+        return (
+            <DashboardLayout headerName={'Command Center Overview'}>
+                {/* Today's Status Section Placeholder */}
+                <section className="mb-2">
+                    <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
+                </section>
 
         <section className="mb-12 w-full max-w-7xl mx-auto p-4">
           <WorldMap vendors={vendors} />
@@ -380,37 +377,37 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mb-2">
-          <div className="w-full max-w-7xl mx-auto p-4">
-            <DocumentHeader
-              Icon={
-                <img
-                  src={Building}
-                  alt="Ship illustration"
-                  className="w-10 h-10 object-contain"
-                />
-              }
-              title="Cargo Ready Overview 24 Mar 25"
-              subtitle="Cargo Ready Booking Overview for Ship-by-Date 24 Mar 25"
-              showSeeMore={false}
-              onSeeMoreClick={() => console.log("See More clicked")}
-              // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
-              // colorTheme={theme.colors.yellowHeaderText}
-            />
-            <div style={{ borderRadius: "25px" }}>
-              <StatusDashboard
-                showAddPoButton={false}
-                loggedInAstext="Control Tower"
-              />
-              <StatusCardContainer />
-              <DataChartDesktop />
-            </div>
-          </div>
-        </section>
-      </DashboardLayout>
-    );
-  } catch (error) {
-    console.error("Error rendering Home component:", error);
-    return <div>Error loading control tower dashboard</div>;
-  }
+                <section className="mb-2">
+                    <div className="w-full max-w-7xl mx-auto p-4"  >
+                        <DocumentHeader
+                            Icon={<img src={Building} alt="Ship illustration" className="w-10 h-10 object-contain" />}
+                            title="Cargo Ready Overview 24 Mar 25"
+                            subtitle="Cargo Ready Booking Overview for Ship-by-Date 24 Mar 25"
+                            showSeeMore={false}
+                            onSeeMoreClick={() => console.log('See More clicked')}
+                        // headerTextStyle={{ color: theme.colors.yellowHeaderText }}
+                        // colorTheme={theme.colors.yellowHeaderText}
+                        />
+                        <div style={{ borderRadius: '25px' }}>
+
+                            <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
+                            <StatusCardContainer />
+                            <DataChartDesktop />
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+
+
+            </DashboardLayout>
+        )
+    } catch (error) {
+        console.error('Error rendering Home component:', error)
+        return <div>Error loading control tower dashboard</div>
+    }
 }

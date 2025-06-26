@@ -26,8 +26,12 @@ import { TabletSmartphone } from "lucide-react";
 import moment from "moment";
 import { format } from "date-fns";
 import { usePODocuments } from "@/hooks/usePODocuments";
+import { useShipDate } from "@/context/ShipDateContext";
 
 type POStatus = 'pending_approval' | 'cancelled' | 'rejected';
+
+type StatusType = "error" | "success" | "warning";
+
 interface PendingApprovalPO {
   id: string;
   poNumber: string;
@@ -43,6 +47,10 @@ interface PendingApprovalPO {
 export default function Home() {
   const { theme } = useTheme();
   const navigate = useNavigate();
+  const [EnableView, setEnableView] = useState(false);
+  const [statusCards, setStatusCards] = useState([]);
+  const { timeLineData, refreshTimelineData, selectedDate } = useShipDate();
+
   const { isLoadingPoByStatus, getPurchaseOrdersByStatus } = usePackingList("");
   const [poByStatus, setPoByStatus] = useState<Record<POStatus, PendingApprovalPO[]>>({
       pending_approval: [],
@@ -61,6 +69,11 @@ export default function Home() {
         useEffect(() => {
           fetchDocumentCount()
         }, [])
+
+        useEffect(() => {
+          refreshTimelineData();
+  
+    }, [selectedDate]);
 
 
   useEffect(() => {
@@ -87,6 +100,53 @@ export default function Home() {
   
       fetchAllPOStatuses();
     }, [getPurchaseOrdersByStatus, userId]);
+
+
+    useEffect(() => {
+      if (timeLineData) {
+             let Data: any = timeLineData;
+             const older = Data.find((d: any) => d?._id === 'olderThan16Days');
+             const recent = Data.find((d: any) => d?._id === 'withinLast16Days');
+ 
+             const goodToGo =
+                 (older?.otherCount || 0) + (recent?.otherCount || 0);
+ 
+             const pending =
+                 recent?.group1Count || 0;
+ 
+             const urgent =
+                 older?.group1Count || 0;
+ 
+             const cards: any = [
+                 {
+                     value: goodToGo,
+                     status: "success" as StatusType,
+                     title: "Good To-go",
+                     subtitle: "",
+                     width: "170px",
+                 },
+                 {
+                     value: pending,
+                     status: "warning" as StatusType,
+                     title: "Pending",
+                     subtitle: "",
+                     width: "170px",
+                 },
+                 {
+                     value: urgent,
+                     status: "error" as StatusType,
+                     title: "Urgent",
+                     subtitle: "",
+                     additionalInfo: `${urgent} PO's at risk Need Action`,
+                     widthError: "362px",
+                 },
+             ];
+             setStatusCards(cards);
+             setEnableView(true);
+             console.log("timeLineDatatimeLineData", timeLineData[1], EnableView, statusCards)
+ 
+         }
+   }, [timeLineData, EnableView]);
 
   const transformPoByStatusData = (data: any) => {
     const POSTATUS: Record<POStatus, string> = {
@@ -139,7 +199,7 @@ export default function Home() {
         className="mb-1 p-4"
         style={{ paddingBottom: "0rem", paddingTop: "0.5rem" }}
       >
-        <PoBookingCard />
+         {EnableView ? <PoBookingCard data={timeLineData} /> : null}
       </section>
 
       {/* Tasks Section Placeholder */}
@@ -153,30 +213,31 @@ export default function Home() {
         }}
       >
         <StatusCardContainer
-          cards={[
-            {
-              value: 80,
-              status: "success",
-              title: "Good To-go",
-              subtitle: "",
-              width: "170px",
-            },
-            {
-              value: 20,
-              status: "warning",
-              title: "Pending",
-              subtitle: "",
-              width: "170px",
-            },
-            {
-              value: 20,
-              status: "error",
-              title: "Urgent",
-              subtitle: "",
-              additionalInfo: "20 PO's at risk Need Action",
-              widthError: "362px",
-            },
-          ]}
+          // cards={[
+          //   {
+          //     value: 80,
+          //     status: "success",
+          //     title: "Good To-go",
+          //     subtitle: "",
+          //     width: "170px",
+          //   },
+          //   {
+          //     value: 20,
+          //     status: "warning",
+          //     title: "Pending",
+          //     subtitle: "",
+          //     width: "170px",
+          //   },
+          //   {
+          //     value: 20,
+          //     status: "error",
+          //     title: "Urgent",
+          //     subtitle: "",
+          //     additionalInfo: "20 PO's at risk Need Action",
+          //     widthError: "362px",
+          //   },
+          // ]}
+          cards={statusCards}
         />
       </section>
 

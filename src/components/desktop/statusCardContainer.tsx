@@ -8,7 +8,7 @@ const defaultCards = [
     {
         value: 90,
         status: "success" as const,
-        title: "Good To-go000",
+        title: "Good To-go",
         subtitle: "",
         width: "300px",
     },

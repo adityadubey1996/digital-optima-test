@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({   
-    baseURL: 'http://3.87.91.166:6006/api',
+    baseURL: 'https://digitaloptima.click:6006/api',
     // baseURL: 'http://localhost:6001/api',
 
     headers: {

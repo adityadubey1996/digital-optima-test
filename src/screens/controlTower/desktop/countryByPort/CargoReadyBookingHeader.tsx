@@ -120,7 +120,7 @@ export default function OrderHeader({
                 {
                     value: goodToGo,
                     status: "success" as StatusType,
-                    title: "Good To-go",
+                    title: "Booked",
                     subtitle: "CFS Deliveries",
                     width: "300px",
                 },
@@ -136,8 +136,8 @@ export default function OrderHeader({
                     status: "error" as StatusType,
                     title: "Urgent",
                     subtitle: "CFS Booking",
-                    additionalInfo: `${urgent} PO's at risk Need Action`,
-                    widthError: "520px",
+                    additionalInfo: '',
+                    widthError: "300px",
                 },
             ];
             setStatusCards(cards);
@@ -156,7 +156,7 @@ export default function OrderHeader({
                     color: textColor,
                     fontSize: customFontSize,
                     fontWeight,
-                    padding: "6px",
+           
                     borderRadius: "8px",
                     position: "relative",
                     display: 'flex',
@@ -165,10 +165,10 @@ export default function OrderHeader({
                     justifyContent: 'center',
                     alignItems: 'center',
                     width: '100%',
+                    padding: '30px',
                 }}
             >
-
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                <div style={{ width: '70%', display: 'flex', justifyContent: 'center' }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "16px", minWidth: '200px', width: '70%', flexWrap: 'wrap', justifyContent: 'center ' }}>
                         <div className="flex items-center gap-2" style={{ justifyContent: 'center' }}>
                             <div className="w-4 h-4 bg-green-300 rounded" style={{ background: theme.colors.calendarAvailable }} />
@@ -276,6 +276,7 @@ export default function OrderHeader({
                         </div>
                     )}
                 </div>
+            
                 {/* Left Section */}
 
 
