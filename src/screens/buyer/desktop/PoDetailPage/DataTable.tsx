@@ -3,11 +3,13 @@ import OrderHeader from "../../../../components/desktop/DataTableInfoSection"
 import { useTheme } from "@/context/ThemeContext"
 import { useAuth } from "@/context/AuthContext"
 import { formatDate } from "@/utils/dateUtils"
+import { useShipDate } from "@/context/ShipDateContext"
 
 
 export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals }: any) => {
     const { theme } = useTheme()
     const { name } = useAuth()
+    const { selectedDate } = useShipDate()
 
     const orderDetails = {
         totalPoQuantity: totalData?.quantity || '-',
@@ -28,7 +30,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
                 brand={data && data.length && data[0].brand ? data[0].brand : "-"}
                 productName={data && data.length && data[0]?.name ? data[0].name : "-"}
                 vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
-                shipByDate={data && data.length && data[0]?.datePlanned ? formatDate(data[0].datePlanned) : "-"}
+                shipByDate={formatDate(selectedDate) || "-"}
                 color="Navy"
                 showActionButton={data && data.length && data[0]?.approvalStatus ==='pending_approval'}
 

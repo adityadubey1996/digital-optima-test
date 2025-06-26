@@ -29,10 +29,12 @@ import toast from "react-hot-toast";
 import { formatDate } from "@/utils/dateUtils";
 import { usePODocuments } from "@/hooks/usePODocuments";
 import { PODocumentType } from "@/api/purchaseOrders";
+import { useShipDate } from "@/context/ShipDateContext";
 export default function Home() {
   const { theme } = useTheme();
   const { id } = useParams();
   const { state } = useLocation();
+  const { selectedDate } = useShipDate();
   const navigate = useNavigate();
   const isPendingApprovalPO = state?.isPendingApprovalPO || false;
   console.log("podetails page id", id);
@@ -281,9 +283,7 @@ export default function Home() {
             }
             brand={data && data.length && data[0].brand ? data[0].brand : "-"}
             shipByDate={
-              data && data.length && data[0]?.datePlanned
-                ? formatDate(data[0].datePlanned)
-                : "-"
+              formatDate(selectedDate) || "-"
             }
             cargoReadyDate={
               data && data.length && data[0]?.cargoReadyDate
