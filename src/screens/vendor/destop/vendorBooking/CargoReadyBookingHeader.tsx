@@ -187,7 +187,7 @@ export default function OrderHeader({
                 position: "relative",
                 display: 'flex',
                 justifyContent: 'center',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 width: '100%',
             }}
         >
@@ -251,6 +251,7 @@ export default function OrderHeader({
                     gap: "22px",
                     alignItems: "flex-start",
                     width: '60%',
+                    paddingTop: '25px',
                 }}
             >
               {statusCards && statusCards.length > 0 ?  <StatusDashboard 
@@ -300,7 +301,7 @@ export default function OrderHeader({
                     color: '#6b7280',
                     textAlign: 'center'
                 }}>
-                    Select a date
+                    
                 </span>
             </div>
         }
