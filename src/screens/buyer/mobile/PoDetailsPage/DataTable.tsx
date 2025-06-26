@@ -4,11 +4,13 @@ import { useTheme } from "@/context/ThemeContext"
 import { AcceptRejectButton } from './AcceptRejectButton'
 import { useAuth } from "@/context/AuthContext"
 import { formatDate } from "@/utils/dateUtils"
+import { useShipDate } from "@/context/ShipDateContext"
 
 
 export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPackingList = false, data, columns, selectable, showActions, showTotals, isPendingApprovalPO, onApprove, onReject }: any) => {
     const { theme } = useTheme()
     const { name } = useAuth()
+    const { selectedDate } = useShipDate();
 
 
 
@@ -16,7 +18,7 @@ export const DataTableForPo = ({ height, totalData, handleChange, showDetailedPa
         <div style={{ background: theme.colors.dataTableBackground }}>
             <OrderHeader
                 poNumber={data && data.length && data[0]?.odooId ? data[0]?.odooId : "-"}
-                shipByDate={data && data.length && data[0]?.datePlanned ? formatDate(data[0]?.datePlanned) : "-"}
+                shipByDate={formatDate(selectedDate) || "-"}
                 shipper={data && data.length && data[0]?.vendorName ? data[0]?.vendorName : "-"}
                 buyer={name || "-"}
                 brand={data && data.length && data[0]?.brand ? data[0]?.brand : "-"}
