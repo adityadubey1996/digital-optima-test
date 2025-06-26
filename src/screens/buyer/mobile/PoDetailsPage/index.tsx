@@ -101,7 +101,7 @@ export default function Home() {
         packed_quantity += parseInt(item.packed_quantity);
         material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
-        return { ...item, status: "-" };
+        return { ...item, sku_name: item?.productDetails?.name || '-', status: "-" };
       });
       setData(transformedData);
       setTotalData({
@@ -209,7 +209,7 @@ export default function Home() {
     { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
     {
       header: "SKU Description",
-      accessor: "sku_description",
+      accessor: "sku_name",
       width: "80px",
       fixed: true,
     },
