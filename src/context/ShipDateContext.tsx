@@ -54,7 +54,7 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
 
     const setIsoDate = (isoDate: Date) => {
        return moment.utc(isoDate)
-       .add(1, 'day')
+    .add(1, 'day')
        .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
        .toISOString();
     }
