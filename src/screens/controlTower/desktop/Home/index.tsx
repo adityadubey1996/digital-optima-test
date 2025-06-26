@@ -130,6 +130,22 @@ export default function Home() {
             lng: 120.3,
             category: "red",
         },
+           {
+            id: "11",
+            country: "China",
+            vendor: "Wuxi",
+            lat: 31.57,
+            lng: 120.3,
+            category: "red",
+        },
+           {
+            id: "12",
+            country: "China",
+            vendor: "Wuxi",
+            lat: 31.57,
+            lng: 120.3,
+            category: "red",
+        },
         {
             id: "2",
             country: "India",

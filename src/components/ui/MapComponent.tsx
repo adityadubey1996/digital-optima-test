@@ -20,7 +20,7 @@ import { useTwoFingerMapLock } from "@/hooks/useTwoFingerMapLock"
 function TwoFingerLock() {
     useTwoFingerMapLock(true);
     return null;
-  }
+}
 
 
 interface InfoCardProps {
@@ -195,14 +195,14 @@ const Value = styled.span<{ $fontSize?: string; $fontWeight?: string }>`
 function TouchLogger() {
     const map = useMap();
     useEffect(() => {
-      const cnt = map.getContainer();
-      cnt.addEventListener("touchstart", (e) => {
-        console.log("touches:", e.touches.length);
-      });
-      return () => cnt.removeEventListener("touchstart", console.log);
+        const cnt = map.getContainer();
+        cnt.addEventListener("touchstart", (e) => {
+            console.log("touches:", e.touches.length);
+        });
+        return () => cnt.removeEventListener("touchstart", console.log);
     }, [map]);
     return null;
-  }
+}
 
 
 export default function WorldMap({ vendors, height, width }: WorldMapProps) {
@@ -229,14 +229,14 @@ export default function WorldMap({ vendors, height, width }: WorldMapProps) {
     return (
         <div style={{ width: "100%", height: height || "600px" }}>
             <MapContainer
-  center={center}
-  zoom={zoom}
-  style={{ width: "100%", height: "100%" }}
-  dragging={!isMobile}        // desktop free, mobile locked at mount
-  touchZoom={true}
-  scrollWheelZoom={!isMobile}
->
-{isMobile && <TwoFingerLock />}
+                center={center}
+                zoom={zoom}
+                style={{ width: "100%", height: "100%" }}
+                dragging={!isMobile}        // desktop free, mobile locked at mount
+                touchZoom={true}
+                scrollWheelZoom={!isMobile}
+            >
+                {isMobile && <TwoFingerLock />}
 
                 {/* TileLayer: using a type assertion for attribution */}
                 <TileLayer
