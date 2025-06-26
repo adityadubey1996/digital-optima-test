@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import React, { useEffect, useRef, useState } from "react";
 import DocumentList from "./DocumentationListUpload";
-
 import { ThemedSonnerToaster } from "@/components/ui/toasterComponent";
 import { useTheme } from "@/context/ThemeContext";
 import DocumentHeader from "@/components/desktop/sectionHeader";
@@ -70,7 +69,12 @@ export function UploadPackingListModal({
         packed_quantity += parseInt(item.packed_quantity);
         material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
-        return { ...item, status: Math.abs(item.quantity_variation) > 5 ? "Approval Required" : "OK", };
+        return {
+          ...item,
+          sku_name: item?.productDetails?.name || '-',
+          status:
+            Math.abs(item.quantity_variation) > 5 ? "Approval Required" : "OK",
+        };
       });
       setData(transformedData);
       setTotalData({
@@ -113,10 +117,11 @@ export function UploadPackingListModal({
 
   const handleQuantityChange = (updatedRow: any) => {
     // Calculate percentage variation for the updated row
-    const per =
-      Math.round((((updatedRow.packed_quantity || 0) - updatedRow.quantity) /
+    const per = Math.round(
+      (((updatedRow.packed_quantity || 0) - updatedRow.quantity) /
         updatedRow.quantity) *
-      100);
+        100
+    );
 
     // Calculate new totals and update data in a single pass
     let quantity = 0;
@@ -126,7 +131,7 @@ export function UploadPackingListModal({
     let approvalRequired = false;
 
     const updatedData = data.map((row) => {
-      const isUpdatedRow = row.id === updatedRow.id;
+      const isUpdatedRow = row._id === updatedRow._id;
       const currentRow = isUpdatedRow
         ? {
             ...updatedRow,
@@ -198,7 +203,7 @@ export function UploadPackingListModal({
     checkboxSize: "1rem",
   };
 
-  const BoldContent = ({value}: {value: any}) => {
+  const BoldContent = ({ value }: { value: any }) => {
     return (
       <span
         style={{
@@ -272,7 +277,7 @@ export function UploadPackingListModal({
     { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
     {
       header: "SKU Description",
-      accessor: "sku_description",
+      accessor: "sku_name",
       width: "80px",
       fixed: true,
     },
@@ -339,7 +344,7 @@ export function UploadPackingListModal({
     { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
     {
       header: "SKU Description",
-      accessor: "sku_description",
+      accessor: "sku_name",
       width: "80px",
       fixed: true,
     },
@@ -350,7 +355,12 @@ export function UploadPackingListModal({
       fixed: true,
     },
     { header: "Unit of Measure", accessor: "uom", width: "150px", fixed: true },
-    { header: "Packaging Type", accessor: "package_type", width: "100px", renderCellInTotal: (value: any) => <BoldContent value={value} />, },
+    {
+      header: "Packaging Type",
+      accessor: "package_type",
+      width: "100px",
+      renderCellInTotal: (value: any) => <BoldContent value={value} />,
+    },
     {
       header: "PO Quantity",
       accessor: "quantity",
@@ -375,7 +385,9 @@ export function UploadPackingListModal({
       fixed: true,
       renderInTotal: true,
       renderCell: (value: any) => <VarianceCell value={value} />,
-      renderCellInTotal: (value: any) => <VarianceCell value={value} fontWeight="bold" />,
+      renderCellInTotal: (value: any) => (
+        <VarianceCell value={value} fontWeight="bold" />
+      ),
     },
     {
       header: "Status",
@@ -449,8 +461,10 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
-                      name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
+                      name={data.length && data[0].name ? data[0].name : "-"}
+                      poNumber={
+                        data.length && data[0].odooId ? data[0].odooId : "-"
+                      }
                     />
                   </section>
                   <div
@@ -495,8 +509,10 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
-                      name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
+                      name={data.length && data[0].name ? data[0].name : "-"}
+                      poNumber={
+                        data.length && data[0].odooId ? data[0].odooId : "-"
+                      }
                     />
                   </section>
                   <div
@@ -593,8 +609,10 @@ export function UploadPackingListModal({
                       handleChange={handleQuantityChange}
                       isLoading={isUpdating}
                       height="auto"
-                      name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
+                      name={data.length && data[0].name ? data[0].name : "-"}
+                      poNumber={
+                        data.length && data[0].odooId ? data[0].odooId : "-"
+                      }
                     />
                   </section>
                   <div
@@ -639,8 +657,10 @@ export function UploadPackingListModal({
                       isLoading={isUpdating}
                       height="auto"
                       showDetailedPackingList={true}
-                      name={data.length && data[0].name ? data[0].name : '-'}
-                      poNumber={data.length && data[0].odooId ? data[0].odooId : '-'}
+                      name={data.length && data[0].name ? data[0].name : "-"}
+                      poNumber={
+                        data.length && data[0].odooId ? data[0].odooId : "-"
+                      }
                     />
                   </section>
                   <div

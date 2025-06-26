@@ -35,11 +35,13 @@ import SectionLoader from "@/components/ui/SectionLoader";
 import { formatDate } from "@/utils/dateUtils";
 import { usePODocuments } from "@/hooks/usePODocuments";
 import { PODocumentType } from "@/api/purchaseOrders";
+import { useShipDate } from "@/context/ShipDateContext";
 
 export default function Home() {
   const { theme } = useTheme();
   const { id } = useParams();
   const { state } = useLocation();
+  const { selectedDate } = useShipDate();
   const navigate = useNavigate();
   const isPendingApprovalPO = state?.isPendingApprovalPO || false;
 
@@ -99,7 +101,7 @@ export default function Home() {
         packed_quantity += parseInt(item.packed_quantity);
         material_quantity += parseInt(item.material_quantity);
         quantity_variation += item.quantity_variation;
-        return { ...item, status: "-" };
+        return { ...item, sku_name: item?.productDetails?.name || '-', status: "-" };
       });
       setData(transformedData);
       setTotalData({
@@ -207,7 +209,7 @@ export default function Home() {
     { header: "SKU Code", accessor: "sku_code", width: "80px", fixed: true },
     {
       header: "SKU Description",
-      accessor: "sku_description",
+      accessor: "sku_name",
       width: "80px",
       fixed: true,
     },
@@ -286,10 +288,7 @@ export default function Home() {
                 : "-"
             }
             brand={data && data.length && data[0].brand ? data[0].brand : "-"}
-            shipByDate={
-              data && data.length && data[0]?.datePlanned
-                ? formatDate(data[0].datePlanned)
-                : "-"
+            shipByDate={formatDate(selectedDate) || "-"
             }
             cargoReadyDate={
               data && data.length && data[0]?.cargoReadyDate
