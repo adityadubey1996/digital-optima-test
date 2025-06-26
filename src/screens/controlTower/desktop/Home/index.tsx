@@ -150,7 +150,7 @@ export default function Home() {
 
     try {
         return (
-            <DashboardLayout headerName={'Control Tower Overview'}>
+            <DashboardLayout headerName={'Command Center Overview'}>
                 {/* Today's Status Section Placeholder */}
                 <section className="mb-2">
                     <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
@@ -240,7 +240,7 @@ export default function Home() {
                         />
                         <div style={{ borderRadius: '25px' }}>
 
-                            <StatusDashboard showAddPoButton={false} loggedInAstext="Control Tower" />
+                            <StatusDashboard showAddPoButton={false} loggedInAstext="Command Center" />
                             <StatusCardContainer />
                             <DataChartDesktop />
 

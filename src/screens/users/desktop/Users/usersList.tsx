@@ -54,7 +54,7 @@ const columns = [
 const availableRoles = [
     { value: ROLES.BUYER, label: 'Buyer' },
     { value: ROLES.VENDOR, label: 'Vendor' },
-    { value: ROLES.CONTROL_TOWER, label: 'Control Tower' },
+    { value: ROLES.CONTROL_TOWER, label: 'Command Center' },
     { value: ROLES.CONSIGNEE, label: 'Consignee' },
 ];
 
