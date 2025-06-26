@@ -429,7 +429,7 @@ export default function Home() {
         <div className="text-gray-500 p-4">No data found</div>
       ) : (
         <>
-        {overAllTableData.map(({ cargoDate, docs }) => (
+        {overAllTableData.map(({ cargoDate, docs }: any) => (
         <section className="mb-2">
           <div className="w-full max-w-7xl mx-auto">
             <div className="p-4">
