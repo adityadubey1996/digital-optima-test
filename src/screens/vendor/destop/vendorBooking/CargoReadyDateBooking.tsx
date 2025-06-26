@@ -338,6 +338,8 @@ export const DataTableForPo = ({ timelineData, onRefresh }: { timelineData: Time
                     <AcceptRejectButton
                         onApproveClick={handleBulkApprove}
                         onRejectClick={handleBulkReject}
+                        approveText="Accept All"
+                        rejectText="Reject All"
                     />
           
             )}

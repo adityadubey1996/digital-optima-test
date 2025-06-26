@@ -32,6 +32,9 @@ import FullPageSpinner from "@/components/ui/FullPageSpinner";
 import { ConfirmModal } from "@/components/shared/ConfirmRejectModal";
 import toast from "react-hot-toast";
 import SectionLoader from "@/components/ui/SectionLoader";
+import { formatDate } from "@/utils/dateUtils";
+import { usePODocuments } from "@/hooks/usePODocuments";
+import { PODocumentType } from "@/api/purchaseOrders";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -50,7 +53,34 @@ export default function Home() {
   const [showRejectModel, setShowRejectModel] = useState(false);
 
   // Use the packing list hook
-  const { items, isLoadingItems, refreshItems, approveItem, rejectItem } = usePackingList(id || "");
+  const { items, isLoadingItems, refreshItems, approveItem, rejectItem } =
+    usePackingList(id || "");
+
+  const { documents, isLoadingDocuments, downloadDocument, getViewUrl } =
+    usePODocuments(id);
+
+  const documentTypes: { type: PODocumentType; title: string }[] = [
+    { type: "COMMERCIAL_INVOICE", title: "Commercial Invoice" },
+    { type: "MARKS_AND_NUMBERS", title: "Marks and Numbers" },
+    { type: "BOOKING_CONFIRMATION", title: "Booking Confirmation" },
+  ];
+
+  const handleDownload = async (documentId: string) => {
+    try {
+      await downloadDocument(documentId);
+    } catch (error) {
+      console.error("Download failed:", error);
+    }
+  };
+
+  const handleView = async (documentId: string) => {
+    try {
+      const viewUrl = await getViewUrl(documentId);
+      window.open(viewUrl, "_blank");
+    } catch (error) {
+      console.error("View failed:", error);
+    }
+  };
 
   useLayoutEffect(() => {
     if (id) {
@@ -81,16 +111,16 @@ export default function Home() {
       });
     }
   }, [items]);
-  
+
   const handleConfirmAction = (comment: string, isReject: boolean) => {
-      if (isReject) {
-          rejectItem(id, comment, items);
-      } else {
-          approveItem(id, comment, items);
-      }
-      setShowAcceptModel(false);
-      setShowRejectModel(false);
-      navigate(`/buyer/poDetails/${id}`)
+    if (isReject) {
+      rejectItem(id, comment, items);
+    } else {
+      approveItem(id, comment, items);
+    }
+    setShowAcceptModel(false);
+    setShowRejectModel(false);
+    navigate(`/buyer/poDetails/${id}`);
   };
 
   // Merge table styles
@@ -242,296 +272,322 @@ export default function Home() {
 
   return (
     <>
-      
-        <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
-          {/* Today's Status Section Placeholder */}
-          <section className="mb-1 p-4" style={{ paddingBottom: "0px" }}>
-            <StatusDashboard />
-          </section>
+      <DashboardLayout subtitle={`PO#${id} Overview`} title="Buyer">
+        {/* Today's Status Section Placeholder */}
+        <section className="mb-1 p-4" style={{ paddingBottom: "0px" }}>
+          <StatusDashboard />
+        </section>
 
-          <section className="mb-1 p-4" style={{ paddingTop: "0px" }}>
-            <VendorHeader
-              vendor={data && data.length && data[0]?.vendorName ? data[0].vendorName : "-"}
-              brand={data && data.length && data[0].brand ? data[0].brand : "-"}
-              shipByDate={data && data.length && data[0]?.datePlanned ? data[0].datePlanned : "-"}
-              cargoReadyDate={data && data.length && data[0]?.cargoReadyDate ? data[0].cargoReadyDate : "-"}
-              portOfLoading={data && data.length && data[0]?.origin ? data[0].origin : "-"}
-              destination={data && data.length && data[0]?.destination ? data[0].destination : "-"}
-            />
-          </section>
+        <section className="mb-1 p-4" style={{ paddingTop: "0px" }}>
+          <VendorHeader
+            vendor={
+              data && data.length && data[0]?.vendorName
+                ? data[0].vendorName
+                : "-"
+            }
+            brand={data && data.length && data[0].brand ? data[0].brand : "-"}
+            shipByDate={
+              data && data.length && data[0]?.datePlanned
+                ? formatDate(data[0].datePlanned)
+                : "-"
+            }
+            cargoReadyDate={
+              data && data.length && data[0]?.cargoReadyDate
+                ? data[0].cargoReadyDate
+                : "-"
+            }
+            portOfLoading={
+              data && data.length && data[0]?.origin ? data[0].origin : "-"
+            }
+            destination={
+              data && data.length && data[0]?.destination
+                ? data[0].destination
+                : "-"
+            }
+          />
+        </section>
 
-          <section className="mb-1 p-4" style={{ padding: "0rem 1rem 3rem" }}>
-            <SpecialButton />
-          </section>
-          <section
-            className="mb-1"
-            style={{
-              background: theme.colors.thertiary,
-              borderRadius: "30px",
-              position: "relative",
-            }}
-          >
-            {data && data.length && data[0]?.approvalStatus ==='pending_approval' && <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                height: "30px",
-              }}
-            >
-              <Button
-                variant="primary"
-                size="desktop"
+        <section className="mb-1 p-4" style={{ padding: "0rem 1rem 3rem" }}>
+          <SpecialButton />
+        </section>
+        <section
+          className="mb-1"
+          style={{
+            background: theme.colors.thertiary,
+            borderRadius: "30px",
+            position: "relative",
+          }}
+        >
+          {data &&
+            data[0]?.approvalStatus === "pending_approval" && (
+              <div
                 style={{
-                  backgroundColor: "#FFE5E5",
-                  color: "#1E1E1E",
-                  borderRadius: "15px",
-                  boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
-                  padding: "8px 24px",
                   display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  fontSize: "0.8rem",
-                  fontWeight: "600",
-                  transform: "translate(0px, -70%)",
-                  height: "50px",
-                }}
-                onClick={() => {
-                  console.log("on Action click");
+                  justifyContent: "center",
+                  height: "30px",
                 }}
               >
-                {/* Icon placeholder - replace with your SVG */}
-                <div
+                <Button
+                  variant="primary"
+                  size="desktop"
                   style={{
-                    width: `2.5rem`,
-                    height: `2.5rem`,
-                    position: "relative",
+                    backgroundColor: "#FFE5E5",
+                    color: "#1E1E1E",
+                    borderRadius: "15px",
+                    boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
+                    padding: "8px 24px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    fontSize: "0.8rem",
+                    fontWeight: "600",
+                    transform: "translate(0px, -70%)",
+                    height: "50px",
+                  }}
+                  onClick={() => {
+                    console.log("on Action click");
                   }}
                 >
-                  <img
-                    src={inProgress}
-                    style={{ height: "100%", width: "100%" }}
-                  />
-                </div>
-                {`Action Required: Approve Quantity Variation`}
-              </Button>
-            </div>}
+                  {/* Icon placeholder - replace with your SVG */}
+                  <div
+                    style={{
+                      width: `2.5rem`,
+                      height: `2.5rem`,
+                      position: "relative",
+                    }}
+                  >
+                    <img
+                      src={inProgress}
+                      style={{ height: "100%", width: "100%" }}
+                    />
+                  </div>
+                  {`Action Required: Approve Quantity Variation`}
+                </Button>
+              </div>
+            )}
+          <DocumentHeader
+            Icon={
+              <img
+                src={Building}
+                alt="Ship illustration"
+                className="w-10 h-10 object-contain"
+              />
+            }
+            title={
+              data &&
+              data.length &&
+              data[0]?.approvalStatus === "pending_approval"
+                ? "SKU Change Request" : data[0]?.approvalStatus === "rejected"
+                ? "Cancelled/Rejected PO" : data[0]?.approvalStatus === "approved" ? "SKU Approved Request" : "-"
+            }
+            subtitle="SKU units are derived from the uploaded PO"
+            showSeeMore={false}
+            onSeeMoreClick={() => console.log("See More clicked")}
+            containerStyle={{
+              padding: "0.5rem 1rem 2rem 1rem",
+            }}
+          />
+          {isLoadingItems ? (
+            <div className="flex justify-center items-center p-4">
+              <SectionLoader message="Loading documents..." />
+            </div>
+          ) : items.length === 0 ? (
+            <div className="text-gray-500 p-4">Sorry no details found</div>
+          ) : (
+            <>
+              <DataTableForPo
+                totalData={totalData}
+                showTotals={false}
+                showActions={false}
+                selectable={false}
+                data={data}
+                columns={previewColumns}
+                height="auto"
+                isPendingApprovalPO={
+                  data &&
+                  data.length &&
+                  data[0]?.approvalStatus === "pending_approval"
+                }
+                onApprove={() => setShowAcceptModel(true)}
+                onReject={() => setShowRejectModel(true)}
+              />
+            </>
+          )}
+        </section>
+        <section style={{ height: "50px" }} />
+
+        {/* <section
+          className="mb-1"
+          style={{ borderRadius: "30px", position: "relative" }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              height: "30px",
+            }}
+          >
+            <Button
+              variant="primary"
+              size="desktop"
+              style={{
+                backgroundColor: "#FFE5E5",
+                color: "#1E1E1E",
+                borderRadius: "15px",
+                boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
+                padding: "8px 24px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                fontSize: "0.8rem",
+                fontWeight: "600",
+                transform: "translate(0px, -70%)",
+                height: "50px",
+              }}
+              onClick={() => {
+                console.log("on Action click");
+              }}
+            >
+              {/* Icon placeholder - replace with your SVG 
+              <div
+                style={{
+                  width: `2.5rem`,
+                  height: `2.5rem`,
+                  position: "relative",
+                }}
+              >
+                <img
+                  src={inProgress}
+                  style={{ height: "100%", width: "100%" }}
+                />
+              </div>
+              {`Action Required: Approve Ship-by-Date`}
+            </Button>
+          </div>
+          <DocumentHeader
+            Icon={
+              <img
+                src={changeRequest}
+                alt="Ship illustration"
+                className="w-10 h-10 object-contain"
+              />
+            }
+            title="Ship-by-date Change Request"
+            subtitle="Approve or reject the requested ship mode"
+            showSeeMore={false}
+            onSeeMoreClick={() => console.log("See More clicked")}
+            containerStyle={{
+              padding: "0.5rem 1rem 0rem 1rem",
+            }}
+          />
+          <GuageComponetForPo />
+        </section>
+
+        <section style={{ height: "50px" }} /> */}
+
+        {/* <section
+          className="mb-1"
+          style={{ borderRadius: "30px", position: "relative" }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              height: "30px",
+            }}
+          >
+            <Button
+              variant="primary"
+              size="desktop"
+              style={{
+                backgroundColor: "#FFE5E5",
+                color: "#1E1E1E",
+                borderRadius: "15px",
+                boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
+                padding: "8px 24px",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                fontSize: "0.8rem",
+                fontWeight: "600",
+                transform: "translate(0px, -70%)",
+                height: "50px",
+              }}
+              onClick={() => {
+                console.log("on Action click");
+              }}
+            >
+              {/* Icon placeholder - replace with your SVG 
+              <div
+                style={{
+                  width: `2.5rem`,
+                  height: `2.5rem`,
+                  position: "relative",
+                }}
+              >
+                <img
+                  src={inProgress}
+                  style={{ height: "100%", width: "100%" }}
+                />
+              </div>
+              {`Action Required: Approve Quantity Variation`}
+            </Button>
+          </div>
+          <DocumentHeader
+            Icon={
+              <img
+                src={Building}
+                alt="Ship illustration"
+                className="w-10 h-10 object-contain"
+              />
+            }
+            title="Ship Mode Change Request"
+            subtitle="Approve or reject the requested Ship-by-Date"
+            showSeeMore={false}
+            onSeeMoreClick={() => console.log("See More clicked")}
+            containerStyle={{
+              padding: "0.5rem 1rem 2rem 1rem",
+            }}
+          />
+          <DataTableForPo2 />
+        </section> */}
+        <section className="mb-1 p-4">
+          <div className="w-full max-w-7xl mx-auto p-2">
             <DocumentHeader
               Icon={
                 <img
-                  src={Building}
+                  src={Document}
                   alt="Ship illustration"
                   className="w-10 h-10 object-contain"
                 />
               }
-              title={data && data.length && data[0]?.approvalStatus ==='pending_approval' ? "SKU Change Request" : "Cancelled/Rejected PO"}
-              subtitle="SKU units are derived from the uploaded PO"
+              title="Documentation Overview"
+              subtitle="Documents uploaded in the portal"
               showSeeMore={false}
+              showSeeMoreIcon
               onSeeMoreClick={() => console.log("See More clicked")}
-              containerStyle={{
-                padding: "0.5rem 1rem 2rem 1rem",
-              }}
             />
-            {isLoadingItems ? (
+            {isLoadingDocuments ? (
               <div className="flex justify-center items-center p-4">
                 <SectionLoader message="Loading documents..." />
               </div>
-            ) : items.length === 0 ? (
-              <div className="text-gray-500 p-4">Sorry no details found</div>
+            ) : documents.length === 0 ? (
+              <div className="text-gray-500 p-4">Sorry no documents found</div>
             ) : (
-              <>
-                <DataTableForPo
-                  totalData={totalData}
-                  showTotals={true}
-                  showActions={false}
-                  selectable={false}
-                  data={data}
-                  columns={previewColumns}
-                  height="auto"
-                  isPendingApprovalPO={data && data.length && data[0]?.approvalStatus ==='pending_approval'}
-                  onApprove={() => setShowAcceptModel(true)} 
-                  onReject={() => setShowRejectModel(true)}
-                />
-              </>)}
-          </section>
-          <section style={{ height: "50px" }} />
-
-          <section
-            className="mb-1"
-            style={{ borderRadius: "30px", position: "relative" }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                height: "30px",
-              }}
-            >
-              <Button
-                variant="primary"
-                size="desktop"
-                style={{
-                  backgroundColor: "#FFE5E5",
-                  color: "#1E1E1E",
-                  borderRadius: "15px",
-                  boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
-                  padding: "8px 24px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  fontSize: "0.8rem",
-                  fontWeight: "600",
-                  transform: "translate(0px, -70%)",
-                  height: "50px",
-                }}
-                onClick={() => {
-                  console.log("on Action click");
-                }}
-              >
-                {/* Icon placeholder - replace with your SVG */}
-                <div
-                  style={{
-                    width: `2.5rem`,
-                    height: `2.5rem`,
-                    position: "relative",
-                  }}
-                >
-                  <img
-                    src={inProgress}
-                    style={{ height: "100%", width: "100%" }}
-                  />
-                </div>
-                {`Action Required: Approve Ship-by-Date`}
-              </Button>
-            </div>
-            <DocumentHeader
-              Icon={
-                <img
-                  src={changeRequest}
-                  alt="Ship illustration"
-                  className="w-10 h-10 object-contain"
-                />
-              }
-              title="Ship-by-date Change Request"
-              subtitle="Approve or reject the requested ship mode"
-              showSeeMore={false}
-              onSeeMoreClick={() => console.log("See More clicked")}
-              containerStyle={{
-                padding: "0.5rem 1rem 0rem 1rem",
-              }}
-            />
-            <GuageComponetForPo />
-          </section>
-
-          <section style={{ height: "50px" }} />
-
-          <section
-            className="mb-1"
-            style={{ borderRadius: "30px", position: "relative" }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                height: "30px",
-              }}
-            >
-              <Button
-                variant="primary"
-                size="desktop"
-                style={{
-                  backgroundColor: "#FFE5E5",
-                  color: "#1E1E1E",
-                  borderRadius: "15px",
-                  boxShadow: "0px 10px 15px 5px rgba(0, 0, 0, 0.15)",
-                  padding: "8px 24px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  fontSize: "0.8rem",
-                  fontWeight: "600",
-                  transform: "translate(0px, -70%)",
-                  height: "50px",
-                }}
-                onClick={() => {
-                  console.log("on Action click");
-                }}
-              >
-                {/* Icon placeholder - replace with your SVG */}
-                <div
-                  style={{
-                    width: `2.5rem`,
-                    height: `2.5rem`,
-                    position: "relative",
-                  }}
-                >
-                  <img
-                    src={inProgress}
-                    style={{ height: "100%", width: "100%" }}
-                  />
-                </div>
-                {`Action Required: Approve Quantity Variation`}
-              </Button>
-            </div>
-            <DocumentHeader
-              Icon={
-                <img
-                  src={Building}
-                  alt="Ship illustration"
-                  className="w-10 h-10 object-contain"
-                />
-              }
-              title="Ship Mode Change Request"
-              subtitle="Approve or reject the requested Ship-by-Date"
-              showSeeMore={false}
-              onSeeMoreClick={() => console.log("See More clicked")}
-              containerStyle={{
-                padding: "0.5rem 1rem 2rem 1rem",
-              }}
-            />
-            <DataTableForPo2 />
-          </section>
-          <section className="mb-1 p-4">
-            <div className="w-full max-w-7xl mx-auto p-2">
-              <DocumentHeader
-                Icon={
-                  <img
-                    src={Document}
-                    alt="Ship illustration"
-                    className="w-10 h-10 object-contain"
-                  />
-                }
-                title="Documentation Overview"
-                subtitle="Documents uploaded in the portal"
-                showSeeMore={false}
-                showSeeMoreIcon
-                onSeeMoreClick={() => console.log("See More clicked")}
-              />
               <DocumentListPro
-                documents={[
-                  {
-                    title: "Commercial Invoice",
-                    submissionDate: "19 Feb 2025",
-                    onDownload: () =>
-                      console.log("Downloading Commercial Invoice"),
-                    onView: () => console.log("Viewing Commercial Invoice"),
-                  },
-                  {
-                    title: "Marks and Numbers",
-                    submissionDate: "19 Feb 2025",
-                    onDownload: () =>
-                      console.log("Downloading Marks and Numbers"),
-                    onView: () => console.log("Viewing Marks and Numbers"),
-                  },
-                  {
-                    title: "Booking Confirmations",
-                    submissionDate: "19 Feb 2025",
-                    onDownload: () =>
-                      console.log("Downloading Booking Confirmations"),
-                    onView: () => console.log("Viewing Booking Confirmations"),
-                  },
-                ]}
-                showIcons={false}
-                showSubmittedText={true}
+                documents={documents.map((doc) => {
+                  const docType = documentTypes.find(
+                    (d) => d.type === doc.type
+                  );
+                  return {
+                    title: docType?.title || "-",
+                    submissionDate: formatDate(doc.uploadedAt),
+                    onView: () => handleView(doc.id || ""),
+                    onDownload: () => handleDownload(doc.id || ""),
+                  };
+                })}
+                showIcons={true}
+                showSubmittedText={false}
                 styles={{
                   backgroundColor: "#E2E2FC",
                   textColor: "#1E1E1E",
@@ -544,7 +600,7 @@ export default function Home() {
                       desktop: "1.125rem",
                     },
                     date: {
-                      mobile: "0.65rem",
+                      mobile: "0.75rem",
                       desktop: "0.875rem",
                     },
                   },
@@ -563,53 +619,52 @@ export default function Home() {
                   },
                 }}
               />
-            </div>
-          </section>
-          {showAcceptModel && (
+            )}
+          </div>
+        </section>
+        {showAcceptModel && (
           <ConfirmModal
-              showModal={showAcceptModel}
-              title="Are you sure you want to approve this request?"
-              onClose={() => {
-                  setShowAcceptModel(false)
-              }}
-              description="This action cannot be undone."
-              confirmLabel="Approve"
-              confirmVariant="approve"
-              onConfirm={(comment) => {
-                  if(comment && comment.length > 0 && comment.trim() !== ''){
-                      handleConfirmAction(comment, false)
-                  }
-                  else{
-                      toast.error('Please enter a comment to approve')
-                  }
-                  }}
-              headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
+            showModal={showAcceptModel}
+            title="Are you sure you want to approve this request?"
+            onClose={() => {
+              setShowAcceptModel(false);
+            }}
+            description="This action cannot be undone."
+            confirmLabel="Approve"
+            confirmVariant="approve"
+            onConfirm={(comment) => {
+              if (comment && comment.length > 0 && comment.trim() !== "") {
+                handleConfirmAction(comment, false);
+              } else {
+                toast.error("Please enter a comment to approve");
+              }
+            }}
+            headerIcon={<CheckCircle className="h-6 w-6 text-green-600" />}
           />
-      )}
+        )}
 
-      {showRejectModel && (
+        {showRejectModel && (
           <ConfirmModal
-              showModal={showRejectModel}
-              onClose={() => {setShowRejectModel(false)}}
-              title="Are you sure you want to reject this request?"
-              description="This action cannot be undone."
-              confirmLabel="Reject"
-              confirmVariant="reject"
-              isReject
-              onConfirm={(comment) => {
-                  if(comment && comment.length > 0 && comment.trim() !== ''){
-                      handleConfirmAction(comment, true)
-                  }
-                  else{
-                      toast.error('Please enter a comment to reject')
-                  }
-                
-                  
-                  }}
-              headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
+            showModal={showRejectModel}
+            onClose={() => {
+              setShowRejectModel(false);
+            }}
+            title="Are you sure you want to reject this request?"
+            description="This action cannot be undone."
+            confirmLabel="Reject"
+            confirmVariant="reject"
+            isReject
+            onConfirm={(comment) => {
+              if (comment && comment.length > 0 && comment.trim() !== "") {
+                handleConfirmAction(comment, true);
+              } else {
+                toast.error("Please enter a comment to reject");
+              }
+            }}
+            headerIcon={<XCircle className="h-6 w-6 text-red-600" />}
           />
-      )}
-        </DashboardLayout>
+        )}
+      </DashboardLayout>
     </>
   );
 }

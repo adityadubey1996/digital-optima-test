@@ -1,10 +1,11 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import Header from "./header"
 import BottomNav from "./mobileNav"
 import AiIcon from './AiIconComponent';
+import { useLocation } from "react-router-dom"
 
 interface MobileLayoutProps {
     children: ReactNode
@@ -16,6 +17,12 @@ interface MobileLayoutProps {
 
 export default function MobileLayout({ children, title, subtitle, activeNavItem, showSelectAccont = false }: MobileLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+
+    const location = useLocation();
+
+    useLayoutEffect(() => {
+        document.body.removeAttribute("style");
+    }, [location]);
 
     return (
         <div className="min-h-screen bg-slate-50">

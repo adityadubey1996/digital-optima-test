@@ -470,4 +470,28 @@ export const getOverallData = async (givenDate: string): Promise<any> => {
 export const getAllDocuments = async (): Promise<DocumentMetadata[]> => {
     const response = await axiosInstance.get(ENDPOINTS.files.getAll);
     return response.data.data;
+};
+
+// Ingest purchase orders
+export const ingestPurchaseOrders = async (tenantId: string): Promise<any> => {
+    try {
+        const response = await axiosInstance.post(`${BASE_URL}/ingest`, {
+            tenantId
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error ingesting purchase orders:', error);
+        throw new Error('Failed to ingest purchase orders');
+    }
+};
+
+// Get sync status
+export const getSyncStatus = async (tenantId: string    ): Promise<any> => {
+    try {
+        const response = await axiosInstance.get(`${BASE_URL}/sync-status?tenantId=${tenantId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching sync status:', error);
+        throw new Error('Failed to fetch sync status');
+    }
 }; 

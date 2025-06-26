@@ -52,8 +52,8 @@ export interface POData {
 }
 
 /** Example parent component that uses the multi‐row “Documents” header. */
-export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubcolumns = false, showDocuments = false, actionFlag = 'ship_by_date_booking', showTotals = false, showDownloadButton, tableData, setTableData, refreshData, selectable }: {
-    showDocumentsSubcolumns: boolean, showDocuments: boolean, actionFlag?: string, showTotals?: boolean, showDownloadButton?: boolean, tableData: any, setTableData: (ars: any) => void, refreshData?: () => void, selectable: boolean
+export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubcolumns = false, showDocuments = false, actionFlag = 'ship_by_date_booking', showTotals = false, showDownloadButton, tableData, setTableData, refreshData, selectable, showDocumentsAllColumns }: {
+    showDocumentsSubcolumns?: boolean, showDocuments?: boolean, actionFlag?: string, showTotals?: boolean, showDownloadButton?: boolean, tableData: any, setTableData: (ars: any) => void, refreshData?: () => void, selectable: boolean, showDocumentsAllColumns?: boolean
 }) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -278,6 +278,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                 // Pass the new prop "showDocumentsSubcolumns" => true
                 showDocumentsSubcolumns={showDocumentsSubcolumns}
                 showDocuments={showDocuments}
+                showDocumentsAllColumns={showDocumentsAllColumns}
                 selectable={selectable}
                 tableStyles={{
                     headerFontSize: `${headerFontSize}px`,

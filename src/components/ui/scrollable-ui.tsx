@@ -105,7 +105,12 @@ interface ScrollableDataTableProps<
     showDocumentsSubcolumns?: boolean
 
     /** If true, we do a single-level approach for "Packing List" & "SSCC Label" columns. */
-    showDocuments?: boolean
+    showDocuments?: boolean,
+
+    /** If true, we show the 2-row "Documents" heading with 3 sub-columns and a single-level approach for "Packing List" & "SSCC Label" columns. */
+    showDocumentsAllColumns?: boolean
+
+    ref?: React.RefObject<HTMLDivElement>;
 }
 
 /** Renders the action cell (unchanged). */
@@ -396,6 +401,8 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
 
     showDocumentsSubcolumns = false,
     showDocuments = false,
+    showDocumentsAllColumns = false,
+    ref,
 }: ScrollableDataTableProps<T>) {
     const { theme } = useTheme()
     const isMobile = useIsMobile()
@@ -658,7 +665,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                 borderRadius: "15px",
                 boxShadow: "0px 17.989px 26.983px 8.994px rgba(0, 0, 0, 0.15)",
             }}
-            ref={tableRef}
+            ref={ref}
         >
             <table className="w-full border-collapse">
                 {/* 
@@ -667,7 +674,121 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
           #3: else => single-level approach with "Packing List" & "SSCC Label"
         */}
 
-                {!showDocumentsSubcolumns ? (
+                {showDocumentsAllColumns ? (
+                    <thead
+                        className="sticky top-0 z-20"
+                        style={{
+                            backgroundColor: isMobile
+                                ? theme.colors.guageheaderColor
+                                : theme.colors.thertiary,
+                            fontSize: styles.headerFontSize,
+                            fontWeight: styles.headerFontWeight,
+                            height: "50px",
+                            alignItems: "center",
+                        }}
+                    >
+                        <tr>
+                            {selectable && (
+                                <th
+                                    className={cn(
+                                        isMobile ? mobileCellPadding : "p-3",
+                                        "sticky left-0 z-30"
+                                    )}
+                                    style={{
+                                        backgroundColor: isMobile
+                                            ? theme.colors.guageheaderColor
+                                            : theme.colors.thertiary,
+                                        width: "40px",
+                                    }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedRows?.size === data?.length}
+                                        onChange={handleSelectAll}
+                                        className="rounded border-gray-300"
+                                        style={{ width: styles.checkboxSize, height: styles.checkboxSize }}
+                                    />
+                                </th>
+                            )}
+                            {renderColumnGroup(leftFixedColumns, true, "left")}
+                            {scrollableColumns
+                                .filter((col) => col.header !== "Documents")
+                                .map((col, index) => (
+                                    <th
+                                        key={index}
+                                        className={cn(
+                                            isMobile ? mobileCellPadding : "p-3",
+                                            "text-left font-semibold whitespace-nowrap"
+                                        )}
+                                        style={{
+                                            width: col.width,
+                                            fontSize: styles.headerFontSize,
+                                            fontWeight: styles.headerFontWeight,
+                                            color: theme.colors.textPrimary,
+                                            textAlign: "center",
+                                            backgroundColor: isMobile
+                                                ? theme.colors.guageheaderColor
+                                                : theme.colors.thertiary,
+                                        }}
+                                        rowSpan={2}
+                                    >
+                                        {col.header}
+                                    </th>
+                                ))}
+                            <th className="text-center font-semibold" style={{ width: "180px" }} colSpan={3}>
+                                Documents
+                            </th>
+                            <th
+                                style={{
+                                    width: "90px",
+                                    textAlign: "center",
+
+                                }}
+                                rowSpan={2}
+                            >
+                                Packing List
+                            </th>
+                            <th
+                                style={{
+                                    width: "90px",
+                                    textAlign: "center",
+                                }}
+                                rowSpan={2}
+                            >
+                                SSCC Label
+                            </th>
+                            {rightFixedColumns.map((column, index) => (
+                                <th
+                                    key={index}
+                                    className={cn(
+                                        isMobile ? mobileCellPadding : "p-3",
+                                        "text-left font-semibold whitespace-nowrap sticky bg-white z-10"
+                                    )}
+                                    style={{
+                                        width: column.width,
+                                        fontSize: styles.headerFontSize,
+                                        fontWeight: styles.headerFontWeight,
+                                        color: theme.colors.textPrimary,
+                                        textAlign: "center",
+                                        right: "0px",
+                                        backgroundColor: isMobile
+                                            ? theme.colors.guageheaderColor
+                                            : theme.colors.thertiary,
+                                    }}
+                                    rowSpan={2}
+
+                                >
+                                    {column.header}
+                                </th>
+                            ))}
+                        </tr>
+                        <tr>
+                            <th style={{ padding: '0px 8px' }}>Comm. Invoice</th>
+                            <th style={{ padding: '0px 8px' }}>Marks &amp; Numbers</th>
+                            <th style={{ padding: '0px 8px' }}>Booking Confirm</th>
+                        </tr>
+                    </thead>
+                ) : !showDocumentsSubcolumns ? (
                     // #1 Old single row
                     <thead
                         className="sticky top-0 z-20"
@@ -962,8 +1083,84 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                     </td>
                                 ))}
 
+                                {showDocumentsAllColumns && (
+                                    <>
+                                        {scrollableColumns
+                                            .filter((col) => col.header !== "Documents")
+                                            .map((column, colIndex) => (
+                                                <td
+                                                    key={colIndex}
+                                                    className={getTdClassName(column.align)}
+                                                    style={{
+                                                        fontSize: styles.rowFontSize,
+                                                        fontWeight: styles.rowFontWeight,
+                                                        color: theme.colors.textPrimary,
+                                                        backgroundColor: rowBgColor,
+                                                        textAlign: "center",
+                                                    }}
+                                                >
+                                                    {renderCell(column, row)}
+                                                </td>
+                                            ))}
+
+                                        {/* 3 sub‐cells for row.documents */}
+                                        <td
+                                            style={{
+                                                fontSize: styles.rowFontSize,
+                                                fontWeight: styles.rowFontWeight,
+                                                backgroundColor: rowBgColor,
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            <DotIndicator isFilled={!!row.documents?.commInvoice} size={12} filledColor="green" emptyColor="gray" />
+                                        </td>
+                                        <td
+                                            style={{
+                                                fontSize: styles.rowFontSize,
+                                                fontWeight: styles.rowFontWeight,
+                                                backgroundColor: rowBgColor,
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            <DotIndicator isFilled={!!row.documents?.marksNumbers} size={12} filledColor="green" emptyColor="gray" />
+                                        </td>
+                                        <td
+                                            style={{
+                                                fontSize: styles.rowFontSize,
+                                                fontWeight: styles.rowFontWeight,
+                                                backgroundColor: rowBgColor,
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            <DotIndicator isFilled={!!row.documents?.bookingConfirm} size={12} filledColor="green" emptyColor="gray" />
+                                        </td>
+                                        <td
+                                            style={{
+                                                fontSize: styles.rowFontSize,
+                                                fontWeight: styles.rowFontWeight,
+                                                backgroundColor: rowBgColor,
+                                                textAlign: "center",
+                                                width: "80px",
+                                            }}
+                                        >
+                                            <DotIndicator isFilled={!!row.documents?.packingList} size={12} filledColor="green" emptyColor="gray" />
+                                        </td>
+                                        <td
+                                            style={{
+                                                fontSize: styles.rowFontSize,
+                                                fontWeight: styles.rowFontWeight,
+                                                backgroundColor: rowBgColor,
+                                                textAlign: "center",
+                                                width: "80px",
+                                            }}
+                                        >
+                                            <DotIndicator isFilled={!!row.documents?.ssccLabel} size={12} filledColor="green" emptyColor="gray" />
+                                                                                   </td>
+                                    </>
+                                )}
+
                                 {/* #1 If NOT showDocumentsSubcolumns => old approach (just normal columns) */}
-                                {!showDocumentsSubcolumns &&
+                                {!showDocumentsAllColumns && !showDocumentsSubcolumns &&
                                     scrollableColumns.map((column, colIndex) => (
                                         <td
                                             key={colIndex}
@@ -981,7 +1178,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                     ))}
 
                                 {/* #2 If showDocumentsSubcolumns => skip "Documents" column and do 3 sub-cells */}
-                                {showDocumentsSubcolumns && !showDocuments && (
+                                {!showDocumentsAllColumns && showDocumentsSubcolumns && !showDocuments && (
                                     <>
                                         {scrollableColumns
                                             .filter((col) => col.header !== "Documents")
@@ -1036,7 +1233,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 )}
 
                                 {/* #3 If showDocumentsSubcolumns && showDocuments => single-level approach: 2 columns */}
-                                {showDocumentsSubcolumns && showDocuments && (
+                                {!showDocumentsAllColumns && showDocumentsSubcolumns && showDocuments && (
                                     <>
                                         {scrollableColumns
                                             .filter((col) => col.header !== "Documents")
@@ -1078,7 +1275,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                             }}
                                         >
                                             <DotIndicator isFilled={!!row.documents?.ssccLabel} size={12} filledColor="green" emptyColor="gray" />
-                                            =                                        </td>
+                                                                                   </td>
                                     </>
                                 )}
 

@@ -173,8 +173,8 @@ export function DocumentsDialogExample({
                     count: status.count,
                     onUpload: (file: File) => handleDocumentUpload(file, type),
                     onDownload: () => handleDocumentDownload(status.id),
-                    exists: status.exists,
-                    showDownloadButton: status.exists,
+                    // exists: status.exists,
+                    // showDownloadButton: status.exists,
                     handleUploadClick: () => {
                         setEnableUpload(true)
                         setDocumentType(type)
@@ -279,7 +279,7 @@ export function DocumentsDialogExample({
                       count: status.count,
                       onUpload: (file: File) => handleDocumentUpload(file, type),
                       onDownload: () => handleDocumentDownload(status.id),
-                      exists: status.exists,
+                      // exists: status.exists,
                     };
                   })}
                   showDownloadButton={showDownloadButton}

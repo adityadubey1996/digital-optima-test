@@ -2,9 +2,10 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useLayoutEffect, useState } from "react"
 import Header from "@/components/desktop/header"
 import Sidebar from "@/components/desktop/sidebar"
+import { useLocation } from "react-router-dom"
 
 interface DashboardLayoutProps {
     headerName: string,
@@ -14,6 +15,12 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ headerName, children }: DashboardLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+
+    const location = useLocation();
+
+    useLayoutEffect(() => {
+        document.body.removeAttribute("style");
+    }, [location]);
 
     return (
         <div className="min-h-screen bg-[#F8F7FF]">
