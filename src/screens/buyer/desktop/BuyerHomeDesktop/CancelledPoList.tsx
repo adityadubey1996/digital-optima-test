@@ -170,7 +170,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
             <table className="w-full border-collapse">
                 <thead style={{ backgroundColor: mergedStyles.header?.backgroundColor, fontSize: mergedStyles.header?.fontSize, fontWeight: mergedStyles.header?.fontWeight, color: mergedStyles.header?.textColor }}>
                     <tr>
-                        <th className="p-4 sticky left-0 z-30" style={{ width: "40px", backgroundColor: mergedStyles.header?.backgroundColor }}>
+                        {/* <th className="p-4 sticky left-0 z-30" style={{ width: "40px", backgroundColor: mergedStyles.header?.backgroundColor }}>
                             <input
                                 type="checkbox"
                                 checked={selectedRows?.size === data?.length}
@@ -178,7 +178,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
                                 className="rounded border-gray-300"
                                 style={{ width: mergedStyles.header?.fontSize, height: mergedStyles.header?.fontSize }}
                             />
-                        </th>
+                        </th> */}
                         {["PO#", "Vendor", "Status", "Comments", ""].map((header) => (
                             <th
                                 key={header}
@@ -206,7 +206,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
 
                         return (
                             <tr key={row.id} style={{ backgroundColor: rowBgColor }} className={isSelected ? "bg-blue-50" : ""}>
-                                <td className="p-4 sticky left-0 z-10" style={{ width: "40px", backgroundColor: rowBgColor }}>
+                                {/* <td className="p-4 sticky left-0 z-10" style={{ width: "40px", backgroundColor: rowBgColor }}>
                                     <input
                                         type="checkbox"
                                         checked={isSelected}
@@ -214,7 +214,7 @@ function POTable({ data, styles = {}, onRowSelect, onGoToPO, showTotals = false,
                                         className="rounded border-gray-300"
                                         style={{ width: mergedStyles.row?.fontSize, height: mergedStyles.row?.fontSize }}
                                     />
-                                </td>
+                                </td> */}
                                 <td className="p-4" style={{ color: mergedStyles.row?.textColor, fontSize: mergedStyles.row?.fontSize, fontWeight: mergedStyles.row?.fontWeight }}>
                                     {row.poNumber}
                                 </td>

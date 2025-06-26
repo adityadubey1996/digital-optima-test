@@ -28,11 +28,11 @@ export function useFetchOverallData(date: Date | undefined): UseFetchOverallData
         }
     }, [date]);
 
-    useEffect(() => {
-        if (date) {
-            fetchOverall(date);
-        }
-    }, [date, fetchOverall]);
+    // useEffect(() => {
+    //     if (date) {
+    //         fetchOverall(date);
+    //     }
+    // }, [date, fetchOverall]);
 
     return { overallData, loadingOverallData, fetchOverall };
 } 
