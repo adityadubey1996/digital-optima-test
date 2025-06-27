@@ -9,7 +9,7 @@ import {
     useMap
 } from "react-leaflet"
 import "leaflet/dist/leaflet.css"
-import { LatLngExpression } from "leaflet"
+import { LatLngBoundsExpression, LatLngExpression } from "leaflet"
 import useResponsiveSize from "@/hooks/useResponsiveSize"
 import { useTheme } from "@/context/ThemeContext"
 import styled from "styled-components"
@@ -225,7 +225,10 @@ export default function WorldMap({ vendors, height, width }: WorldMapProps) {
         title: "400",
         titleValeu: '500'
     }
-
+      const worldBounds: LatLngBoundsExpression = [
+            [-85, -180],   // south-west corner
+            [ 85,  180],   // north-east corner
+          ]
     return (
         <div style={{ width: "100%", height: height || "600px" }}>
             <MapContainer
@@ -235,15 +238,22 @@ export default function WorldMap({ vendors, height, width }: WorldMapProps) {
   dragging={!isMobile}        // desktop free, mobile locked at mount
   touchZoom={true}
   scrollWheelZoom={!isMobile}
+  maxBounds={worldBounds}  
+  maxBoundsViscosity={1.0}
+  worldCopyJump={false} 
+  minZoom={2}
+  
 >
 {isMobile && <TwoFingerLock />}
 
                 {/* TileLayer: using a type assertion for attribution */}
                 <TileLayer
-                    {...({
+                noWrap={true}       
+                    {...({ 
                         attribution:
                             '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors',
                         url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    
                     } as any)}
                 />
                 {vendors.map((v) => (
