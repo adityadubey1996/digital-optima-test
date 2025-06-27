@@ -36,11 +36,11 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
     // const [selectedDate, setSelectedDate] = useState<Date>(addDays(new Date(), 21));
 
 
-   const updateTheTimeLineValue = (newDate: any) => {
+    const updateTheTimeLineValue = (newDate: any) => {
         const transformedData = newDate.map((item: any) => ({
             ...item,
             id: item._id,
-            
+
         }))
         setTimelineData(transformedData);
     };
@@ -49,14 +49,14 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
         const response = await PurchaseOrderTimeline({
             "givenDate": isoDate
         });
-      return response?.data;
+        return response?.data;
     }
 
     const setIsoDate = (isoDate: Date) => {
-       return moment.utc(isoDate)
-    .add(1, 'day')
-       .set({ hour: 23, minute: 50, second: 50, millisecond: 0 })
-       .toISOString();
+        return moment.utc(isoDate)
+            .add(1, 'day')
+            .set({ hour: 18, minute: 30, second: 30, millisecond: 0 })
+            .toISOString();
     }
 
 
@@ -65,7 +65,7 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
             const isoDate = setIsoDate(selectedDate);
 
             const response = await fetchTimelineData(isoDate);
-            
+
             updateTheTimeLineValue(response);
         } catch (error) {
             console.error('Error refreshing timeline data:', error);
@@ -99,11 +99,11 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
 
     const getDateRangeFilter = (filters: ShipByDateFilters) => {
         const dateFilter: Record<string, string> = {};
-        
+
         if (filters.startDate) {
             dateFilter.startDate = formatShipByDate(filters.startDate, 'yyyy-MM-dd');
         }
-        
+
         if (filters.endDate) {
             dateFilter.endDate = formatShipByDate(filters.endDate, 'yyyy-MM-dd');
         }
@@ -114,9 +114,9 @@ export const ShipDateProvider = ({ children }: { children: ReactNode }) => {
 
 
     return (
-        <ShipDateContext.Provider 
-            value={{ 
-                selectedDate, 
+        <ShipDateContext.Provider
+            value={{
+                selectedDate,
                 timeLineData,
                 setSelectedDate,
                 updateTheTimeLineValue,
