@@ -26,7 +26,7 @@ const columns = [
     { header: "PO ID", accessor: "name", width: "80px" },
     { header: "Vendor Name", accessor: "vendorName", width: "150px" },
     { header: "Total Quantity", accessor: "totalQuantity", width: "120px" },
-    { header: "Ship By Date (DD-MMM-YYYY)", accessor: "shipByDate", width: "150px" },
+    { header: "Ship By Date ", accessor: "shipByDate", width: "150px" },
 ];
 
 export const DataTableForPo = ({

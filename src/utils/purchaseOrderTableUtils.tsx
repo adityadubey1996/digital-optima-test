@@ -28,14 +28,14 @@ export const getPurchaseOrderColumns = () => [
         )
     },
     {
-        header: 'Order Date (DD-MMM-YYYY)',
+        header: 'Order Date ',
         accessor: 'dateOrder',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
             <span>{formatDateToDDMMMYYYY(row?.dateOrder)}</span>
         )
     },
     {
-        header: 'Planned Date (DD-MMM-YYYY)',
+        header: 'Planned Date ',
         accessor: 'datePlanned',
         renderCell: (value: any, row: TransformedPurchaseOrder) => (
             <span>{formatDateToDDMMMYYYY(row?.datePlanned)}</span>
