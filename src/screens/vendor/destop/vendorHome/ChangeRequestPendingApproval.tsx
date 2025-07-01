@@ -129,7 +129,7 @@ export default function PurchaseOrderTableExample({ data, isLoading }: PurchaseO
             <ScrollableDataTable
                 columns={columns as any}
                 data={data as any}
-                selectable
+                selectable={false}
                 showActions={false} // we already have a custom "Action" column
                 getRowId={(row) => { return '' }}
                 height="auto"

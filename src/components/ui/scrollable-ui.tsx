@@ -742,6 +742,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 style={{
                                     width: "90px",
                                     textAlign: "center",
+                                    alignContent: "end"
 
                                 }}
                                 rowSpan={2}
@@ -752,6 +753,7 @@ export function ScrollableDataTable<T extends { documents?: DocumentsType }>({
                                 style={{
                                     width: "90px",
                                     textAlign: "center",
+                                    alignContent: "end"
                                 }}
                                 rowSpan={2}
                             >

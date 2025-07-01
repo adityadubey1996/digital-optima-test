@@ -183,6 +183,9 @@ export const UrgentDataTableForPo = ({ timelineData, onRefresh }: UrgentDataTabl
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}  
             />
           
         </div>

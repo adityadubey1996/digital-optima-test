@@ -305,6 +305,9 @@ export const DataTableForPo = ({ showDetailedPackingList = false, timelineData }
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}
             />
              {selectedRows.length > 0 && (
              <div style={{ display: 'flex', justifyContent: "center" }}>
