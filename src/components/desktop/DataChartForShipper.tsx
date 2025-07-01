@@ -157,12 +157,12 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
     // Example columns (notice we do NOT have a "Documents" column, 
     // because we’re showing them as sub‐columns instead):
     const columns = [
-        {
-            header: "SSCC Label",
-            accessor: "ssccLabel",
-            width: "130px",
-            fixed: true,
-        },
+        // {
+        //     header: "SSCC Label",
+        //     accessor: "ssccLabel",
+        //     width: "130px",
+        //     fixed: true,
+        // },
         {
             header: "PO#",
             accessor: "poNumber",
@@ -189,7 +189,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
             width: "100px",
         },
         {
-            header: "Total Quantity",
+            header: "Quantity",
             accessor: "totalQuantity",
             width: "120px",
         },
@@ -267,7 +267,7 @@ export default function ExampleScrollableTableWithSubcolumns({ showDocumentsSubc
                     }
                 }))}
                 // Table styling & behavior
-                height="400px"
+                height="auto"
                 width="100%"
                 showActions={true}
                 actionFlag={actionFlag}

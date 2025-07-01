@@ -180,6 +180,9 @@ export const PendingDataTableForPo = ({ timelineData, onRefresh }: PendingDataTa
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}
             />
         </div>
     )

@@ -332,6 +332,9 @@ export const DataTableForPo = ({ timelineData, onRefresh }: { timelineData: Time
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}
             />
             {selectedRows.length > 0 && (
                 
