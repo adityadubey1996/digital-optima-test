@@ -122,7 +122,7 @@ export default function PendingBookingTable({ timelineData, onRefresh }: Pending
     return (
         <div className="bg-white rounded-lg shadow p-6">
             <DataChart
-             height="400px" actionFlag={"ship_by_date_booking"}
+                actionFlag={"ship_by_date_booking"}
                 columns={columns}
                 data={transformedData}
                 
@@ -131,6 +131,9 @@ export default function PendingBookingTable({ timelineData, onRefresh }: Pending
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}
             />
           
         </div>

@@ -386,6 +386,7 @@ export default function Home() {
           <PendingDataTableForPo
             timelineData={timeLineData}
             onRefresh={refreshTimelineData}
+            selectable={false}
           />
         </div>
       </section>

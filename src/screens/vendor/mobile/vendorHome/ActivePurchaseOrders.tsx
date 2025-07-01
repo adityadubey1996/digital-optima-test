@@ -180,6 +180,9 @@ export default function ActivePurchaseOrders() {
                         onSelectionChange={handleSelectionChange}
                         onApprove={handleApprove}
                         onReject={handleReject}
+                        height="auto"
+                        showTotals={false}
+                        selectable={false}
                      
                     />
                     {selectedRows.length > 0 && (

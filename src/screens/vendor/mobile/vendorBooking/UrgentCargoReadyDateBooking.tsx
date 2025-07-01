@@ -167,8 +167,7 @@ export const UrgentDataTableForPo = ({ timelineData, onRefresh }: UrgentDataTabl
     return (
         <div style={{ background: theme.colors.secondary, borderRadius: '35px' }}>
             
-            <DataChart 
-            height="400px"
+            <DataChart
                 columns={columns}
                 data={transformedData}
                 actionFlag="ship_by_date_booking"
@@ -177,6 +176,9 @@ export const UrgentDataTableForPo = ({ timelineData, onRefresh }: UrgentDataTabl
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height="auto"
+                showTotals={false}
+                selectable={false}
             />
           
         </div>

@@ -178,6 +178,9 @@ export default function ActivePurchaseOrders() {
                 onSelectionChange={handleSelectionChange}
                 onApprove={handleApprove}
                 onReject={handleReject}
+                height='auto'
+                selectable={false}
+                showTotals={false}
             />
             {selectedRows.length > 0 && (
                 <AcceptRejectButton

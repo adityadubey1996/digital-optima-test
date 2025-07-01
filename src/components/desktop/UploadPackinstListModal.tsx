@@ -47,7 +47,6 @@ export function UploadPackingListModal({
   const isMobile = useIsMobile();
   const [enablePreview, setEnablePreview] = useState(false);
   const [enableApprovalReq, setEnableApprovalReq] = useState(false);
-  const [enableSubmission, setEnableSubmission] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [data, setData] = useState<any[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -158,7 +157,6 @@ export function UploadPackingListModal({
 
     // Update approval and submission states
     setEnableApprovalReq(approvalRequired);
-    setEnableSubmission(!approvalRequired);
     setData(updatedData);
     setTotalData({
       ...totalData,
@@ -471,7 +469,7 @@ export function UploadPackingListModal({
                     className="flex gap-4 p-4 justify-center"
                     style={{ width: "100%" }}
                   >
-                    {enableApprovalReq && (
+                    {enableApprovalReq ? (
                       <AcceptRejectButton
                         approveText="Submit for Approval"
                         approveTextBgColor={theme.colors.primary}
@@ -479,9 +477,7 @@ export function UploadPackingListModal({
                         enableReject={false}
                         onApproveClick={() => setEnablePreview(true)}
                       />
-                    )}
-
-                    {enableSubmission && (
+                    ): (
                       <AcceptRejectButton
                         approveText={isUpdating ? "Submitting" : "Submit"}
                         approveTextBgColor={theme.colors.primary}
@@ -619,7 +615,7 @@ export function UploadPackingListModal({
                     className="flex gap-4 p-4 justify-center"
                     style={{ width: "100%" }}
                   >
-                    {enableApprovalReq && (
+                    {enableApprovalReq ? (
                       <AcceptRejectButton
                         approveText="Submit for Approval"
                         approveTextBgColor={theme.colors.primary}
@@ -627,15 +623,13 @@ export function UploadPackingListModal({
                         enableReject={false}
                         onApproveClick={() => setEnablePreview(true)}
                       />
-                    )}
-
-                    {enableSubmission && (
+                    ): (
                       <AcceptRejectButton
                         approveText={isUpdating ? "Submitting" : "Submit"}
                         approveTextBgColor={theme.colors.primary}
                         enableApprove={true}
                         enableReject={false}
-                        onApproveClick={() => updateQuantity(data, false)}
+                        onApproveClick={() => setEnablePreview(true)}
                         disableApprove={isUpdating}
                       />
                     )}
