@@ -155,8 +155,9 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                 />
             </div>
 
-            <div className="flex-grow" />
-
+            {/* <div className="flex-grow" /> */}
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width : '100%'}}>
+            <div style={{display: 'flex', alignItems: 'center', width : '100%', justifyContent: 'center' }}>
             {/* Title */}
             <div className="flex-shrink-0">
                 <h1
@@ -164,13 +165,13 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                     style={{
                         fontSize: `${titleFontSize}rem`,
                         fontWeight: 600,
-                        color: theme.colors.textPrimary,
+                        color: theme.colors.headerColor,
                     }}
                 >
                     {pageName}
                 </h1>
             </div>
-
+            </div>
             {/* Action Icons */}
             <div className="flex items-center gap-4 flex-shrink-0">
                 <button className="p-3 bg-white rounded-lg hover:bg-gray-50 transition-colors">
@@ -330,6 +331,7 @@ export default function Header({ pageName = 'Vendors Ship-By-Date Overview' }) {
                     </DropdownMenuContent>
                 </DropdownMenu>
                 : null}
+            </div>
             </div>
         </div>
     );

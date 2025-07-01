@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card"
 import { CircleAlert } from "lucide-react"
 import { useTheme } from "../../context/ThemeContext"
 import useResponsiveSize from "@/hooks/useResponsiveSize" // your responsive hook
+import Document from "@assets/gold_cup_with_start.svg";
 
 interface StatusCardProps {
   value: number
@@ -199,6 +200,7 @@ const StatusCard = ({
 
             }}
           >
+           {value === 0 ?  <img src={Document} alt="Ship illustration" className="w-10 h-10 object-contain" />:
             <CircleAlert
               style={{
                 height: "50px",
@@ -207,16 +209,17 @@ const StatusCard = ({
                 marginBottom: "8px",
               }}
             />
+}
             <span
               style={{
-                fontSize: isMobile ? theme.fonts.mobile.body.size : theme.fonts.web.body.size,
+                fontSize: isMobile ? value === 0 ? "12px" : theme.fonts.mobile.body.size : value === 0 ? "12px" : theme.fonts.web.body.size,
                 fontWeight: isMobile ? theme.fonts.mobile.body.weight : theme.fonts.web.body.weight,
                 textAlign: "center",
                 color: theme.colors.textSecondary,
                 width: '135px'
               }}
             >
-              {additionalInfo}
+              {value === 0 ? `Congratulations! No Urgent shipments for today` : additionalInfo}
             </span>
           </div>
         )}

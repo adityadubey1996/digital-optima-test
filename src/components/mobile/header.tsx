@@ -18,7 +18,16 @@ import {
     ClipboardCheck,
     Home,
     HelpCircle,
-     ChevronRight
+     ChevronRight,
+     LayoutList,
+     File,
+     ClipboardList,
+     TextSearch,
+     Files,
+     CircleCheck,
+     MapPin,
+     Globe,
+     Clipboard,
 } from "lucide-react"
 import {
     DropdownMenu,
@@ -69,26 +78,22 @@ export function useMenuLinks(location: any) {
         case location.pathname.startsWith("/buyer"):
             return (
                 <div className="flex flex-col">
-                    <MenuLink icon={FileText} label="View all urgent tasks" onClick={() => navigate("/buyer/urgentTask")} />
-                    <MenuLink icon={FolderDot} label="Documentation Vault" onClick={() => navigate("/buyer/documentList")} />
-                    <MenuLink icon={User} label="Profile" onClick={() => navigate("/buyer/profile")} />
+                    <MenuLink icon={LayoutList} label="View all urgent tasks" onClick={() => navigate("/buyer/urgentTask")} />
+                    <MenuLink icon={File} label="Documentation Vault" onClick={() => navigate("/buyer/documentList")} />
                     <MenuLink icon={Settings} label="Settings" onClick={() => navigate("/buyer/settings")} />
-                    <MenuLink icon={FileBarChart} label="Reports" onClick={() => navigate("/buyer/reports")} />
+                    <MenuLink icon={HelpCircle} label="Reports" onClick={() => navigate("/buyer/help")} />
                 </div>
             )
 
         case location.pathname.startsWith("/shipper"):
             return (
                 <div className="flex flex-col">
-                    <MenuLink icon={Home} label="Home" onClick={() => navigate("/shipper/home")} />
-                    <MenuLink icon={ClipboardCheck} label="Booking Management" onClick={() => navigate("/shipper/booking_good_to_go")} />
-                    <MenuLink icon={Home} label="Po Tracking" onClick={() => navigate("/shipper/po_tracking")} />
-                    <MenuLink icon={Home} label="Report" onClick={() => navigate("/shipper/reports")} />
+                    <MenuLink icon={Files} label="Accept-Ship-By-Date" onClick={() => navigate("/shipper/home")} />
+                    <MenuLink icon={TextSearch} label="Book Cargo Ready Date" onClick={() => navigate("/shipper/cargo_ready_date")} />
+                    <MenuLink icon={CircleCheck} label="Good-to-go Bookings" onClick={() => navigate("/shipper/booking_good_to_go")} />
+                    <MenuLink icon={MapPin} label="Po Tracking" onClick={() => navigate("/shipper/po_tracking")} />
+                    <MenuLink icon={ClipboardList} label="Report" onClick={() => navigate("/shipper/reports")} />
 
-
-                    <MenuLink icon={User} label="Profile" onClick={() => navigate("/shipper/profile")} />
-                    <MenuLink icon={Settings} label="Settings" onClick={() => navigate("/shipper/settings")} />
-                    <MenuLink icon={HelpCircle} label="Help Center" onClick={() => navigate("/shipper/help")} />
                 </div>
             )
 
@@ -96,11 +101,11 @@ export function useMenuLinks(location: any) {
             return (
                 <div className="flex flex-col">
                     <MenuLink icon={Home} label="Dashboard" onClick={() => navigate("/control-tower/home")} />
-                    <MenuLink icon={ClipboardCheck} label="Good-to-Go Bookings" onClick={() => navigate("/control-tower/bookingGoodToGo")} />
-                    <MenuLink icon={ClipboardCheck} label="PO Tracking" onClick={() => navigate("/control-tower/po_tracking")} />    
-                    <MenuLink icon={FileBarChart} label="Reports" onClick={() => navigate("/control-tower/reports")} />
-                    <MenuLink icon={User} label="Profile" onClick={() => navigate("/control-tower/profile")} />
-                    <MenuLink icon={Settings} label="Settings" onClick={() => navigate("/control-tower/settings")} />
+                    <MenuLink icon={Globe} label="Country By Port of loading Status" onClick={() => navigate("/control-tower/countryByPort")} />
+                    <MenuLink icon={MapPin} label="PO Tracking" onClick={() => navigate("/control-tower/po_tracking")} />    
+                    <MenuLink icon={TextSearch} label="Good-To-Go Shipments" onClick={() => navigate("/control-tower/bookingGoodToGo")} />
+
+                    <MenuLink icon={ClipboardList} label="Reports" onClick={() => navigate("/control-tower/documentList")} />
                 </div>
             )
 
@@ -142,7 +147,7 @@ export function useMenuLinks(location: any) {
 export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Date Overview" }: HeaderProps) {
     const { theme } = useTheme()
     const navigate = useNavigate()
-    const { userRole, isAuthenticated, isLoading: authLoading, name } = useAuth()
+    const { userRole, isAuthenticated, isLoading: authLoading, name, email } = useAuth()
     const location = useLocation()
     
     // Memoize the role-based UI elements
@@ -274,7 +279,7 @@ export default function Header({ title = "Buyer", subtitle = "Vendor Ship-By-Dat
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium truncate">{name || 'N/A'}</p>
-                                            <p className="text-xs text-gray-500 truncate">test@gmail.com</p>
+                                            <p className="text-xs text-gray-500 truncate">{email || 'N/A'}</p>
                                         </div>
                                     </div>
                                     <Button

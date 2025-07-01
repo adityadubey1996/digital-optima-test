@@ -13,7 +13,7 @@ const LOOK_AHEAD_DAYS = 90;
 
 const DEFAULT_BOOKING_WINDOW: BookingWindowConfig = {
   minDaysBeforeShipDate: 12, // –11 days
-  maxDaysBeforeShipDate: 6   // –6 days
+  maxDaysBeforeShipDate: 5   // –6 days
 };
 
 export const useBookingWindow = () => {

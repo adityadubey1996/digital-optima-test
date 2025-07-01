@@ -81,7 +81,7 @@ export default function Sidebar() {
                     style={{
                         margin: '10px',
                         borderRadius: theme.borderRadius.borderRadius,
-                        backgroundColor: theme.colors.secondary,
+                        backgroundColor: theme.colors.thertiary,
                     }}
                 >
                     <div className="p-4 space-y-4">

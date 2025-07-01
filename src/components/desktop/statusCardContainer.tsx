@@ -25,7 +25,7 @@ const defaultCards = [
         title: "Urgent",
         subtitle: "",
         additionalInfo: "20 PO's at risk Need Action",
-        widthError: "520px",
+        widthError: "500px",
     },
 ]
 

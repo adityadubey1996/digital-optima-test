@@ -6,7 +6,39 @@ import { useTheme } from "@/context/ThemeContext"
 import { borderRadius, getResponsiveSize } from "@/theme/base"
 import Medal from '@/assets/Medal.svg'
 import { ShipDateProvider, useShipDate } from '@/context/ShipDateContext';
+import Star from '@assets/noto_star.svg'
+import { PercentCircle } from "lucide-react"
 
+// Function to get star rating and text based on progress percentage
+const getStarRating = (percentage: number) => {
+    if (percentage >= 95) {
+        return { stars: 5, text: "Excellent! Keep it up!" };
+    } else if (percentage >= 80) {
+        return { stars: 4, text: "Great progress!" };
+    } else if (percentage >= 60) {
+        return { stars: 3, text: "Good work!" };
+    } else if (percentage >= 40) {
+        return { stars: 2, text: "Keep going" };
+    } else if (percentage >= 20) {
+        return { stars: 1, text: "Need improvement" };
+    } else {
+        return { stars: 0, text: "Critical attention needed" };
+    }
+};
+
+// Component to render stars
+const StarRating = ({ stars }: { stars: number }) => {
+    return (
+        <div className="flex gap-1">
+            {[...Array(stars)].map((_, index) => (
+                <img 
+                    key={index} 
+                    src={Star} 
+                />
+            ))}
+        </div>
+    );
+};
 
 export default function PoBookingCard(data: any) {
     const { theme } = useTheme()
@@ -14,6 +46,8 @@ export default function PoBookingCard(data: any) {
     const [progressPercentage, setProgressPercentage] = useState(0);
     const { timeLineData, updateTheTimeLineValue } = useShipDate()
 
+    // Get star rating and text based on current progress
+    const { stars, text } = getStarRating(progressPercentage);
 
     useEffect(() => {
         let Data = timeLineData || [];
@@ -96,21 +130,21 @@ export default function PoBookingCard(data: any) {
                                 </span>
                             </div>
                         </div>
-                        <div
+                        {progressPercentage > 0 ? <div
                             className="flex items-center gap-2 px-4 py-2 rounded-lg"
                             style={{ backgroundColor: theme.colors.thertiary }}
                         >
-                            <img src={Medal} />
-                            <span
+                            <StarRating stars={stars} />
+                            {/* <span
                                 style={{
                                     color: theme.colors.textSecondary,
                                     fontSize: theme.fonts.web.buyerHomePage.poBookingCard.statusMessage.size,
                                     fontWeight: theme.fonts.web.buyerHomePage.poBookingCard.statusMessage.weight,
                                 }}
                             >
-                                Keep going
-                            </span>
-                        </div>
+                                {text}
+                            </span> */}
+                        </div> : null}
 
                     </div>
 

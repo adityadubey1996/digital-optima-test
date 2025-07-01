@@ -1,4 +1,4 @@
-import { Home, LayoutList, File, ClipboardList, CircleCheck, Settings, Globe, HelpCircle, Files, TextSearch, Clipboard } from 'lucide-react'
+import { Home, LayoutList, File, ClipboardList, CircleCheck, Settings, Globe, HelpCircle, Files, TextSearch, Clipboard,MapPin } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export interface NavItem {
@@ -81,13 +81,19 @@ export function getNavItems(
                     onClick: () => navigate("/shipper/cargo_ready_date"),
                 },
                 {
-                    icon: TextSearch,
+                    icon: CircleCheck,
                     label: "Good-to-go Bookings",
                     href: "/shipper/booking_good_to_go",
                     isActive: activeItem === "booking_good_to_go",
                     onClick: () => navigate("/shipper/booking_good_to_go"),
                 },
-                
+                {
+                    icon: MapPin,
+                    label: "PO Tracking",
+                    href: "/control-tower/po_tracking",
+                    isActive: activeItem === "po_tracking",
+                    onClick: () => navigate("/control-tower/po_tracking"),
+                },
                 {
                     icon: ClipboardList,
                     label: "Reports",
@@ -120,7 +126,7 @@ export function getNavItems(
                     onClick: () => navigate("/control-tower/countryByPort"),
                 },
                 {
-                    icon: Files,
+                    icon: MapPin,
                     label: "PO Tracking",
                     href: "/control-tower/po_tracking",
                     isActive: activeItem === "po_tracking",

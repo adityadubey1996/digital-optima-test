@@ -108,7 +108,7 @@ export default function Home() {
                     title: "Urgent",
                     subtitle: "",
                     additionalInfo: `${urgent} PO's at risk Need Action`,
-                    widthError: "520px",
+                    widthError: "500px",
                 },
             ];
             setStatusCards(cards);

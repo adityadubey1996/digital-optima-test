@@ -231,7 +231,7 @@ export default function Home() {
           title: "Urgent",
           subtitle: "",
           additionalInfo: `${urgent} PO's at risk Need Action`,
-          widthError: "520px",
+          widthError: "500px",
         },
       ];
       setStatusCards(cards);
@@ -276,19 +276,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- OVERALL DATA SECTION --- */}
-      {/* <section className="mb-8">
-        <div className="w-full max-w-7xl mx-auto p-4">
-          <h2 className="text-xl font-bold mb-2">Logistics Overview</h2>
-        </div>
-      </section> */}
-      {/* --- END OVERALL DATA SECTION --- */}
-
-      {/* Metrics Section Placeholder */}
-      {/* <section className="mb-2">
-                <PoBookingCard />
-
-            </section> */}
+    
+   
 
       {/* Tasks Section Placeholder */}
       {/* <section className="mb-2">
@@ -314,7 +303,7 @@ export default function Home() {
                         title: "Urgent",
                         subtitle: "",
                         additionalInfo: "20 PO's at risk Need Action",
-                        widthError: "520px",
+                        widthError: "500px",
                     },
                 ]} />
             </section> */}

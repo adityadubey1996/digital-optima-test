@@ -1,6 +1,3 @@
-
-
-
 "use client"
 
 import { Progress } from "@/components/ui/progress"
@@ -10,6 +7,39 @@ import Medal from '@/assets/Medal.svg'
 import { Weight } from "lucide-react"
 import { useShipDate } from "@/context/ShipDateContext"
 import { useEffect, useState } from "react"
+import Star from '@assets/noto_star.svg'
+
+// Function to get star rating and text based on progress percentage
+const getStarRating = (percentage: number) => {
+    if (percentage >= 95) {
+        return { stars: 5, text: "Excellent! Keep it up!" };
+    } else if (percentage >= 80) {
+        return { stars: 4, text: "Great progress!" };
+    } else if (percentage >= 60) {
+        return { stars: 3, text: "Good work!" };
+    } else if (percentage >= 40) {
+        return { stars: 2, text: "Keep going" };
+    } else if (percentage >= 20) {
+        return { stars: 1, text: "Need improvement" };
+    } else {
+        return { stars: 0, text: "Critical attention needed" };
+    }
+};
+
+// Component to render stars
+const StarRating = ({ stars }: { stars: number }) => {
+    return (
+        <div className="flex gap-1">
+            {[...Array(stars)].map((_, index) => (
+                <img 
+                    key={index} 
+                    src={Star} 
+                    style={{ height: '1.5rem', width: '1.5rem' }}
+                />
+            ))}
+        </div>
+    );
+};
 
 export default function PoBookingCard({ data }: { data?: any }) {
     const { theme } = useTheme()
@@ -40,6 +70,9 @@ export default function PoBookingCard({ data }: { data?: any }) {
         // progressPercentage = 10;
 
     }, [timeLineData]);
+
+    // Get star rating and text based on current progress
+    const { stars, text } = getStarRating(progressPercentage);
 
     // Define variables for font sizes and weights for the card
     const bookingCardFonts = {
@@ -96,21 +129,21 @@ export default function PoBookingCard({ data }: { data?: any }) {
                                 </span>
                             </span>
                         </div>
-                        <div
+                       {progressPercentage > 0 ? <div
                             className="flex items-center gap-2 rounded-lg"
                             style={{ backgroundColor: theme.colors.thertiary, width: '100px', padding: '0.5rem', boxShadow: "0px 4px 10px 0px rgba(0, 0, 0, 0.15) inset", borderRadius: '5px' }}
                         >
-                            <img src={Medal} style={{ height: '2rem', width: '2rem' }}></img>
-                            <span
+                            <StarRating stars={stars} />
+                            {/* <span
                                 style={{
                                     color: theme.colors.textPrimary,
                                     fontSize: notificationFonts.size,
                                     fontWeight: notificationFonts.weight,
                                 }}
                             >
-                                Good Going
-                            </span>
-                        </div>
+                                {text}
+                            </span> */}
+                        </div> : null}
                     </div>
 
                     {/* Progress Bar Section */}

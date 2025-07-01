@@ -62,7 +62,7 @@ export const baseColors = {
     guageheaderColor: '#C4CDFF',
     notificationCardTextHeaderColor: '#002B75',
     vnedorText: '#616161',
-
+    headerColor: '#616161',
     calendarBackground: '#ECE6F0',
     calendarAvailable: '#BDD5C6',
     calendarBlock: '#FF4949',

@@ -12,7 +12,8 @@ interface AuthState {
   userId: string | null;
   userRole: string;
   persona: string | null;
-  name?: string | null
+  name?: string | null;
+  email?: string | null;
 }
 
 interface AuthContextType extends AuthState {
@@ -35,7 +36,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     userId: null,
     userRole: '',
     persona: null,
-    name: ''
+    name: '',
+    email: '',
   });
   const navigate = useNavigate();
   const location = useLocation();
@@ -57,7 +59,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         userId: userData.id,
         userRole: userData.role,
         persona: userData.role.toLowerCase(),
-        name: userData.name,
+        name: userData.name,  
+        email: userData.email,
       }));
       return true;
     } catch (error) {
@@ -202,7 +205,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         tenantId: null,
         userRole: '',
         persona: null,
-        name: ''
+        name: '',
+        email: ''
       }));
       return false;
     }
@@ -216,10 +220,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         isAuthenticated: false,
         isLoading: false,
-        tenantId: null,
+        tenantId: null, 
         userRole: '',
         persona: null,
-        name: ''
+        name: '',
+        email: ''
       }));
       navigate('/auth');
     } catch (error) {
